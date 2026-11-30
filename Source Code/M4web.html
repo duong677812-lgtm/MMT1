@@ -1,0 +1,740 @@
+<!-- VA Logistics | Module 4 | Dashboard & Báo cáo ESG (fragment cho UIchung.html) -->
+<style>
+#m4Root{--m4ink:#183d35;--m4mute:#708a80;--m4line:#dbece5;--m4green:#0c9873;--m4turq:#28baa4;--m4paper:rgba(255,255,255,.91);color:var(--m4ink);font:inherit}
+#m4Root *{box-sizing:border-box}#m4Root h2,#m4Root h3,#m4Root p{margin:0}#m4Root button,#m4Root select,#m4Root input,#m4Root textarea{font:inherit}
+#m4Root .m4Row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#m4Root .m4Head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#m4Root .m4Head h2{font-size:17px;letter-spacing:-.3px;font-weight:760;color:#163f37}
+#m4Root .m4Intro{font-size:12px;color:#69877c;line-height:1.65;margin:5px 0 16px}
+#m4Root .m4Controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+#m4Root .m4Controls label,#m4Root .m4Form label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:#5b7b70;font-size:12px}
+#m4Root input,#m4Root select,#m4Root textarea{padding:10px 12px;border:1px solid #d5e8df;border-radius:11px;background:rgba(255,255,255,.96);color:#235347;min-height:40px;outline:none;max-width:100%}
+#m4Root input:focus,#m4Root select:focus,#m4Root textarea:focus{border-color:#33ba96;box-shadow:0 0 0 3px rgba(5,153,103,.09)}
+#m4Root textarea{min-height:70px;resize:vertical}
+#m4Root .m4Btn{border:0;border-radius:12px;padding:11px 17px;min-height:40px;background:linear-gradient(120deg,#078263,#35ae90);color:#fff;font-size:12px;font-weight:760;cursor:pointer;box-shadow:0 6px 15px rgba(8,134,94,.12)}
+#m4Root .m4Btn.secondary{background:#eaf8f2;color:#11795f;box-shadow:none}#m4Root .m4Btn.ghost{background:white;border:1px solid #dceae3;color:#1d6755;box-shadow:none}
+#m4Root .m4Btn:disabled{opacity:.5;cursor:not-allowed}
+#m4Root .m4Banner{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:13px;background:rgba(230,250,242,.8);color:#327b65;border:1px solid #d5eee3;font-size:11.5px;line-height:1.55;margin-bottom:15px}
+#m4Root .m4Banner.warn{background:#fff8ea;color:#836126;border-color:#f5e5c0}
+#m4Root .m4Kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:16px}
+#m4Root .m4Card{border:1px solid rgba(158,198,180,.28);background:linear-gradient(138deg,rgba(255,255,255,.98),rgba(248,254,251,.95));box-shadow:0 10px 27px rgba(16,74,59,.05);border-radius:20px;min-width:0;padding:19px}
+#m4Root .m4Kpi{padding:16px 15px;min-height:136px;position:relative;overflow:hidden}
+#m4Root .m4Kpi:before{content:"";position:absolute;width:88px;height:88px;right:-36px;top:-32px;background:radial-gradient(circle,#ceffeb,transparent 71%);opacity:.7}
+#m4Root .m4KpiTop{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#59796e;font-size:11.5px;line-height:1.4}
+#m4Root .m4KpiIcon{width:37px;height:37px;border-radius:12px;background:linear-gradient(140deg,#d5f9e9,#f1fcf7);display:grid;place-items:center;color:#159f79;font-size:21px;flex:0 0 37px}
+#m4Root .m4KpiValue{font-weight:800;font-size:26px;letter-spacing:-.8px;color:#143f35;font-variant-numeric:tabular-nums;line-height:1.2;word-break:break-word}
+#m4Root .m4KpiHint{font-size:11px;color:#719083;line-height:1.5;margin-top:7px}
+#m4Root .m4TopGrid{display:grid;grid-template-columns:minmax(250px,.94fr) minmax(270px,1.08fr) minmax(300px,1.1fr);gap:15px;margin-bottom:16px}
+#m4Root .m4BottomGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);gap:16px;margin-bottom:16px}
+#m4Root .m4Pill{font-size:10.5px;border-radius:999px;padding:5px 9px;background:#e9f8ef;color:#13875d;font-weight:720;white-space:nowrap}
+#m4Root .m4Pill.amber{background:#fff4dd;color:#a76c27}#m4Root .m4Pill.blue{background:#e9f5ff;color:#1b78a7}
+#m4Root .m4EsgBody{display:grid;grid-template-columns:145px minmax(0,1fr);gap:14px;align-items:center;min-height:210px}
+#m4Root .m4Donut{width:143px;height:143px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#26b995 var(--m4progress),#eaf3ef 0);position:relative}
+#m4Root .m4Donut:before{content:"";background:white;width:111px;height:111px;border-radius:50%;position:absolute;box-shadow:inset 0 0 18px rgba(28,114,79,.03)}
+#m4Root .m4DonutInner{position:relative;z-index:1;text-align:center}#m4Root .m4DonutInner strong{font-size:25px;display:block;color:#0a775b}#m4Root .m4DonutInner span{font-size:10px;color:#658477}
+#m4Root .m4EsgList{display:grid;gap:18px}#m4Root .m4EsgItem{min-width:0}
+#m4Root .m4EsgItem div:first-child{display:flex;justify-content:space-between;font-size:12px;gap:8px;font-weight:700}
+#m4Root .m4EsgItem small{font-size:10px;color:#768c82;display:block;line-height:1.55;margin:4px 0}
+#m4Root .m4Bar{height:7px;background:#e8f2ed;border-radius:20px;overflow:hidden;margin-top:8px}
+#m4Root .m4Bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#12ab7e,#65d1ad)}
+#m4Root .m4SvgChart{height:190px;width:100%;display:block}
+#m4Root .m4Empty{padding:24px 12px;text-align:center;color:#789286;font-size:12px;line-height:1.7}
+#m4Root .m4MiniMap{height:214px;position:relative;border:1px solid #dcece4;border-radius:13px;overflow:hidden;background:#eef5f0}
+#m4Root .m4MapMessage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#799083;font-size:11px;padding:20px}
+#m4Root .m4RegionRow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #edf3f0;padding:10px 0;font-size:11px}
+#m4Root .m4RegionRow:last-child{border-bottom:0}#m4Root .m4RegionRow strong{font-size:12px;color:#23594a}
+#m4Root .m4TableWrap{overflow:auto;max-height:320px}#m4Root table{border-collapse:collapse;width:100%;min-width:630px;font-size:11px}
+#m4Root th{text-align:left;background:#f5faf8;padding:11px 10px;position:sticky;top:0;white-space:nowrap;color:#557368;font-weight:760;z-index:1}
+#m4Root td{padding:12px 10px;border-bottom:1px solid #edf3ef;color:#45665a;vertical-align:top}
+#m4Root tr[data-trip]{cursor:pointer}#m4Root tr[data-trip]:hover td{background:#effbf5}#m4Root .m4Id{color:#087960;font-weight:800}
+#m4Root .m4AiBox{display:grid;gap:10px}#m4Root .m4Insight{padding:12px 13px;border-radius:14px;background:linear-gradient(115deg,#f2fbf7,#f9fdfa);border:1px solid #e1f0e8;font-size:12px;line-height:1.6;color:#42695a}
+#m4Root .m4Insight strong{color:#137a5b}#m4Root .m4Form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#m4Root .m4Form .wide{grid-column:span 3}#m4Root .m4Form .two{grid-column:span 2}
+#m4Root .m4Foot{font-size:11px;color:#788c83;line-height:1.65;margin-top:14px}#m4Root .m4Hint{font-size:11px;color:#68877b;line-height:1.6}
+#m4Root .m4Toast{font-size:12px;line-height:1.55;margin-top:10px;color:#397b62;min-height:15px;white-space:pre-wrap}#m4Root .m4Toast.bad{color:#b95743}
+#m4Root .m4ControlSmall{min-width:150px}
+@media(max-width:1400px){#m4Root .m4TopGrid{grid-template-columns:1fr 1fr}#m4Root .m4TopGrid>.m4Card:last-child{grid-column:span 2}#m4Root .m4Kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px){#m4Root .m4BottomGrid,#m4Root .m4TopGrid{grid-template-columns:1fr}#m4Root .m4TopGrid>.m4Card:last-child{grid-column:auto}}
+@media(max-width:620px){#m4Root .m4Kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#m4Root .m4Form{grid-template-columns:1fr 1fr}#m4Root .m4Form .wide{grid-column:span 2}#m4Root .m4EsgBody{grid-template-columns:120px 1fr}#m4Root .m4Donut{width:117px;height:117px}#m4Root .m4Donut:before{width:91px;height:91px}#m4Root .m4KpiValue{font-size:23px}}
+@media print{#m4Root .m4Controls,#m4Root #m4EventPanel,#m4Root button{display:none!important}#m4Root .m4Card{break-inside:avoid;box-shadow:none}}
+
+/* M4 | Vị trí theo ảnh tham chiếu: 5 KPI, 3 khung, 2 khung; giữ nền trắng glassy */
+#m4Root{--m4ink:#153e37;--m4mute:#627f76;--m4line:#deede7;--m4green:#0b9775;}
+#m4Root .m4Controls{justify-content:flex-end;margin:0 0 15px;gap:9px}
+#m4Root .m4Controls label{font-size:10.5px;color:#698b7f}
+#m4Root .m4Controls input{min-height:37px;padding:7px 9px;border-radius:12px;max-width:148px;font-size:12px}
+#m4Root .m4Btn{font-size:12px;border-radius:12px;min-height:38px;padding:10px 13px}
+#m4Root .m4Card{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(248,254,251,.89));border:1px solid rgba(179,211,198,.40);border-radius:20px;box-shadow:0 10px 26px rgba(37,103,83,.065),0 1px 3px rgba(28,94,74,.035);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#m4Root .m4Kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:12px}
+#m4Root .m4Kpi{padding:15px 14px;min-height:117px;border-radius:19px}
+#m4Root .m4KpiTop{gap:9px;margin-bottom:10px;min-height:38px;font-size:11px;line-height:1.25;color:#36594e}
+#m4Root .m4KpiIcon{background:linear-gradient(135deg,#d5f7eb,#effdf8);color:#089c75;width:36px;height:36px;flex:0 0 36px;border-radius:12px;box-shadow:inset 0 0 0 1px #d6f1e5}
+#m4Root .m4KpiIcon svg{width:22px;height:22px;fill:none;stroke:#0d9677;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#m4Root .m4KpiValue{font-size:23px;letter-spacing:-.7px;line-height:1.22}
+#m4Root .m4KpiHint{margin-top:5px;font-size:10.5px}
+#m4Root .m4Banner{font-size:11px;margin-bottom:16px;padding:8px 12px;background:rgba(245,251,248,.85);border-color:rgba(214,234,222,.85)}
+#m4Root .m4TopGrid{grid-template-columns:minmax(0,.98fr) minmax(0,1.03fr) minmax(0,1.10fr);gap:13px;margin-bottom:15px}
+#m4Root .m4BottomGrid{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;margin-bottom:15px}
+#m4Root .m4TopGrid>.m4Card{min-height:276px}
+#m4Root .m4Head{margin-bottom:17px}
+#m4Root .m4Head h2{font-size:14px;font-weight:760;letter-spacing:-.27px;color:#1c4338}
+#m4Root .m4EsgBody{grid-template-columns:132px minmax(0,1fr);min-height:190px;gap:12px}
+#m4Root .m4Donut{width:130px;height:130px;background:conic-gradient(#27bd95 var(--m4progress),#e5f3ec 0);box-shadow:0 0 0 3px #f5fcf8}
+#m4Root .m4Donut:before{width:103px;height:103px}
+#m4Root .m4DonutInner strong{font-size:24px}
+#m4Root .m4EsgList{gap:12px}
+#m4Root .m4EsgItem div:first-child{font-size:11.5px}
+#m4Root .m4SvgChart{height:200px}
+#m4Root .m4MiniMap{height:216px;border-radius:15px;background:#f1f8f4}
+#m4Root .m4TableWrap{max-height:260px}
+#m4Root .m4RegionRow{padding:8px 0}
+#m4Root .m4Insight{padding:10px 12px}
+#m4Root .m4AiBox{gap:8px}
+#m4Root .m4Foot{font-size:10px;margin-top:10px;color:#85968e}
+#m4Root .m4Extras{border:1px solid #e0eee7;border-radius:17px;background:rgba(248,253,250,.75);padding:0 13px 8px;margin-top:3px}
+#m4Root .m4Extras>summary{cursor:pointer;font-size:12px;font-weight:700;color:#236a56;padding:13px 5px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+#m4Root .m4Extras>summary::after{content:'▾';font-size:15px;transition:transform .18s}
+#m4Root .m4Extras[open]>summary::after{transform:rotate(180deg)}
+#m4Root .m4Extras>summary::-webkit-details-marker{display:none}
+#m4Root .m4Extras .m4BottomGrid{margin-top:8px}
+#m4Root .m4Tools{position:relative}
+#m4Root .m4Tools>summary{cursor:pointer;list-style:none;background:#f4fbf7;color:#167f61;font-size:12px;padding:9px 12px;border:1px solid #deeee6;border-radius:11px;font-weight:700}
+#m4Root .m4Tools>summary::-webkit-details-marker{display:none}
+#m4Root .m4Tools .m4ToolsMenu{position:absolute;right:0;top:42px;z-index:30;display:grid;gap:7px;min-width:160px;background:#fff;border:1px solid #daeee5;border-radius:14px;padding:10px;box-shadow:0 12px 30px rgba(17,88,70,.12)}
+@media(max-width:1170px){#m4Root .m4TopGrid{grid-template-columns:1fr 1fr}#m4Root .m4TopGrid>.m4Card:last-child{grid-column:span 2}#m4Root .m4Kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:790px){#m4Root .m4BottomGrid,#m4Root .m4TopGrid{grid-template-columns:1fr}#m4Root .m4TopGrid>.m4Card:last-child{grid-column:auto}#m4Root .m4Kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#m4Root .m4Controls{justify-content:flex-start}#m4Root .m4Kpi{min-height:106px}#m4Root .m4KpiValue{font-size:20px}#m4Root .m4EsgBody{grid-template-columns:110px 1fr}#m4Root .m4Donut{width:105px;height:105px}#m4Root .m4Donut:before{width:82px;height:82px}#m4Root .m4Form{grid-template-columns:1fr}#m4Root .m4Form .wide,#m4Root .m4Form .two{grid-column:span 1}}
+
+/* VA DEMO MAP-FIRST – scoped to M4; giữ nguyên báo cáo và hàm KPI. */
+#m4Root .m4LiveStage{margin:8px 0 15px}#m4Root .m4LiveStage>.m4Card{padding:16px;overflow:hidden}
+#m4Root .m4LiveControls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:2px 0 12px}
+#m4Root .m4LiveControls label{display:grid;gap:6px;font-size:12px;color:#58766a;font-weight:700;min-width:210px;flex:1}
+#m4Root .m4LiveControls select{width:100%;min-height:41px}
+#m4Root .m4LiveControls #m4GpsState{margin-left:auto}
+#m4Root .m4LiveStage #m4Map{height:min(68vh,690px);min-height:490px;width:100%;border-radius:16px}
+#m4Root .m4LiveInfo{font-size:12px;line-height:1.65;background:#f6fbf8;border:1px solid #e1efe7;border-radius:12px;padding:12px 14px;margin-top:10px;min-height:43px}
+#m4Root .m4Kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#m4Root .m4Kpi{padding:12px 13px;min-height:104px}#m4Root .m4KpiValue{font-size:21px}
+#m4Root .m4TopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#m4Root .m4TopGrid>.m4Card:last-child{grid-column:auto}
+#m4Root .m4LiveStage .m4Head h2{font-size:17px}
+@media(max-width:940px){#m4Root .m4Kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#m4Root .m4TopGrid{grid-template-columns:1fr}}
+@media(max-width:620px){#m4Root .m4Kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#m4Root .m4LiveStage #m4Map{height:440px;min-height:440px}#m4Root .m4LiveControls{align-items:stretch}#m4Root .m4LiveControls label{flex-basis:100%}}
+#m4Root .m4TrackHead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+#m4Root .m4TrackBar{height:6px;background:#e7f0eb;border-radius:8px;overflow:hidden;margin:10px 0}
+#m4Root .m4TrackBar i{display:block;height:100%;background:#0e9b75}
+#m4Root .m4TrackRow{display:grid;grid-template-columns:17px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid #e8f0eb;padding:12px 2px;font-size:12px;color:#244d41}
+#m4Root .m4TrackRow small{display:block;color:#69877c;margin-top:3px;line-height:1.45}
+#m4Root .m4TrackDot{width:12px;height:12px;border:2px solid #bfd1c9;border-radius:50%;background:#fff}
+#m4Root .m4TrackDot.done{background:#0e9b75;border-color:#0e9b75}
+#m4Root .m4TrackDot.next{border-color:#0e9b75;box-shadow:0 0 0 3px #dff4ea}
+#m4Root .m4TrackPod{border:1px solid #dceae3;border-radius:9px;padding:8px;max-width:220px;font:inherit}
+#m4Root .m4TrackActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+/* M4 only: cùng nền địa hình M3, tiến độ dạng timeline bên cạnh bản đồ. */
+#m4Root .m4TrackingWorkspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(275px,1fr);gap:14px;align-items:stretch}
+#m4Root .m4TrackingMapCol{min-width:0;position:relative}
+#m4Root .m4LiveStage #m4Map{height:clamp(470px,65vh,710px);min-height:470px;background:#d9eaf0}
+#m4Root #m4Tracking{margin:0!important;border:1px solid #e1eee6;border-radius:16px;padding:15px;max-height:clamp(470px,65vh,710px);overflow:auto;background:linear-gradient(160deg,#fff,#f7fcf9);min-width:0}
+#m4Root .m4TrackRow{position:relative;grid-template-columns:19px minmax(0,1fr) auto;gap:9px;padding:14px 0;border:0;min-height:65px}
+#m4Root .m4TrackRow:not(.last):before{content:'';position:absolute;left:8px;top:calc(50% + 8px);height:calc(100% - 16px);width:2px;background:#dbe8e0}
+#m4Root .m4TrackRow.done:not(.last):before{background:#0e9b75}
+#m4Root .m4TrackDot{z-index:1;margin-left:2px}
+#m4Root .m4TrackRow.next{background:#edf9f2;border-radius:10px;padding-left:0;padding-right:5px}
+#m4Root .m4TrackRow strong{display:block;overflow-wrap:anywhere}
+#m4Root .m4TrackRow .m4Btn{white-space:normal;max-width:105px;font-size:11px;line-height:1.4;padding:8px}
+#m4Root .m4TrackLegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#58766a;padding:8px 2px}
+#m4Root .m4TrackLegend i{display:inline-block;width:20px;border-top:4px solid #0e9b75;vertical-align:middle;margin-right:5px}
+#m4Root .m4TrackLegend i.wait{border-color:#a7b5b0}
+#m4Root .m4-vn-place-label{border:0;background:none;white-space:nowrap;pointer-events:none}
+#m4Root .m4-vn-place-label span{display:inline-block;background:rgba(255,255,255,.88);color:#1c5143;border:1px solid rgba(20,93,77,.12);padding:3px 7px;border-radius:7px;font-size:11px;font-weight:600;box-shadow:0 2px 8px rgba(30,61,55,.09)}
+#m4Root .m4-vn-island-label span{background:#f0faf6;color:#075d51;font-weight:750}
+#m4Root .m4-base-map-notice{position:absolute;z-index:790;left:50%;top:12px;transform:translateX(-50%);max-width:75%;pointer-events:none;background:#fff9eb;color:#815d2f;padding:7px 10px;border:1px solid #edd9b2;border-radius:10px;font-size:11px;text-align:center}
+#m4Root .m4-base-map-notice[hidden]{display:none}
+#m4Root .m4TrackHint{font-size:11px;color:#55766a;margin:9px 0;line-height:1.5}
+@media(max-width:980px){#m4Root .m4TrackingWorkspace{grid-template-columns:1fr}#m4Root #m4Tracking{max-height:none}#m4Root .m4LiveStage #m4Map{height:480px;min-height:420px}}
+</style>
+<div id="m4Root">
+  <div class="m4Controls">
+    <label>Từ ngày<input type="date" id="m4From" value="<?= Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy') ?>-01-01"></label>
+    <label>Đến ngày<input type="date" id="m4To" value="<?= Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') ?>"></label>
+    <button class="m4Btn" type="button" id="m4Refresh">↻ Cập nhật</button>
+    <details class="m4Tools">
+      <summary>Xuất báo cáo</summary>
+      <div class="m4ToolsMenu">
+        <button class="m4Btn secondary" type="button" id="m4Print">In / Lưu PDF</button>
+        <button class="m4Btn ghost" type="button" id="m4Csv">Xuất CSV chuyến</button>
+      </div>
+    </details>
+  </div>
+  <div class="m4LiveStage">
+    <section class="m4Card">
+      <div class="m4Head"><h2>Theo dõi hành trình vận tải</h2><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span class="m4Pill amber" id="m4MapTag">Bản đồ tuyến kế hoạch</span><a href="https://www.google.com/maps/@16.1,107.6,6z" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#087e60;text-decoration:none">Mở Google Maps ↗</a></div></div>
+      <div class="m4LiveControls">
+        <label>Chuyến xe / tuyến đã chọn<select id="m4LiveTrip"><option value="">Chọn chuyến M3 đã duyệt</option></select></label>
+        <button type="button" class="m4Btn secondary" id="m4LiveRefresh">↻ Cập nhật tiến độ</button>
+        <span class="m4Pill amber" id="m4GpsState">Chưa có mốc xác nhận</span>
+      </div>
+      <div class="m4TrackingWorkspace">
+        <div class="m4TrackingMapCol"><div class="m4MiniMap" id="m4Map"><div class="m4MapMessage">Đang chuẩn bị bản đồ Việt Nam...</div></div>
+          <div class="m4TrackLegend"><span><i></i>Tuyến đã duyệt M3</span><span><i class="wait"></i>Mốc chưa xác nhận</span><span>🚚 Mốc xác nhận gần nhất</span></div></div>
+        <section id="m4Tracking" aria-label="Tiến độ chuyến"></section>
+      </div>
+      <div id="m4LiveInfo" class="m4LiveInfo" aria-live="polite">Duyệt phương án ở M3 để theo dõi tiến độ tại M4.</div>
+      <div id="m4Corridors" style="max-height:150px;overflow:auto;margin-top:11px"><div class="m4Empty">Chưa có hành lang vận tải được duyệt.</div></div>
+      <p class="m4Foot">Đường trên bản đồ là tuyến kế hoạch M3. Vị trí xe là mốc xác nhận gần nhất, không phải GPS trực tiếp. Chỉ vẽ đường khi có hình học API đã lưu.</p>
+    </section>
+  </div>
+  <div class="m4Kpis">
+    <div class="m4Card m4Kpi"><div class="m4KpiTop"><span class="m4KpiIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="12" height="12" rx="2"/><path d="M15 9h4l2 3v5h-6"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></span><span>Chuyến đã giao</span></div><div class="m4KpiValue" id="m4KDelivered">—</div><div class="m4KpiHint" id="m4KDeliveredNote">Từ chứng từ giao nhận</div></div>
+    <div class="m4Card m4Kpi"><div class="m4KpiTop"><span class="m4KpiIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 10-7 10-16Z"/><path d="M4 20c3-5 7-8 12-10"/></svg></span><span>Phát thải CO₂e ước tính</span></div><div class="m4KpiValue" id="m4KCO2">—</div><div class="m4KpiHint" id="m4KCO2Note">Theo năng lượng và hệ số có nguồn</div></div>
+    <div class="m4Card m4Kpi"><div class="m4KpiTop"><span class="m4KpiIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M4 21h14M8 7h5v5H8zM16 8l3 3v7a2 2 0 0 0 4 0v-7l-2-2"/></svg></span><span>Hiệu suất diesel</span></div><div class="m4KpiValue" id="m4KFuel">—</div><div class="m4KpiHint">km/lít · Chỉ chuyến có số liệu</div></div>
+    <div class="m4Card m4Kpi"><div class="m4KpiTop"><span class="m4KpiIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></span><span>Tỷ lệ km chạy rỗng</span></div><div class="m4KpiValue" id="m4KEmpty">—</div><div class="m4KpiHint" id="m4KEmptyNote">Km rỗng / km có dữ liệu</div></div>
+    <div class="m4Card m4Kpi"><div class="m4KpiTop"><span class="m4KpiIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v5c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 11v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 16v2c0 1.7 3.6 3 8 3s8-1.3 8-3v-2"/></svg></span><span id="m4KCostTitle">Chi phí vận tải</span></div><div class="m4KpiValue" id="m4KCost">—</div><div class="m4KpiHint" id="m4KCostNote">Dự toán M3 / ghi nhận M4 được phân biệt rõ</div></div>
+  </div>
+  <div class="m4Banner" id="m4Notice">ℹ Dữ liệu M4 lấy từ chuyến M3 đã phê duyệt và nhật ký có người nhập. Không có kết nối GPS thời gian thực.</div>
+  <div class="m4TopGrid">
+    <section class="m4Card">
+      <div class="m4Head"><h2>Đánh giá ESG & dữ liệu bền vững</h2><span class="m4Pill">Không phải điểm ESG chuẩn</span></div>
+      <div class="m4EsgBody">
+        <div class="m4Donut" id="m4Donut" style="--m4progress:0%"><div class="m4DonutInner"><strong id="m4DonutValue">—</strong><span>Bao phủ dữ liệu</span></div></div>
+        <div class="m4EsgList">
+          <div class="m4EsgItem"><div><span>♧ E – Môi trường</span><span id="m4EValue">—</span></div><small id="m4ENote">Chuyến có dữ liệu năng lượng & hệ số</small><div class="m4Bar"><i id="m4EBar" style="width:0%"></i></div></div>
+          <div class="m4EsgItem"><div><span>♧ S – Xã hội</span><span id="m4SValue">—</span></div><small>Nhật ký sự cố vận tải (không suy ra điểm an toàn)</small></div>
+          <div class="m4EsgItem"><div><span>◇ G – Quản trị</span><span id="m4GValue">—</span></div><small>Bàn giao kèm POD trong chuyến hoàn tất</small><div class="m4Bar"><i id="m4GBar" style="width:0%"></i></div></div>
+        </div>
+      </div>
+      <p class="m4Foot">Không tự gán 85/100 hay “giảm CO₂” khi chưa có thang điểm, bộ chuẩn đối chứng và dữ liệu được xác minh.</p>
+    </section>
+    <section class="m4Card">
+      <div class="m4Head"><h2>Xu hướng phát thải CO₂e</h2><span class="m4Pill" id="m4ChartTag">Theo tháng · kg CO₂e</span></div>
+      <div id="m4Chart" style="height:214px"><div class="m4Empty">Chưa có dữ liệu phát thải theo tháng.</div></div>
+      <p class="m4Foot">Tổng kg CO₂e từ bản ghi năng lượng theo kỳ; không thể hiện lượng CO₂ “giảm được” nếu chưa có baseline.</p>
+    </section>
+
+  </div>
+  <div class="m4BottomGrid">
+    <section class="m4Card">
+      <div class="m4Head"><h2>Giám sát vận hành theo nhật ký</h2><span class="m4Pill" id="m4StatusPill">Đang tải</span></div>
+      <div class="m4TableWrap"><table><thead><tr><th>Mã chuyến</th><th>Hành trình</th><th>Xe</th><th>Trạng thái</th><th>Km rỗng</th><th>CO₂e</th></tr></thead><tbody id="m4TripRows"><tr><td colspan="6">Đang đọc dữ liệu M3...</td></tr></tbody></table></div>
+      <div class="m4Foot" id="m4TableNote">Bấm một dòng để điền mã chuyến vào biểu mẫu bên dưới. Không suy diễn vị trí từ GPS.</div>
+    </section>
+    <section class="m4Card">
+      <div class="m4Head"><h2>✧ AI Insight – Đề xuất bền vững</h2><button type="button" class="m4Btn secondary" id="m4AiBtn">✦ AI phân tích</button></div>
+      <div class="m4AiBox">
+        <div class="m4Insight"><strong>E · Môi trường</strong><div id="m4InsightE">Đang tổng hợp dữ liệu năng lượng và CO₂e...</div></div>
+        <div class="m4Insight"><strong>S · Xã hội</strong><div id="m4InsightS">Đang rà soát nhật ký sự cố và tỷ lệ đúng hạn...</div></div>
+        <div class="m4Insight"><strong>G · Quản trị</strong><div id="m4InsightG">Đang kiểm tra duyệt M3 và hồ sơ POD...</div></div>
+        <div class="m4Insight" id="m4AiAnswer" style="white-space:pre-wrap">Nhấn “AI phân tích” để diễn giải KPI đã được tính từ dữ liệu. AI không tự tạo KPI hoặc thay quyết định người vận hành.</div>
+      </div>
+    </section>
+  </div>
+  <details class="m4Extras" id="m4Advanced">
+    <summary>Ghi nhận mô phỏng & kiểm tra dữ liệu (mở khi cần)</summary>
+  <div class="m4BottomGrid">
+    <section class="m4Card" id="m4EventPanel">
+      <div class="m4Head"><h2>Ghi nhận mô phỏng theo chuyến</h2><span class="m4Pill blue">Mô phỏng · Lưu vào Sheets</span></div>
+      <p class="m4Intro">Chỉ ghi nhận sự kiện mô phỏng từ chuyến M3 đã duyệt. Km, nhiên liệu và chi phí nhập dạng <b>lũy kế của cả chuyến</b>, không nhập tăng thêm từng lần. Xác nhận xuất bến, từng điểm dừng và POD tại bảng tiến độ phía trên.</p>
+      <div class="m4Form">
+        <label class="wide">Chuyến được duyệt<select id="m4TripSelect"><option value="">Chọn chuyến M3...</option></select></label>
+        <label>Loại sự kiện<select id="m4EventType"><option value="INCIDENT">Ghi nhận sự cố</option><option value="ACTUALS_RECORDED">Đối soát số liệu</option></select></label>
+        <label>Thời gian (GMT+7)<input id="m4EventAt" type="datetime-local" required></label>
+        <label>Điểm sự cố/đối soát (nếu có)<input id="m4Location" maxlength="85" placeholder="Mã điểm / DC / đại lý"></label>
+        <label>Km tổng lũy kế<input id="m4Km" type="number" min="0" step="0.1" placeholder="Chưa có dữ liệu"></label>
+        <label>Km rỗng lũy kế (đối soát cả vòng chuyến sau về bãi)<input id="m4KmEmpty" type="number" min="0" step="0.1" placeholder="Không bắt buộc"></label>
+        <label>Chi phí lũy kế (VNĐ)<input id="m4CostActual" type="number" min="0" step="1000" placeholder="Chưa đối soát"></label>
+        <label>Loại năng lượng<select id="m4FuelType"><option value="">Chưa xác định</option><option value="DIESEL">Diesel · lít</option><option value="GASOLINE">Xăng · lít</option><option value="ELECTRICITY">Điện · kWh</option></select></label>
+        <label>Năng lượng lũy kế<input id="m4Energy" type="number" min="0" step="0.01" placeholder="Lít hoặc kWh"></label>
+        <label>Mức độ sự cố<select id="m4Severity"><option value="">Không áp dụng</option><option value="LOW">Thấp</option><option value="MEDIUM">Trung bình</option><option value="HIGH">Cao</option></select></label>
+        <label class="wide">Mã chứng từ (nếu có)<input id="m4Document" maxlength="170" placeholder="Ví dụ: POD-2026-... / mã biên bản"></label>
+        <label class="wide">Ghi chú vận hành<textarea id="m4Note" maxlength="400" placeholder="Mô tả sự cố hoặc bằng chứng cần đối soát (nếu có)"></textarea></label>
+      </div>
+      <div class="m4Row" style="margin-top:14px"><button type="button" class="m4Btn" id="m4Save">Ghi nhận sự kiện</button><span class="m4Hint">Không có lệnh điều xe tự động. Người có quyền chịu trách nhiệm xác nhận.</span></div>
+      <div class="m4Toast" id="m4SaveStatus" role="status"></div>
+    </section>
+    <section class="m4Card">
+      <div class="m4Head"><h2>Cảnh báo & kiểm tra dữ liệu</h2><span class="m4Pill amber" id="m4AlertsTag">—</span></div>
+      <div id="m4Alerts" style="max-height:375px;overflow:auto"><div class="m4Empty">Chưa có cảnh báo.</div></div>
+      <div class="m4Insight" style="margin-top:14px">
+        <strong>Muốn hiển thị CO₂e đúng cách?</strong>
+        <p style="margin-top:6px">Nhập bảng <b>m4_factors</b> gồm nguồn hệ số, đơn vị, thời hạn hiệu lực, người duyệt và trạng thái <code>ACTIVE_VERIFIED</code>. Không có hệ số hợp lệ, hệ thống để “—” thay vì tự tạo số.</p>
+      </div>
+      <div class="m4Foot">Đây là nhật ký sự kiện mô phỏng nhập có người xác nhận, không phải GPS trực tiếp hay báo cáo kiểm toán ESG.</div>
+    </section>
+  </div>
+  </details>
+  <div class="m4Toast" id="m4Status" aria-live="polite">Chọn kỳ báo cáo rồi bấm Cập nhật.</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('m4Root');if(!root||root.dataset.wired==='1')return;root.dataset.wired='1';
+  var $=function(id){return document.getElementById(id);};
+  var current={data:null,loading:false,loadFailed:false,seq:0,map:null,markers:null,routeLines:null,leafletLoading:false,requestToken:'',routeToken:0};
+  function format(x,digits){return x===null||x===undefined||!Number.isFinite(Number(x))?'—':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:digits===undefined?1:digits}).format(Number(x));}
+  function price(x){if(x==null)return '—';return Number(x)>=1e9?format(x/1e9,2)+' tỷ ₫':Number(x)>=1e6?format(x/1e6,2)+' tr ₫':format(x,0)+' ₫';}
+  function text(id,value){var el=$(id);if(el)el.textContent=value;}
+  function element(tag,cls,txt){var v=document.createElement(tag);if(cls)v.className=cls;if(txt!=null)v.textContent=txt;return v;}
+  function call(method,payload,ok,fail){if(!window.google||!google.script||!google.script.run){fail(new Error('Vui lòng chạy từ Web App Google Apps Script.'));return;}
+    var r=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+    if(method==='dashboard')r.VA_M4_dashboard(payload);
+    else if(method==='submit')r.VA_M4_ghiSuKien(payload);
+    else if(method==='ai')r.VA_M4_AI_nhanDinh(payload);
+  }
+  function status(message,bad){var el=$('m4Status');el.textContent=message;el.className='m4Toast'+(bad?' bad':'');}
+  function load(){stopM4Motion();var request=++current.seq;current.loading=true;current.loadFailed=false;if(current.live)renderTracking();text('m4LiveInfo','Đang đọc lại kế hoạch M3 và nhật ký tiến độ…');text('m4Status','Đang đối chiếu kế hoạch M3 và nhật ký M4...');$('m4Refresh').disabled=true;
+    call('dashboard',{fromDate:$('m4From').value,toDate:$('m4To').value},function(r){if(request!==current.seq)return;current.loading=false;$('m4Refresh').disabled=false;
+      if(!r||r.status!=='OK'||!r.data){current.loadFailed=true;current.live.motionTicket=null;renderTracking();text('m4LiveInfo','Không đọc được dữ liệu tiến độ. Bấm Cập nhật tiến độ để thử lại.');status('Backend M4 trả dữ liệu chưa hợp lệ.',true);return;}current.data=r.data;try{renderLiveChoices(r.data);initMap(r.data);}catch(e){current.loadFailed=true;current.live.motionTicket=null;renderTracking();text('m4LiveInfo','Lỗi hiển thị tiến độ: '+e.message);status('Lỗi hiển thị tiến độ: '+e.message,true);return;}try{render(r.data);}catch(e){status('Đã tải tiến độ; phần báo cáo ESG chưa hiển thị: '+e.message,true);return;}
+      var q=r.data.quality||{};
+      status('Đã đọc lại Google Sheets lúc '+new Date(r.data.generatedAt).toLocaleString('vi-VN')+
+        ' · '+r.data.kpis.totalApproved+' chuyến M3 đã duyệt · '+(q.eventCount||0)+' sự kiện M4 · '+r.data.factorCount+' hệ số CO₂e hợp lệ.');
+    },function(e){if(request!==current.seq)return;current.loading=false;current.loadFailed=true;current.live.motionTicket=null;$('m4Refresh').disabled=false;if(current.live)renderTracking();text('m4LiveInfo','Chưa tải được dữ liệu mới: '+(e&&e.message||String(e)));status('Chưa tải được dữ liệu M4: '+(e&&e.message||String(e))+'. Giao diện vẫn xem được; kiểm tra M4.gs và bảng dữ liệu.',true);});
+  }
+  function render(d){var k=d.kpis;
+    text('m4KDelivered',format(k.completedTrips,0));text('m4KDeliveredNote',format(k.activeTrips,0)+' chuyến đang ghi nhận vận chuyển · '+format(k.totalApproved,0)+' đã duyệt');
+    var est=k.co2EstimateTonnes!==undefined&&k.co2EstimateTonnes!==null,as=k.assumptions||{};
+    text('m4KCO2',k.co2Tonnes!==null?format(k.co2Tonnes,3)+' t':(est?'≈ '+format(k.co2EstimateTonnes,2)+' t':'—'));
+    var q=d.quality||{};
+    text('m4KCO2Note',k.emissionCoverage===null&&!est?'Chưa có chuyến M3 đã duyệt':
+      (k.co2Tonnes!==null?format(k.emissionCoverage,0)+'% chuyến có số đo · '+(q.energyTripCount||0)+' có năng lượng'
+        :'ƯỚC TÍNH: km × '+(as.litersPerKm||'0,38')+' L/km × '+(as.efKgPerL||'3,4777')+' kgCO₂e/L'+(k.co2PerCarKg!==null&&k.co2PerCarKg!==undefined?' · ≈ '+format(k.co2PerCarKg,0)+' kg/xe':'')));
+    text('m4KFuel',k.fuelKmPerLiter===null?'—':format(k.fuelKmPerLiter,2));
+    text('m4KEmpty',k.emptyKmRatio!==null?format(k.emptyKmRatio,1)+'%':(k.emptyKmPlannedRatio!==undefined&&k.emptyKmPlannedRatio!==null?'≈ '+format(k.emptyKmPlannedRatio,1)+'%':'—'));
+    text('m4KEmptyNote',k.emptyKmRatio===null&&k.emptyKmPlannedRatio!==undefined&&k.emptyKmPlannedRatio!==null
+      ? 'Theo kế hoạch M3 (dự toán), chưa ghi km rỗng thực tế'
+      : k.emptyKmRatio===null&&k.plannedKm!==null
+      ? 'M3 dự toán '+format(k.plannedKm,1)+' km; chưa ghi km rỗng M4'
+      : 'Km rỗng / km có dữ liệu ghi nhận');
+    var rk=k.returnKpiPlanned,ra=k.returnKpiRecorded;
+    function rkText(x){return x&&x.reductionPercent!=null?format(x.reductionPercent,1)+'%':'—';}
+    if(rk&&rk.tripCount){var note=$('m4KEmptyNote');note.textContent+=' · Giảm rỗng chiều về: KH '+rkText(rk)+'; ghi nhận '+rkText(ra)+' ('+(ra?ra.tripCount:0)+'/'+rk.tripCount+' chuyến có đối chứng và số liệu).';}
+
+    var hasActualCost=k.costVnd!==null;
+    text('m4KCost',price(hasActualCost?k.costVnd:k.plannedCostVnd));
+    text('m4KCostTitle',hasActualCost?'Chi phí đã ghi nhận M4':'Chi phí dự toán M3');
+    text('m4KCostNote',hasActualCost?'Từ nhật ký chi phí thực tế mô phỏng':'Dự toán từ kế hoạch được duyệt, chưa phải chi phí thực tế');
+    if($('m4ChartTag'))text('m4ChartTag','Theo tháng · '+d.fromDate.slice(0,4)+'–'+d.toDate.slice(0,4)+' · kg CO₂e');
+    var cov=(k.emissionCoverage>0)?k.emissionCoverage:(k.co2EstimateCoverage!==undefined?k.co2EstimateCoverage:null);
+    text('m4DonutValue',cov===null?'—':format(cov,0)+'%');
+    $('m4Donut').style.setProperty('--m4progress',(cov||0)+'%');
+    text('m4EValue',cov===null?'—':format(cov,0)+'%'+(k.emissionCoverage>0?'':' (ƯT)'));$('m4EBar').style.width=(cov||0)+'%';
+    text('m4SValue',format(k.incidents,0)+' sự cố');
+    text('m4GValue',d.indicators.G.value===null?'—':format(d.indicators.G.value,0)+'%');$('m4GBar').style.width=(d.indicators.G.value||0)+'%';
+    text('m4StatusPill',format(k.activeTrips,0)+' đang vận chuyển · ghi tay');
+    text('m4InsightE',cov===null?'Chưa có dữ liệu để định lượng CO₂e.':(k.emissionCoverage>0?'Bao phủ số đo phát thải '+format(k.emissionCoverage,1)+'%. ':'CO₂e đang ở mức ƯỚC TÍNH ('+format(cov,0)+'% chuyến) từ km kế hoạch/thực tế; cần số lít nhiên liệu thực tế để có số đo. ')+(k.emptyKmRatio===null?'Thiếu số km rỗng để tính tỷ lệ.':'Tỷ lệ km rỗng đã ghi: '+format(k.emptyKmRatio,1)+'%.'));
+    text('m4InsightS','Đã ghi '+format(k.incidents,0)+' sự cố. '+(k.onTimeRate===null?'Chưa đủ dữ liệu bàn giao có hạn giao để tính đúng hạn.':'Tỷ lệ giao đúng hạn có chứng cứ: '+format(k.onTimeRate,1)+'% ('+k.onTimeDenominator+' chuyến).'));
+    text('m4InsightG',format(k.totalApproved,0)+' chuyến từ M3 đã duyệt. '+(d.indicators.G.value===null?'Chưa có chuyến đã giao để đánh giá POD.':'Hồ sơ POD hiện diện '+format(d.indicators.G.value,0)+'% chuyến đã giao.'));
+    drawChart(d.monthly);drawCorridors(d.corridors);drawTrips(d.trips,d.canWrite);drawAlerts(d.alerts,d.factorCount);
+    var sel=$('m4TripSelect'),old=sel.value;sel.replaceChildren(new Option('— Chọn chuyến đã duyệt trong kỳ —',''));
+    d.trips.forEach(function(t){sel.add(new Option(t.tripId+' · '+(t.origin.name||t.originId)+' → '+(t.destination.name||t.destinationId),t.routeId+'|'+t.tripId));});
+    if(d.trips.some(function(t){return t.routeId+'|'+t.tripId===old;}))sel.value=old;
+    $('m4Save').disabled=!d.canWrite||!d.trips.length;
+    // Chỉ ra nguyên nhân KPI trống thay vì khiến nút Cập nhật có vẻ không hoạt động.
+    var issues=[];
+    if(!k.totalApproved)issues.push('Chưa có chuyến M3 được duyệt trong kỳ');
+    else {
+      if(!q.eventCount)issues.push('chưa ghi sự kiện M4 cho '+k.totalApproved+' chuyến đã duyệt');
+      if(!(q.energyTripCount>0))issues.push('chưa có dữ liệu tiêu thụ nhiên liệu/điện');
+      if(!d.factorCount)issues.push('chưa có hệ số CO₂e ACTIVE_VERIFIED (chạy VA_M4_napHeSoMacDinh hoặc nhập hệ số có nguồn)');
+    }
+    var estimating=est&&k.co2Tonnes===null;
+    $('m4Notice').className='m4Banner'+(issues.length&&!estimating?' warn':'');
+    $('m4Notice').textContent=!k.totalApproved?'⚠ Chưa có chuyến M3 được duyệt trong kỳ — hãy duyệt phương án ở “Tối ưu vận tải” rồi bấm Cập nhật.':
+      (estimating?'ℹ CO₂e đang ƯỚC TÍNH từ km × mức tiêu hao × hệ số GLEC v3.2 ('+(as.efKgPerL||3.4777)+' kgCO₂e/lít). Để có SỐ ĐO: ghi nhận số lít thực tế ở “Ghi nhận mô phỏng” và bảo đảm có hệ số ACTIVE_VERIFIED. Còn thiếu: '+issues.join('; ')+'.'
+      :(issues.length?'⚠ Còn thiếu để CO₂e đo đạc đầy đủ: '+issues.join('; ')+'.':'Đã đọc kế hoạch M3 và nhật ký M4. CO₂e đo đạc = năng lượng thực tế × hệ số có nguồn; không có GPS trực tiếp.'));
+  }
+  function drawChart(months){months=months.map(function(m){return {month:m.month,kgCO2e:m.kgCO2e!==null?m.kgCO2e:(m.kgCO2eEst!==undefined?m.kgCO2eEst:null),est:m.kgCO2e===null&&m.kgCO2eEst!==undefined&&m.kgCO2eEst!==null};});var el=$('m4Chart'),list=months.filter(function(x){return x.kgCO2e!==null;});el.replaceChildren();
+    if(!list.length){el.appendChild(element('div','m4Empty','Chưa có chuyến nào trong kỳ để ước tính CO₂e. Hãy duyệt phương án M3 trước.'));return;}
+    var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 440 210');svg.setAttribute('class','m4SvgChart');svg.setAttribute('role','img');svg.setAttribute('aria-label','Biểu đồ CO2e theo tháng');
+    var max=Math.max.apply(null,list.map(function(x){return x.kgCO2e;}))||1,pts=[];
+    function line(x1,y1,x2,y2,color,dash){var l=document.createElementNS(NS,'line');[['x1',x1],['y1',y1],['x2',x2],['y2',y2],['stroke',color],['stroke-width',1],['stroke-dasharray',dash||'']].forEach(function(a){l.setAttribute(a[0],a[1]);});svg.appendChild(l);}
+    [0,1,2,3].forEach(function(v){var y=174-v*48;line(43,y,432,y,'#e2eee6','4 5');var label=document.createElementNS(NS,'text');label.setAttribute('x','3');label.setAttribute('y',y+4);label.setAttribute('font-size','10');label.setAttribute('fill','#729285');label.textContent=format(max*v/3,0);svg.appendChild(label);});
+    months.forEach(function(m,i){var x=47+i*(380/11),y=m.kgCO2e===null?null:174-m.kgCO2e/max*140;
+      if(y!==null)pts.push([x,y]);var label=document.createElementNS(NS,'text');label.setAttribute('x',x-7);label.setAttribute('y','196');label.setAttribute('font-size','9.5');label.setAttribute('fill','#789084');label.textContent='T'+(i+1);svg.appendChild(label);
+      if(y!==null){var dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','4');dot.setAttribute('fill','#16aa82');svg.appendChild(dot);var tip=document.createElementNS(NS,'title');tip.textContent='Tháng '+m.month+': '+format(m.kgCO2e,2)+' kg CO₂e';dot.appendChild(tip);}
+    });
+    var defs=document.createElementNS(NS,'defs'),grad=document.createElementNS(NS,'linearGradient');
+    grad.setAttribute('id','m4GreenFade');grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','0');grad.setAttribute('y2','1');
+    [['0%','#30c596','.26'],['100%','#c9f4e3','0']].forEach(function(v){var st=document.createElementNS(NS,'stop');st.setAttribute('offset',v[0]);st.setAttribute('stop-color',v[1]);st.setAttribute('stop-opacity',v[2]);grad.appendChild(st);});
+    defs.appendChild(grad);svg.insertBefore(defs,svg.firstChild);
+    // Chỉ tô vùng dưới các đoạn có quan sát liền tháng, không nối qua tháng thiếu dữ liệu.
+    var runs=[],run=[];pts.forEach(function(p){if(run.length&&p[0]-run[run.length-1][0]>36){runs.push(run);run=[];}run.push(p);});if(run.length)runs.push(run);
+    runs.forEach(function(part){if(part.length>1){var poly=document.createElementNS(NS,'polygon');poly.setAttribute('points',part[0][0]+',174 '+part.map(function(p){return p.join(',');}).join(' ')+' '+part[part.length-1][0]+',174');poly.setAttribute('fill','url(#m4GreenFade)');svg.insertBefore(poly,svg.firstChild.nextSibling);}
+      for(var i=1;i<part.length;i++)line(part[i-1][0],part[i-1][1],part[i][0],part[i][1],'#14a77a');});
+    el.appendChild(svg);
+  }
+  function drawCorridors(items){var el=$('m4Corridors');el.replaceChildren();if(!items.length){el.appendChild(element('div','m4Empty','Chưa có chuyến được duyệt để tổng hợp hành lang.'));return;}
+    items.slice(0,5).forEach(function(x){var r=element('div','m4RegionRow'),left=element('div',''),right=element('div','');left.appendChild(element('strong','',x.origin+' → '+x.destination));left.appendChild(element('div','m4Hint',x.tripCount+' chuyến'));
+      right.appendChild(element('strong','',x.co2Covered?format(x.co2Kg/1000,3)+' t CO₂e':(x.co2EstKg>0?'≈ '+format(x.co2EstKg/1000,3)+' t (ƯT)':'—')));right.appendChild(element('div','m4Hint',x.co2Covered?x.co2Covered+' chuyến có số đo':'ước tính theo km'));r.append(left,right);el.appendChild(r);});
+  }
+  function drawTrips(trips,canWrite){var el=$('m4TripRows');el.replaceChildren();if(!trips.length){var tr=element('tr'),td=element('td','', 'Chưa có chuyến được M3 phê duyệt trong kỳ.');td.colSpan=6;tr.appendChild(td);el.appendChild(tr);return;}
+    var label={APPROVED_NOT_DISPATCHED:['Chờ xuất bến','amber'],IN_TRANSIT:['Đang vận chuyển','blue'],DELIVERED:['Đã giao','']};
+    trips.slice(0,120).forEach(function(t){var row=element('tr');row.setAttribute('data-trip',t.routeId+'|'+t.tripId);
+      row.appendChild(element('td','m4Id',t.tripId));row.appendChild(element('td','',t.origin.name+' → '+t.destination.name));
+      row.appendChild(element('td','',t.vehicleId||t.carrierName||t.carrierId||'—'));var td=element('td');var st=label[t.status]||['Chờ xác minh','amber'];td.appendChild(element('span','m4Pill '+st[1],st[0]));row.appendChild(td);
+      row.appendChild(element('td','',t.kmEmpty!==null?format(t.kmEmpty)+' km':(t.plannedEmptyKm!=null?'≈ '+format(t.plannedEmptyKm)+' km (KH)':'—')));row.appendChild(element('td','',t.co2Kg!==null?format(t.co2Kg,2)+' kg':(t.co2EstKg!=null?'≈ '+format(t.co2EstKg,1)+' kg (ƯT)':'—')));
+      row.style.cursor='pointer';row.addEventListener('click',function(){const key=t.routeId+'|'+t.tripId;$('m4LiveTrip').value=key;current.live.selected=current.live.choices.find(c=>c.key===key)||null;if(canWrite)$('m4TripSelect').value=key;renderLiveMap();$('m4LiveTrip').scrollIntoView({block:'nearest'});});
+      el.appendChild(row);
+    });
+  }
+  function drawAlerts(alerts,factors){var el=$('m4Alerts');el.replaceChildren();text('m4AlertsTag',alerts.length+' cảnh báo');
+    if(!alerts.length){el.appendChild(element('div','m4Empty','Chưa có cảnh báo từ dữ liệu hiện có. Không đồng nghĩa đã kiểm chứng an toàn.'));return;}
+    alerts.slice(0,18).forEach(function(a){var box=element('div','m4Insight');box.style.marginBottom='9px';box.appendChild(element('strong','',a.type+' · '+a.tripId));box.appendChild(element('div','',a.text));el.appendChild(box);});
+  }
+  function loadLeaflet(done){if(window.L){done(true);return;}if(current.leafletLoading)return;
+    current.leafletLoading=true;var l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
+    var js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=function(){current.leafletLoading=false;done(!!window.L);};
+    js.onerror=function(){current.leafletLoading=false;done(false);};document.head.appendChild(js);
+  }
+  function decodePolyline(str){
+    if(typeof str!=='string'||!str.length)return [];let out=[],i=0,lat=0,lng=0;
+    function part(){let v=0,shift=0,b;do{if(i>=str.length||shift>30)throw Error('Polyline không hợp lệ');b=str.charCodeAt(i++)-63;if(b<0||b>63)throw Error('Polyline không hợp lệ');v|=(b&31)<<shift;shift+=5;}while(b>=32);return v&1?~(v>>1):v>>1;}
+    try{while(i<str.length){lat+=part();lng+=part();const p=[lat/1e5,lng/1e5];if(!goodPoint({lat:p[0],lng:p[1]}))return [];out.push(p);}}catch(e){return [];}
+    return out.length>=2?out:[];
+  }
+  function m4ApiRoute(t){return ['ORS_ESTIMATE_NOT_LEGAL_CLEARANCE','VIETMAP_ESTIMATE_NOT_LEGAL_CLEARANCE','VIETMAP_SEGMENTS_ESTIMATE'].includes(t.routeSource)&&t.geometryEncoding==='polyline5';}
+  let placeLabelLayer=null,provinceLayer=null;
+  const M4_VN_REFERENCE_LABELS=[
+    {name:'Hà Nội',lat:21.0285,lng:105.8542},
+    {name:'Hải Phòng',lat:20.8449,lng:106.6881},
+    {name:'Đà Nẵng',lat:16.0544,lng:108.2022},
+    {name:'TP. Hồ Chí Minh',lat:10.8231,lng:106.6297},
+    {name:'Cần Thơ',lat:10.0452,lng:105.7469},
+    {name:'Quần đảo Hoàng Sa',lat:16.5,lng:112.2,island:true},
+    {name:'Quần đảo Trường Sa',lat:10.2,lng:114.5,island:true}
+  ];
+  function m4MakeLabel(text,lat,lng,island){
+    const el=document.createElement('span');el.textContent=text;
+    return L.marker([lat,lng],{interactive:false,keyboard:false,zIndexOffset:0,
+      icon:L.divIcon({className:'m4-vn-place-label'+(island?' m4-vn-island-label':''),
+        html:el.outerHTML,iconSize:[0,0],iconAnchor:[0,0]})});
+  }
+  function m4DrawVnLabels(){const map=current.map;
+    if(!map||!placeLabelLayer)return;
+    placeLabelLayer.clearLayers();
+    M4_VN_REFERENCE_LABELS.forEach(p=>{
+      // GIS vector tự hiện tên địa danh theo mức zoom. Chỉ giữ 2 nhãn quần đảo ở lớp tham chiếu.
+      if(p.island||map.getZoom()>=6)m4MakeLabel(p.name,p.lat,p.lng,!!p.island).addTo(placeLabelLayer);
+    });
+  }
+  function m4TileNotice(msg){
+    let div=$('m4BaseMapNotice');
+    if(!div){div=document.createElement('div');div.id='m4BaseMapNotice';
+      div.className='m4-base-map-notice';$('m4Map').appendChild(div);}
+    div.textContent=msg;div.hidden=!msg;
+  }
+  let provinceLoading=false;
+  let m4TerrainLayer = null;
+
+function m4AddVietnamTerrain(features) {
+  const map=current.map;
+  if (m4TerrainLayer) return;
+
+  const pane = map.getPane('vnTerrain') || map.createPane('vnTerrain');
+  pane.style.zIndex = '250';
+  pane.style.pointerEvents = 'none';
+
+  const polygons = features.flatMap(f => {
+    const g = f.geometry;
+    if (!g) return [];
+    return g.type === 'Polygon' ? [g.coordinates]
+      : g.type === 'MultiPolygon' ? g.coordinates : [];
+  });
+
+  let cachedZoom = null;
+  let projected = [];
+
+  const Terrain = L.GridLayer.extend({
+    createTile: function(coords, done) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 256;
+      const ctx = tile.getContext('2d');
+
+      if (cachedZoom !== coords.z) {
+        cachedZoom = coords.z;
+        projected = polygons.map(poly => {
+          const rings = poly.map(ring => ring.map(([lng, lat]) =>
+            map.project([lat, lng], coords.z)
+          ));
+          const bounds = L.bounds(rings[0]);
+          return { rings, bounds };
+        });
+      }
+
+      const x = coords.x * 256;
+      const y = coords.y * 256;
+      const tileBounds = L.bounds([x, y], [x + 256, y + 256]);
+      const visible = projected.filter(p => p.bounds.intersects(tileBounds));
+
+      if (!visible.length) {
+        setTimeout(() => done(null, tile), 0);
+        return tile;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        visible.forEach(poly => {
+          ctx.save();
+          ctx.beginPath();
+
+          poly.rings.forEach(ring => {
+            ring.forEach((p, i) => {
+              if (i === 0) ctx.moveTo(p.x - x, p.y - y);
+              else ctx.lineTo(p.x - x, p.y - y);
+            });
+            ctx.closePath();
+          });
+
+          ctx.clip('evenodd');
+          ctx.drawImage(img, 0, 0, 256, 256);
+          ctx.restore();
+        });
+        done(null, tile);
+      };
+
+      img.onerror = () => {
+        m4TileNotice('Chưa tải được nền địa hình màu. Kiểm tra kết nối ArcGIS.');
+        done(new Error('Không tải được ô địa hình'), tile);
+      };
+
+img.referrerPolicy = 'strict-origin-when-cross-origin';
+
+img.src = coords.z >= 9
+  ? 'https://tile.openstreetmap.org/' +
+    coords.z + '/' + coords.x + '/' + coords.y + '.png'
+  : 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
+    'World_Topo_Map/MapServer/tile/' +
+    coords.z + '/' + coords.y + '/' + coords.x;
+
+      return tile;
+    }
+  });
+
+m4TerrainLayer = new Terrain({
+  pane: 'vnTerrain',
+  tileSize: 256,
+  maxNativeZoom: 16,
+  maxZoom: 19,
+  noWrap: true,
+  updateWhenIdle: true,
+  attribution:
+    'Địa hình © Esri, HERE, Garmin, USGS · ' +
+    '© <a href="https://www.openstreetmap.org/copyright" ' +
+    'target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+}).addTo(map);
+}
+  function m4LoadProvince(){
+    const map=current.map;
+    if(!map||provinceLayer||provinceLoading)return;
+    provinceLoading=true;
+    google.script.run.withSuccessHandler(r=>{
+      provinceLoading=false;
+      if(!r||r.status!=='OK'||!Array.isArray(r.features)){m4TileNotice((r&&r.message)||'Chưa tải được địa giới.');return;}
+      m4AddVietnamTerrain(r.features);
+      provinceLayer=L.geoJSON({type:'FeatureCollection',features:r.features},{pane:'vnBoundary',
+        style:{color:'#327d72',weight:1,opacity:.8,fill:false},
+        onEachFeature:(f,l)=>{const p=f.properties||{},el=document.createElement('span');el.textContent=p.name||p.province_name||p.full_name||'';l.bindTooltip(el);}
+      }).addTo(map);
+      m4TileNotice('');
+    }).withFailureHandler(e=>{provinceLoading=false;m4TileNotice('Chưa tải được địa giới: '+(e.message||e));}).VA_M3_lop34Tinh();
+  }
+  function initMap(data){var holder=$('m4Map');
+    loadLeaflet(function(ok){if(!ok){holder.replaceChildren(element('div','m4MapMessage','Không tải được Leaflet. Tiến độ vẫn được ghi theo nhật ký.'));return;}
+      if(!current.map){holder.replaceChildren();const map=current.map=L.map(holder,{zoomControl:true,preferCanvas:true}).setView([16.5,106.7],6);
+        map.getPane('tilePane').style.filter='grayscale(1) saturate(0)';map.createPane('vnBoundary');map.getPane('vnBoundary').style.zIndex=350;
+        let fallback=false,errors=0,loaded=false;
+        const tiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Map tiles &copy; Esri; data: Esri, HERE, Garmin, OpenStreetMap contributors',maxNativeZoom:16,maxZoom:19,updateWhenIdle:true});
+        tiles.on('tileload',()=>{loaded=true;});tiles.on('tileerror',()=>{if(loaded||fallback||++errors<3)return;fallback=true;map.removeLayer(tiles);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery &copy; Esri; data: Esri, Maxar, Earthstar Geographics',maxNativeZoom:19,maxZoom:19,updateWhenIdle:true}).addTo(map);});tiles.addTo(map);
+        current.live.layer=L.layerGroup().addTo(map);placeLabelLayer=L.layerGroup().addTo(map);m4DrawVnLabels();map.on('zoomend',m4DrawVnLabels);m4LoadProvince();
+      }
+      current.map.invalidateSize();renderLiveMap();setTimeout(()=>{if(current.map&&root.offsetParent!==null)current.map.invalidateSize();},180);
+    });
+  }
+  function newToken(){return 'M4EV-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+String(Math.floor(Math.random()*1e9)));}
+  function localDateTime(){return new Date(Date.now()+7*3600000).toISOString().slice(0,16);}
+  function save(){var d=current.data;if(!d||!d.canWrite||current.loading||current.loadFailed){text('m4SaveStatus','Chưa có quyền hoặc chưa tải dữ liệu');return;}
+    var value=$('m4TripSelect').value,selected=d.trips.find(function(t){return t.routeId+'|'+t.tripId===value;});if(!selected){text('m4SaveStatus','Chọn một chuyến M3 được duyệt.');return;}
+    var fuel=$('m4FuelType').value,body={routeId:selected.routeId,tripId:selected.tripId,
+      eventType:$('m4EventType').value,occurredAt:$('m4EventAt').value,locationId:$('m4Location').value,
+      kmTotal:$('m4Km').value,kmEmpty:$('m4KmEmpty').value,
+      fuelType:fuel,energyUnit:fuel==='ELECTRICITY'?'KWH':fuel?'L':'',energyUsed:$('m4Energy').value,
+      costVnd:$('m4CostActual').value,evidenceRef:$('m4Document').value,
+      severity:$('m4Severity').value,note:$('m4Note').value,requestId:current.requestToken||newToken()};
+    if(body.eventType==='DELIVERED'&&!body.evidenceRef.trim()){text('m4SaveStatus','Giao xe cần mã chứng từ POD.');return;}
+    if(body.eventType==='INCIDENT'&&(!body.note.trim()||!body.severity)){text('m4SaveStatus','Sự cố cần mức độ và mô tả.');return;}
+    if(body.energyUsed!==''&&!fuel){text('m4SaveStatus','Chọn loại nhiên liệu/điện tương ứng với số năng lượng.');return;}
+    if(!body.occurredAt){text('m4SaveStatus','Chọn thời gian ghi nhận.');return;}
+    if(!confirm('Ghi sự kiện '+body.eventType+' cho chuyến '+selected.tripId+'? Dữ liệu sẽ được lưu vào Google Sheets.'))return;
+    current.requestToken=body.requestId;$('m4Save').disabled=true;
+    text('m4SaveStatus','Đang ghi sự kiện có nhật ký...');$('m4SaveStatus').className='m4Toast';
+    call('submit',body,function(r){current.requestToken='';$('m4Save').disabled=false;text('m4SaveStatus',r.message||'Đã ghi');load();},function(e){$('m4Save').disabled=false;
+      text('m4SaveStatus','Không thể ghi: '+(e&&e.message||String(e))+' · Mã thao tác đang được giữ để thử lại, tránh nhân đôi.');$('m4SaveStatus').className='m4Toast bad';});
+  }
+  function analyze(){if(!current.data){status('Tải dashboard trước khi phân tích.',true);return;}$('m4AiBtn').disabled=true;
+    text('m4AiAnswer','Đang phân tích các KPI đã tính, không tự dựng số...');
+    call('ai',{fromDate:$('m4From').value,toDate:$('m4To').value},function(x){$('m4AiBtn').disabled=false;
+      text('m4AiAnswer',(x.status==='RULE_BASED'?'Nhận định theo quy tắc (chưa dùng Gemini):\n':x.status==='OK'?'AI dựa trên dữ liệu:\n':'')+x.text);
+    },function(e){$('m4AiBtn').disabled=false;text('m4AiAnswer','Không phân tích được: '+(e.message||String(e)));});
+  }
+  function csvEscape(x){var v=String(x===null||x===undefined?'':x);if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+  function exportCsv(){if(!current.data){status('Chưa có dữ liệu xuất CSV.',true);return;}
+    var cols=['tripId','routeId','vehicleId','status','planDate','approvedAt','startedAt','deliveredAt','cars','kmTotal','kmEmpty','fuelType','energyUsed','energyUnit','co2Kg','costVnd','factorRef','pod'];
+    var lines=[cols.map(csvEscape).join(',')];current.data.trips.forEach(function(t){lines.push(cols.map(function(c){return csvEscape(t[c]);}).join(','));});
+    var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='VA_M4_ESG_'+$('m4From').value+'_'+$('m4To').value+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }
+  // M4: animation minh hoa tren tuyen da duyet, khong phai GPS hay su kien moi.
+  current.live={choices:[],layer:null,selected:null,pending:false,motionTicket:null,motion:null};
+  function goodPoint(p){return p&&p.lat!==null&&p.lng!==null&&p.lat!==undefined&&p.lng!==undefined&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))&&Number(p.lat)>=7&&Number(p.lat)<=24&&Number(p.lng)>=101&&Number(p.lng)<=111;}
+  function renderLiveChoices(data){
+    const select=$('m4LiveTrip'),old=select.value;select.replaceChildren(new Option('Chọn chuyến M3 đã duyệt',''));
+    current.live.choices=(data.trips||[]).map(t=>({key:t.routeId+'|'+t.tripId,trip:t}));
+    current.live.choices.forEach(c=>select.add(new Option(c.trip.tripId+' · '+(c.trip.vehicleId||c.trip.carrierName||c.trip.carrierId||'Xe đối tác')+' · '+c.trip.origin.name+' → '+c.trip.destination.name+' · '+(c.trip.status==='DELIVERED'?'Hoàn tất':c.trip.status==='IN_TRANSIT'?'Đang theo dõi':'Chờ xuất bến'),c.key)));
+    select.value=current.live.choices.some(c=>c.key===old)?old:(current.live.choices[0]||{}).key||'';
+    current.live.selected=current.live.choices.find(c=>c.key===select.value)||null;
+    renderTracking();
+  }
+  function stamp(at){return at?new Date(at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'';}
+  function milestoneLabel(s){return (s.kinds||[s.kind]).map(k=>k==='RETURN_PICKUP'?'Điểm thu gom chiều về':k==='RETURN_DEPOT'?'Về bãi':'Điểm giao').join(' + ');}
+  function submitTracking(t,kind,point,idx,pod){
+    if(current.live.pending||current.live.motion||current.loading||current.loadFailed||!current.data||!current.data.canWrite)return;
+    const prior=t.tracking||{};
+    const ticket=kind==='CHECKPOINT'&&goodPoint(prior.lastConfirmed)&&Number.isInteger(idx)&&idx===prior.nextIndex
+      ?{key:t.routeId+'|'+t.tripId,idx:idx,point:String(point),fromId:String(prior.lastConfirmed.id),fromAt:prior.lastConfirmed.at}:null;
+    const body={routeId:t.routeId,tripId:t.tripId,eventType:kind,trackingAction:true,locationId:point,stopIndex:idx,requestId:newToken(),evidenceRef:pod||''};
+    current.live.pending=true;renderTracking();text('m4TrackingStatus','Đang lưu mốc vào Google Sheets…');
+    call('submit',body,function(r){current.live.pending=false;if(!r||!['OK','ALREADY_SAVED'].includes(r.status)){current.loadFailed=true;renderTracking();text('m4TrackingStatus','Chưa xác nhận được kết quả lưu. Bấm Cập nhật tiến độ.');return;}
+      current.live.motionTicket=ticket;
+      try{if(window.VAHome&&VAHome.invalidate)VAHome.invalidate();}catch(e){}load();
+    },function(e){current.live.pending=false;current.loadFailed=true;renderTracking();text('m4TrackingStatus','Chưa lưu được: '+(e&&e.message||String(e))+' · Bấm Cập nhật tiến độ trước khi thử lại.');});
+  }
+  function renderTracking(){
+    $('m4LiveTrip').disabled=!!current.live.pending; $('m4LiveRefresh').disabled=!!current.live.pending||current.loading;
+    const el=$('m4Tracking');el.replaceChildren();const c=current.live.selected,t=c&&c.trip;
+    if(!t){const q=current.data?.trackingSetup?.approvalCounts||{};el.appendChild(element('div','m4Empty',current.loading?'Đang tải chuyến đã duyệt…':current.loadFailed?'Chưa tải được tiến độ. Bấm Cập nhật tiến độ.':q.outsidePeriod?'Có kế hoạch đã duyệt ngoài kỳ đang chọn. Đổi khoảng ngày và bấm Cập nhật.':q.drafts?'Còn '+q.drafts+' bản nháp M3. Cần phê duyệt mô phỏng ở M3, không chỉ lưu.':'Chưa có chuyến đã duyệt trong kỳ.'));return;}
+    const p=t.tracking||{stops:[],nextIndex:0},stops=p.stops||[],done=p.nextIndex||0;
+    const can=!!(current.data&&current.data.canWrite&&!current.loading&&!current.loadFailed&&!current.live.pending&&!current.live.motion&&!p.finishedAt&&t.status!=='DELIVERED');
+    const head=element('div','m4TrackHead');head.append(element('strong','','Tiến độ giao nhận · '+(t.vehicleId||t.carrierName||t.carrierId||t.tripId)),element('span','m4Pill '+(p.finishedAt?'green':'blue'),p.finishedAt?'Đã hoàn tất':done+'/'+stops.length+' điểm đã xác nhận'));el.appendChild(head);
+    if(t.trackingMode==='MANUAL_SIMULATION_NOT_CONNECTED')el.appendChild(element('p','m4Hint','3PL · cập nhật mốc thủ công (mô phỏng), chưa kết nối GPS đối tác.'));
+    const bar=element('div','m4TrackBar'),fill=element('i');fill.style.width=(stops.length?100*done/stops.length:0)+'%';bar.appendChild(fill);el.appendChild(bar);
+    function row(title,detail,at,next,action){const r=element('div','m4TrackRow'+(at?' done':next?' next':'')),dot=element('span','m4TrackDot'+(at?' done':next?' next':'')),info=element('div');info.append(element('strong','',title),element('small','',detail+(at?' · '+stamp(at):next?' · Chờ xác nhận':' · Chưa đến')));r.append(dot,info);if(action){const b=element('button','m4Btn secondary',action.label);b.type='button';b.disabled=!can;b.onclick=action.run;r.appendChild(b);}else r.appendChild(element('span','m4Hint',at?'✓ Đã xác nhận':''));el.appendChild(r);}
+    row('Xuất bến · '+t.origin.name,'Điểm xuất phát',p.startedAt,!p.startedAt&&!p.finishedAt,!p.startedAt&&!p.finishedAt?{label:'Xác nhận xuất bến',run:()=>submitTracking(t,'DISPATCHED',t.originId,null)}:null);
+    stops.forEach((s,i)=>{const next=!!p.startedAt&&!p.finishedAt&&i===done;row((i+1)+'. '+s.name,milestoneLabel(s)+((s.orderIds||[]).length?' · '+s.orderIds.join(', '):'')+(s.qtyCars!=null?' · '+s.qtyCars+' ô tô giao theo KH':''),s.confirmedAt,next,next?{label:'Đã đến',run:()=>submitTracking(t,'CHECKPOINT',s.id,i)}:null);});
+    if(p.finishedAt)el.appendChild(element('div','m4Hint','Hoàn tất đã ghi: '+stamp(p.finishedAt)+(t.pod?' · POD: '+t.pod:'')));
+    else if(p.startedAt&&stops.length&&done===stops.length){const actions=element('div','m4TrackActions'),input=element('input','m4TrackPod'),button=element('button','m4Btn','Hoàn tất chuyến');input.placeholder='Mã POD / biên bản mô phỏng';input.maxLength=170;input.setAttribute('aria-label','Mã POD');button.type='button';button.disabled=!can;button.onclick=()=>{if(!input.value.trim()){text('m4TrackingStatus','Nhập mã POD trước khi hoàn tất.');return;}submitTracking(t,'DELIVERED',stops[stops.length-1].id,null,input.value.trim());};actions.append(input,button);el.appendChild(actions);}
+    if(p.finishedAt&&done<stops.length)el.appendChild(element('p','m4Hint','Chuyến có bản ghi hoàn tất cũ nhưng thiếu các mốc đã xác nhận; không tự điền tiến độ.'));
+    if(p.ignoredLegacy)el.appendChild(element('p','m4Hint','Có '+p.ignoredLegacy+' ghi nhận cũ không xác định được thứ tự mốc; không tự tính là đã đến.'));
+    const readiness=current.data.trackingSetup||{};if(!current.data.canWrite)el.appendChild(element('p','m4TrackHint',readiness.eventReady===false?'Chưa có bảng nhật ký M4. Chạy VA_M4_khoiTao một lần.':'Chế độ xem. Cần đăng nhập Google và email được cấp quyền M4_OPERATOR_EMAILS.'));if(current.loadFailed)el.appendChild(element('p','m4TrackHint','Dữ liệu chưa được làm mới thành công; tạm khóa xác nhận.'));const rows=el.querySelectorAll('.m4TrackRow');if(rows.length)rows[rows.length-1].classList.add('last');
+    el.appendChild(element('p','m4Hint','Thời điểm xác nhận là giờ ghi nhật ký mô phỏng hiện tại, không dùng để tính giao đúng hạn của kế hoạch lịch sử.'));
+    const msg=element('div','m4Toast');msg.id='m4TrackingStatus';msg.setAttribute('role','status');el.appendChild(msg);
+  }
+  function popup(label){return element('span','',label);}
+  // Animation chi dung hinh hoc M3 da luu, khong ghi GPS, km hay thoi gian.
+  function m4MotionDistance(a,b){
+    const rad=Math.PI/180,dlat=(b[0]-a[0])*rad,dlng=(b[1]-a[1])*rad;
+    const h=Math.sin(dlat/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dlng/2)**2;
+    return 12742000*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+  }
+  function m4MotionPath(t,ticket,shapes){
+    const p=t.tracking||{},stops=p.stops||[],i=ticket.idx;
+    // Chi phat khi doc lai thay dung mot moc moi, cung chuyen va dung thu tu.
+    if(!Number.isInteger(i)||i<0||p.nextIndex!==i+1||!stops[i]||!stops[i].confirmedAt||
+       !p.lastConfirmed||String(p.lastConfirmed.id)!==ticket.point||String(stops[i].id)!==ticket.point||
+       p.lastConfirmed.at!==stops[i].confirmedAt||!goodPoint(p.lastConfirmed))return null;
+    const prior=i===0?t.origin:stops[i-1],priorAt=i===0?p.startedAt:prior&&prior.confirmedAt;
+    if(!goodPoint(prior)||String(prior.id||t.originId)!==ticket.fromId||priorAt!==ticket.fromAt)return null;
+    if(!shapes.length||shapes.some(g=>g.length<2))return null;
+    const path=shapes[0].slice();
+    for(let j=1;j<shapes.length;j++){
+      const g=shapes[j],gap=m4MotionDistance(path[path.length-1],g[0]);
+      // Khong noi tat giua hai chang thieu hinh hoc; chi dung sai so noi diem nho.
+      if(gap>25)return null;
+      g.forEach(point=>path.push(point));
+    }
+    const dist=[0];for(let j=1;j<path.length;j++)dist.push(dist[j-1]+m4MotionDistance(path[j-1],path[j]));
+    const total=dist[dist.length-1];if(total<1)return null;
+    const points=[t.origin].concat(stops.slice(0,i+1));
+    // Gan moc theo thu tu doc tuyen; khong dung diem gan nhat toan tuyen (se sai khi quay ve cung duong).
+    function snap(pt,lower,first){
+      if(!goodPoint(pt))return null;
+      const q=[Number(pt.lat),Number(pt.lng)],rad=Math.PI/180,c=Math.cos(q[0]*rad);
+      if(first)return m4MotionDistance(q,path[0])<=500?{d:0,xy:path[0]}:null;
+      let best=null;
+      for(let j=1;j<path.length;j++){
+        const len=dist[j]-dist[j-1];if(len<.01||dist[j]<lower)continue;
+        const a=path[j-1],b=path[j],x=(b[1]-a[1])*c,y=b[0]-a[0],den=x*x+y*y;
+        if(!den)continue;
+        const lo=Math.max(0,(lower-dist[j-1])/len);if(lo>1)continue;
+        const f=Math.max(lo,Math.min(1,((q[1]-a[1])*c*x+(q[0]-a[0])*y)/den));
+        const xy=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],err=m4MotionDistance(q,xy),d=dist[j-1]+f*len;
+        // Neu nhieu doan trung nhau, uu tien lan gap dau tien trong thu tu hanh trinh.
+        if(!best||err<best.err-2||(Math.abs(err-best.err)<=2&&d<best.d))best={d,xy,err};
+      }
+      return best&&best.err<=500?best:null;
+    }
+    const anchors=[];
+    for(let j=0;j<points.length;j++){
+      const prev=anchors[j-1];
+      const a=snap(points[j],prev?prev.d+1:0,j===0);
+      if(!a)return null;
+      // Khong phat lai neu moc moi chi la diem trung toa do voi moc truoc.
+      if(prev&&m4MotionDistance([Number(points[j-1].lat),Number(points[j-1].lng)],[Number(points[j].lat),Number(points[j].lng)])<1)return null;
+      anchors.push(a);
+    }
+    const from=anchors[i],to=anchors[i+1];if(to.d-from.d<1)return null;
+    const result=[from.xy];for(let j=1;j<path.length;j++)if(dist[j]>from.d&&dist[j]<to.d)result.push(path[j]);result.push(to.xy);
+    return result;
+  }
+  function stopM4Motion(){
+    if(!current.live||!current.live.motion)return;
+    const m=current.live.motion;current.live.motion=null;
+    if(m.frame!=null)cancelAnimationFrame(m.frame);
+    m.marker.setLatLng(m.end);m.marker.bindPopup(m.popup);
+    text('m4LiveInfo',m.info);renderTracking();
+  }
+  function startM4Motion(marker,path,end){
+    if(typeof requestAnimationFrame!=='function'||root.offsetParent===null||
+       (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+    const distances=[0];for(let j=1;j<path.length;j++)distances.push(distances[j-1]+m4MotionDistance(path[j-1],path[j]));
+    const length=distances[distances.length-1];if(length<1)return;
+    const m={marker,end,popup:marker.getPopup().getContent(),info:$('m4LiveInfo').textContent,frame:null};current.live.motion=m;
+    const duration=Math.max(1800,Math.min(6500,1800+Math.sqrt(length)*3));
+    let start=null,segment=1;marker.closePopup();marker.bindPopup(popup('Đang minh họa di chuyển theo tuyến M3 · không phải GPS'));marker.setLatLng(path[0]);
+    text('m4LiveInfo','Đang minh họa xe di chuyển theo chặng vừa xác nhận · không phải GPS trực tiếp.');renderTracking();
+    function tick(now){
+      if(current.live.motion!==m)return;
+      if(root.offsetParent===null){stopM4Motion();return;}
+      if(start===null)start=now;
+      const t=Math.min(1,Math.max(0,(now-start)/duration)),ease=t*t*(3-2*t),d=ease*length;
+      while(segment<distances.length-1&&distances[segment]<d)segment++;
+      const a=path[segment-1],b=path[segment],span=distances[segment]-distances[segment-1],f=span>0?(d-distances[segment-1])/span:1;
+      marker.setLatLng([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
+      if(t>=1){stopM4Motion();return;}m.frame=requestAnimationFrame(tick);
+    }
+    m.frame=requestAnimationFrame(tick);
+  }
+  function renderLiveMap(){
+    stopM4Motion();renderTracking();if(!current.map)return;
+    const ticket=current.live.motionTicket;current.live.motionTicket=null;
+    if(!current.live.layer)current.live.layer=L.layerGroup().addTo(current.map);current.live.layer.clearLayers();
+    const c=current.live.selected,t=c&&c.trip;if(!t){text('m4MapTag','Chưa có chuyến');text('m4GpsState','Chưa có mốc xác nhận');text('m4LiveInfo','Chỉ hiển thị các chuyến M3 đã duyệt trong kỳ.');return;}
+    const p=t.tracking||{stops:[]},pts=[],segments=m4ApiRoute(t)?(t.geometry?[t.geometry]:(t.geometrySegments||[])):[];
+    const shapes=segments.map(decodePolyline);let drawn=0;shapes.forEach(g=>{if(g.length<2)return;L.polyline(g,{color:'#078a63',weight:7,opacity:.9}).bindTooltip('Tuyến đã duyệt M3 · không phải vết GPS').addTo(current.live.layer);g.forEach(x=>pts.push(x));drawn++;});
+    function pin(s,at,label){if(!goodPoint(s))return;const loc=[Number(s.lat),Number(s.lng)];pts.push(loc);L.circleMarker(loc,{radius:7,color:'#fff',weight:2,fillColor:at?'#0e9b75':'#a7b5b0',fillOpacity:1}).bindPopup(popup(label+(at?' · '+stamp(at):' · Chưa xác nhận'))).addTo(current.live.layer);}
+    pin(t.origin,p.startedAt,'Xuất phát · '+t.origin.name);(p.stops||[]).forEach((s,i)=>pin(s,s.confirmedAt,(i+1)+'. '+s.name+' · '+milestoneLabel(s)));
+    const last=p.lastConfirmed;let truck=null;
+    if(goodPoint(last)){const loc=[Number(last.lat),Number(last.lng)],icon=L.divIcon({className:'',html:'<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#087b65;color:white;border:3px solid white;box-shadow:0 2px 8px #163e3870;font-size:17px">🚚</span>',iconSize:[34,34],iconAnchor:[17,17]});truck=L.marker(loc,{icon,zIndexOffset:1000}).bindPopup(popup('Mốc xác nhận gần nhất: '+last.name+' · '+stamp(last.at))).addTo(current.live.layer);pts.push(loc);}
+    const motion=truck&&ticket&&ticket.key===c.key?m4MotionPath(t,ticket,shapes):null;
+    if(pts.length)current.map.fitBounds(L.latLngBounds(pts).pad(.10),{maxZoom:12});
+    text('m4MapTag',drawn===0?'M3 chưa lưu hình học tuyến':drawn<segments.length?'Tuyến lưu thiếu chặng':'Tuyến M3 đã lưu');
+    text('m4GpsState',last?'Mốc gần nhất: '+last.name:p.startedAt?'Đã xuất bến · chưa có vị trí xác nhận':'Chưa xuất bến');
+    const info=last?'Vị trí xác nhận gần nhất: '+last.name+' · '+stamp(last.at)+'.'+(!goodPoint(last)?' Điểm chưa có tọa độ hợp lệ.':''):'Chưa xuất bến hoặc chưa có mốc được xác nhận.';const next=(p.stops||[])[p.nextIndex||0];text('m4LiveInfo',info+(p.startedAt&&!p.finishedAt&&next?' Mốc tiếp theo: '+next.name+'.':'')+(drawn===0?' Bản M3 này chưa lưu hình học API hợp lệ; chỉ hiện ghim. Không tự vẽ đường.':drawn<segments.length?' Chỉ hiển thị các chặng lưu hợp lệ.':'')+' Không phải GPS trực tiếp.');
+    if(motion&&motion.length>1)startM4Motion(truck,motion,[Number(last.lat),Number(last.lng)]);
+    else if(truck&&ticket&&ticket.key===c.key)text('m4LiveInfo',$('m4LiveInfo').textContent+' Không phát chuyển động do chặng đường chưa xác minh được hoặc không có quãng đường.');
+  }
+  $('m4LiveTrip').addEventListener('change',function(){current.live.motionTicket=null;current.live.selected=current.live.choices.find(c=>c.key===this.value)||null;renderLiveMap();});
+  $('m4LiveRefresh').addEventListener('click',load);
+  $('m4Refresh').addEventListener('click',load);$('m4Save').addEventListener('click',save);$('m4AiBtn').addEventListener('click',analyze);
+  $('m4Csv').addEventListener('click',exportCsv);$('m4Print').addEventListener('click',function(){window.print();});
+  $('m4EventAt').value=localDateTime();window.VAM4={load:load};
+  // Chỉ gọi backend khi trang M4 được mở trong UIchung; tránh sinh truy vấn ở tab khác.
+  if(root.offsetParent!==null)load();
+})();
+</script>

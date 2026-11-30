@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VA Logistics</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--ink:#123d33;--muted:#62806f;--line:#e0ece6;--green:#078a63;--bg:#f3f8f6;--shadow:0 8px 26px rgba(16,86,66,.08);--sbw:262px;--sbc:78px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(150deg,#fbfefd,var(--bg));color:var(--ink);font:14.5px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #4cba90;outline-offset:2px}
+
+/* ===== KHUNG: sidebar + nội dung ===== */
+.shell{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);gap:20px;padding:16px;min-height:100vh;transition:grid-template-columns .25s ease}
+.shell.vaSidebarCollapsed{grid-template-columns:var(--sbc) minmax(0,1fr)}
+.sidebar{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;color:#fff;border-radius:24px;padding:20px 12px 16px;box-shadow:var(--shadow);z-index:30;
+  background:radial-gradient(ellipse at 0 0,#2cc298 0,transparent 24%),radial-gradient(ellipse at 105% 112%,#27c78f 0,transparent 34%),linear-gradient(160deg,#04493f,#05665a 62%,#08745d)}
+.sidebar:after{content:"";position:absolute;pointer-events:none;width:135%;height:95px;border-top:2px solid #a0f4ceaa;border-radius:50%;transform:rotate(-31deg);bottom:-35px;left:2%;box-shadow:0 -18px 30px #7aefbb38}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 20px;margin-bottom:14px;border-bottom:1px solid #ffffff30;white-space:nowrap;overflow:hidden}
+.brandMark{font-size:30px;font-weight:800;font-style:italic;letter-spacing:-4px;flex:none;line-height:1}
+.brandName{font-size:19px;font-weight:700}
+.nav{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;position:relative;z-index:1}
+.navbtn{display:flex;align-items:center;gap:13px;min-height:46px;padding:9px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#fff;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .15s,border-color .15s}
+.navbtn:hover{background:#ffffff1c}
+.navbtn.active{font-weight:650;border-color:#d8ffea99;background:linear-gradient(110deg,#49c89b78,#ffffff14);box-shadow:inset 0 0 10px #9affcf30}
+.navbtn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.navbtn .vaNavText{overflow:hidden;text-overflow:ellipsis}
+.nav #vaNavAccount{margin-top:auto}
+.sidebarFoot{position:relative;z-index:1;font-size:11px;color:#c8efe0;padding:10px 12px 0;line-height:1.5}
+.shell.vaSidebarCollapsed .sidebar{padding-left:10px;padding-right:10px}
+.shell.vaSidebarCollapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+.shell.vaSidebarCollapsed .brandName,.shell.vaSidebarCollapsed .vaNavText,.shell.vaSidebarCollapsed .sidebarFoot{display:none}
+.shell.vaSidebarCollapsed .navbtn{justify-content:center;padding:12px 6px}
+
+main{min-width:0;padding:2px 2px 28px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:60px;margin-bottom:16px}
+.topLeft{display:flex;align-items:center;gap:14px;min-width:0}
+.vaMenuToggle{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;border:1px solid #d9ece3;background:#fff;color:#087d62;cursor:pointer;box-shadow:0 6px 18px rgba(12,75,60,.07);transition:background .15s,transform .15s}
+.vaMenuToggle:hover{background:#e9f8f1;transform:translateY(-1px)}
+.pageTitle{margin:0;font-size:clamp(24px,2.6vw,36px);letter-spacing:-1.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topRight{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dateField{display:none;align-items:center;gap:8px;font-size:12.5px;color:#4f7366;font-weight:600}
+.dateField.show{display:inline-flex}
+.dateField input{border:1px solid #d6e9df;border-radius:11px;padding:8px 11px;background:#fff;color:#1b4939}
+.vaUser{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px 5px 6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);box-shadow:0 4px 14px rgba(12,75,60,.05)}
+.vaUser:hover{background:#f0faf5}
+#vaHeaderAvatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#dbf0e5;color:#14704f;font-size:12px;font-weight:800;overflow:hidden}
+#vaHeaderAvatar img{width:100%;height:100%;object-fit:cover}
+.vaPage[hidden]{display:none!important}
+.vaPage{animation:vaIn .22s ease both}
+@keyframes vaIn{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ===== lớp dùng chung cho M1 (giữ giao diện cũ) ===== */
+.section{margin:0 0 16px}
+.card{background:linear-gradient(145deg,#fff 60%,#f7fcf9);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.titleRow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sectionTitle{margin:0;font-size:17px;font-weight:760;letter-spacing:-.3px}
+.sub,.note,.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.note{margin-top:8px}
+.pill,.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;background:#e7f7ed;color:#087456;font-size:11px;font-weight:740;white-space:nowrap}
+.pill.warn{background:#fff3dc;color:#a86a0e}
+.chip{background:#eef5ff;color:#2b5d99}
+.btn{border:1px solid var(--green);background:linear-gradient(120deg,#078263,#2fae8c);color:#fff;border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:720;cursor:pointer;box-shadow:0 6px 16px rgba(8,134,94,.14);transition:transform .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.btnSecondary,.btnSecondary{background:#e7f7ed;border-color:#e7f7ed;color:#087456;box-shadow:none}
+.field{border:1px solid #d4e9dd;border-radius:11px;padding:9px 12px;background:#fff;color:#1b4939;outline:none;max-width:100%}
+.field:focus{border-color:#30b58d;box-shadow:0 0 0 3px #0da57618}
+.settingsRow{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.settingsRow label{display:grid;gap:6px;font-size:12px;font-weight:650;color:#507368}
+.settingsRow select{border:1px solid #d4e9dd;border-radius:11px;padding:9px 12px;background:#fff;color:#1b4939}
+.status{font-size:12px;color:#55796d;margin-top:10px;min-height:18px;white-space:pre-wrap}
+.status.good{color:#087858}.status.bad{color:#b54c3d}
+.kpiGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpiCard{padding:16px 18px}
+.kpiHead{display:flex;gap:13px;align-items:flex-start}
+.kpiIcon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#e5f8ec,#d4f1df);color:#118247}
+.kpiIcon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpiLabel{font-size:12.5px;color:#3a5c50}
+.kpiNum{font-size:clamp(21px,2vw,30px);font-weight:800;letter-spacing:-.8px;line-height:1.2;margin-top:3px}
+.kpiUnit{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.kpiNote{font-size:11px;color:var(--muted);margin-top:3px}
+.twoCol{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.bottomCol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panelHeader{display:flex;align-items:center;gap:10px}
+.panelIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#fff3dc;color:#a86a0e;font-size:15px}
+.chartBox{min-height:230px;position:relative}
+.chartEmpty{display:grid;place-items:center;min-height:150px;color:#7a9488;font-size:12.5px;text-align:center;padding:10px}
+.tableWrap{overflow:auto;max-height:340px}
+.dataTable{width:100%;border-collapse:collapse;font-size:12px}
+.dataTable th{text-align:left;background:#f5faf8;color:#587468;font-weight:720;padding:10px 9px;position:sticky;top:0}
+.dataTable td{padding:10px 9px;border-bottom:1px solid #ebf2ee;vertical-align:top}
+.aiText{background:#f5fbf7;border:1px solid #e1efe4;border-radius:13px;padding:14px;font-size:12.5px;line-height:1.75;white-space:pre-wrap}
+.aiText.muted{color:var(--muted)}
+.vaImportGrid{display:grid;gap:12px}
+@media(max-width:1180px){.kpiGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.twoCol,.bottomCol{grid-template-columns:1fr}}
+
+/* ===== màn hình nhỏ: menu dạng ngăn kéo ===== */
+.vaScrim{display:none}
+@media(max-width:860px){
+  .shell,.shell.vaSidebarCollapsed{grid-template-columns:1fr;padding:10px;gap:10px}
+  .sidebar{position:fixed;top:10px;left:10px;bottom:10px;height:auto;width:min(290px,86vw);transform:translateX(-120%);transition:transform .25s ease}
+  .shell.vaMobileOpen .sidebar{transform:none}
+  .shell.vaMobileOpen .vaScrim{display:block;position:fixed;inset:0;background:rgba(8,40,32,.38);z-index:20}
+  .shell.vaSidebarCollapsed .brandName,.shell.vaSidebarCollapsed .vaNavText,.shell.vaSidebarCollapsed .sidebarFoot{display:revert}
+  .shell.vaSidebarCollapsed .navbtn{justify-content:flex-start;padding:9px 13px}
+  .shell.vaSidebarCollapsed .brand{justify-content:flex-start}
+  .kpiGrid{grid-template-columns:1fr}
+}
+@media print{.sidebar,.vaMenuToggle,.top .topRight{display:none!important}.shell{display:block;padding:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="7" r="2.5"/><circle cx="10" cy="19" r="2.5"/><path d="m7 7 9 0M6 9l3 7m8-7-6 8"/></symbol>
+  <symbol id="ic-truck" viewBox="0 0 24 24"><path d="M2 5h12v12H2zM14 9h4l4 4v4h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="ic-leaf" viewBox="0 0 24 24"><path d="M20 4C9 4 4 8 4 16a4 4 0 0 0 4 4C16 20 20 14 20 4ZM4 20l12-11"/></symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+</defs></svg>
+
+<div class="shell" id="vaShell">
+  <aside class="sidebar" id="vaSidebar">
+    <div class="brand"><span class="brandMark">VA</span><span class="brandName">VA Logistics</span></div>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <button type="button" class="navbtn active" id="vaNavHome" data-page="home"><svg><use href="#ic-home"/></svg><span class="vaNavText">Trang chủ</span></button>
+      <button type="button" class="navbtn" id="vaNavM1" data-page="m1"><svg><use href="#ic-grid"/></svg><span class="vaNavText">Dự báo &amp; Tồn kho</span></button>
+      <button type="button" class="navbtn" id="vaNavM2" data-page="m2"><svg><use href="#ic-route"/></svg><span class="vaNavText">Gom đơn &amp; Phân xe</span></button>
+      <button type="button" class="navbtn" id="vaNavM3" data-page="m3"><svg><use href="#ic-truck"/></svg><span class="vaNavText">Tối ưu vận tải</span></button>
+      <button type="button" class="navbtn" id="vaNavM4" data-page="m4"><svg><use href="#ic-leaf"/></svg><span class="vaNavText">Theo dõi &amp; Báo cáo ESG</span></button>
+      <button type="button" class="navbtn" id="vaNavSettings" data-page="settings"><svg><use href="#ic-settings"/></svg><span class="vaNavText">Cài đặt hệ thống</span></button>
+      <!-- Tài khoản: luôn ở CUỐI menu -->
+      <button type="button" class="navbtn" id="vaNavAccount" data-page="account"><svg><use href="#ic-user"/></svg><span class="vaNavText">Tài khoản</span></button>
+    </nav>
+    <div class="sidebarFoot">Dữ liệu mô phỏng · Vestro Auto</div>
+  </aside>
+  <div class="vaScrim" id="vaScrim"></div>
+
+  <main>
+    <header class="top">
+      <div class="topLeft">
+        <button type="button" class="vaMenuToggle" id="vaMenuToggle" aria-label="Thu gọn hoặc mở rộng menu" title="Thu gọn menu" aria-expanded="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="pageTitle" id="vaTitle">Trang chủ</h1>
+      </div>
+      <div class="topRight">
+        <label class="dateField" id="vaDateField">Ngày lập kế hoạch <input type="date" id="planningDate" value="<?= Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') ?>" title="Mặc định ngày hiện tại (giờ Việt Nam); có thể chọn ngày kịch bản mô phỏng"></label>
+        <button type="button" class="vaUser" id="vaUserChip" title="Mở Tài khoản"><span id="vaHeaderAvatar">VA</span><span id="vaHeaderName">Tài khoản</span></button>
+      </div>
+    </header>
+
+    <section class="vaPage" id="page-home"><?!= VA_include_('TrangChu') ?></section>
+    <section class="vaPage" id="page-m1" hidden><?!= VA_include_('M1web') ?></section>
+    <section class="vaPage" id="page-m2" hidden><?!= VA_include_('M2web') ?></section>
+    <section class="vaPage" id="page-m3" hidden><?!= VA_include_('M3web') ?></section>
+    <section class="vaPage" id="page-m4" hidden><?!= VA_include_('M4web') ?></section>
+    <section class="vaPage" id="page-settings" hidden><?!= VA_include_('caidatweb') ?></section>
+    <section class="vaPage" id="page-account" hidden><?!= VA_include_('taikhoanweb') ?></section>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var TITLES={home:'Trang chủ',m1:'Dự báo & Tồn kho',m2:'Gom đơn & Phân xe',m3:'Tối ưu vận tải',m4:'Theo dõi & Báo cáo ESG',settings:'Cài đặt hệ thống',account:'Tài khoản'};
+  var NAVID={home:'vaNavHome',m1:'vaNavM1',m2:'vaNavM2',m3:'vaNavM3',m4:'vaNavM4',settings:'vaNavSettings',account:'vaNavAccount'};
+  var shell=document.getElementById('vaShell'),toggle=document.getElementById('vaMenuToggle');
+  function isMobile(){return window.matchMedia('(max-width:860px)').matches;}
+  function store(k,v){try{if(v===undefined)return window.localStorage.getItem(k);window.localStorage.setItem(k,v);}catch(e){return null;}}
+
+  function syncMenu(){
+    var open=isMobile()?shell.classList.contains('vaMobileOpen'):!shell.classList.contains('vaSidebarCollapsed');
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.title=open?'Thu gọn menu':'Mở rộng menu';
+    toggle.setAttribute('aria-label',toggle.title);
+    // Bản đồ cần tính lại kích thước khi khung nội dung đổi độ rộng.
+    setTimeout(function(){window.dispatchEvent(new Event('resize'));},300);
+  }
+  toggle.addEventListener('click',function(){
+    if(isMobile())shell.classList.toggle('vaMobileOpen');
+    else{shell.classList.toggle('vaSidebarCollapsed');store('vaSidebar',shell.classList.contains('vaSidebarCollapsed')?'1':'0');}
+    syncMenu();
+  });
+  document.getElementById('vaScrim').addEventListener('click',function(){shell.classList.remove('vaMobileOpen');syncMenu();});
+  if(store('vaSidebar')==='1'&&!isMobile())shell.classList.add('vaSidebarCollapsed');
+
+  var hooks={
+    home:function(){if(window.VAHome)VAHome.load();},
+    m2:function(){if(window.VAM2)VAM2.load(false);},
+    m3:function(){if(window.VAM3)VAM3.load(false);},
+    m4:function(){if(window.VAM4)VAM4.load();},
+    settings:function(){if(window.VACD)VACD.load();},
+    account:function(){if(window.VAAccount)VAAccount.load(true);}
+  };
+  function go(page){
+    if(!TITLES[page])page='home';
+    Object.keys(TITLES).forEach(function(p){
+      var sec=document.getElementById('page-'+p);if(sec)sec.hidden=(p!==page);
+      var b=document.getElementById(NAVID[p]);
+      if(b){b.classList.toggle('active',p===page);if(p===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+    });
+    document.getElementById('vaTitle').textContent=TITLES[page];
+    document.title='VA Logistics | '+TITLES[page];
+    document.getElementById('vaDateField').classList.toggle('show',page==='m1'||page==='m2');
+    if(isMobile()){shell.classList.remove('vaMobileOpen');syncMenu();}
+    try{window.scrollTo(0,0);}catch(e){}
+    try{if(hooks[page])hooks[page]();}catch(e){if(window.console)console.error(e);}
+    setTimeout(function(){window.dispatchEvent(new Event('resize'));},120);
+  }
+  document.querySelectorAll('.navbtn').forEach(function(b){b.addEventListener('click',function(){go(b.getAttribute('data-page'));});});
+  document.getElementById('vaUserChip').addEventListener('click',function(){go('account');});
+  window.VAShell={go:go};
+
+  // Hồ sơ người dùng ở góc phải (taikhoanweb cập nhật lại 2 phần tử này khi lưu).
+  if(window.google&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(function(p){
+      try{if(window.VAAccount&&VAAccount.paintHeader&&p)VAAccount.paintHeader(p);}catch(e){}
+    }).withFailureHandler(function(){}).VA_TaiKhoan_getProfile();
+  }
+  var initial='<?= initialPage ?>';
+  syncMenu();
+  go(TITLES[initial]?initial:'home');
+})();
+</script>
+</body>
+</html>

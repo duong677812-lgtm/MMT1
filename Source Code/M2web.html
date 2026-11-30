@@ -1,0 +1,1089 @@
+<!-- M2web.html – Nội dung nhúng trong UIchung, không có <html>/<body> riêng. -->
+<style>
+  .m2-app{--m2-green:#0a7b60;--m2-ink:#173b35;--m2-muted:#6a827a;--m2-line:#e2ede8;color:var(--m2-ink)}
+  .m2-app *{box-sizing:border-box}.m2-app [hidden]{display:none!important}
+  .m2-app button,.m2-app select,.m2-app input{font:inherit}
+  .m2-app button{cursor:pointer}.m2-app button:disabled{opacity:.48;cursor:not-allowed}
+  .m2-tools{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:0 0 14px}
+  .m2-field{display:grid;gap:6px;font-size:12px;font-weight:620;color:#55746b}
+  .m2-field input,.m2-field select{border:1px solid #d9e9e2;background:#fff;color:#21483c;border-radius:12px;padding:11px 13px;min-height:42px;min-width:175px;outline:0}
+  .m2-field input:focus,.m2-field select:focus{border-color:#29ae88;box-shadow:0 0 0 3px #17ae8130}
+  .m2-btn{border:0;border-radius:12px;background:#0a8968;color:#fff;padding:12px 17px;font-size:12px;font-weight:710;transition:transform .18s,background .18s,box-shadow .18s;box-shadow:0 6px 16px #0a805c1a}
+  .m2-btn:hover:not(:disabled){background:#076e56;transform:translateY(-1px)}
+  .m2-btn-soft{background:#e8f7ef;color:#097758;box-shadow:none}.m2-btn-soft:hover:not(:disabled){background:#d7f1e5}
+  .m2-btn-border{background:#fff;border:1px solid #b5dccd;color:#0a7458;box-shadow:none}
+  .m2-subtle{font-size:12px;color:var(--m2-muted);line-height:1.55}
+  .m2-status{font-size:12px;color:#5d7d73;min-height:19px;margin:4px 0 16px;white-space:pre-wrap}
+  .m2-status.bad{color:#aa4c3f}.m2-status.good{color:#077e5c}
+  .m2-flag{display:inline-flex;align-items:center;gap:5px;background:#e7f7ee;color:#08775b;border-radius:99px;padding:5px 10px;font-size:10px;font-weight:740}
+  .m2-flag.amber{background:#fff3d9;color:#a46d17}.m2-flag.red{background:#fff0ec;color:#ae5040}
+  .m2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:15px 0 20px}
+  .m2-kpi,.m2-box{min-width:0;background:linear-gradient(150deg,rgba(255,255,255,.99),rgba(249,254,251,.98));border:1px solid #e3eee9;border-radius:21px;box-shadow:0 8px 26px #176c4a0d}
+  .m2-kpi{padding:20px}.m2-kpi-top{display:flex;gap:11px;align-items:center}
+  .m2-icon{display:grid;place-items:center;width:41px;height:41px;flex:none;color:#078c65;background:linear-gradient(130deg,#dbf9ed,#f0fcf6);border-radius:14px}
+  .m2-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .m2-kpi-label{font-size:12px;color:#547369}.m2-number{font-size:27px;font-weight:800;letter-spacing:-.9px;margin-top:8px;color:#183d34}
+  .m2-kpi-foot{font-size:11px;color:#82978f;margin-top:4px}
+  .m2-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,1fr);gap:18px;margin-bottom:18px}
+  .m2-box{padding:20px}.m2-heading{font-size:17px;font-weight:765;margin:0 0 6px;letter-spacing:-.35px}
+  .m2-heading-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+  .m2-source-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+  .m2-small-btn{font-size:11px;padding:7px 10px;border-radius:9px;border:1px solid #d4e8dd;color:#12765a;background:#f7fdf9}
+  .m2-tableScroll{overflow:auto;max-height:255px;border:1px solid #edf2ef;border-radius:13px}
+  .m2-table{border-collapse:collapse;width:100%;font-size:11.5px;min-width:525px}
+  .m2-table th{position:sticky;top:0;background:#f5faf7;color:#526e64;text-align:left;font-weight:720;padding:12px 10px;z-index:2}
+  .m2-table td{padding:11px 10px;border-bottom:1px solid #eef4f0;color:#28473d}.m2-table tr:last-child td{border-bottom:0}
+  .m2-table .m2-check{width:17px;height:17px;accent-color:#0a9470}
+  .m2-table small{display:block;color:#7b8e86;font-size:10px;margin-top:3px}
+  .m2-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+  .m2-choice{border:1px solid #e0ede6;background:#f8fcfa;text-align:left;padding:14px;border-radius:15px;min-width:0;transition:background .18s,transform .18s,border-color .18s;animation:m2Fade .32s ease both}
+  .m2-choice:hover{transform:translateY(-2px)}.m2-choice.active{border-color:#27b68b;background:#eafaf2;box-shadow:inset 0 0 0 1px #25b78942}
+  .m2-choice b{font-size:12px;color:#115f4b}.m2-choice strong{display:block;margin:8px 0;font-size:20px;letter-spacing:-.5px;word-break:break-word}
+  .m2-choice .m2-subtle{font-size:11px;margin-top:4px}
+  .m2-warning{background:#fffaf0;border:1px solid #f1dfb4;color:#846322;border-radius:13px;padding:12px 14px;font-size:12px;line-height:1.65;margin-top:10px}
+  .m2-compareTable{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}
+  .m2-compareTable th,.m2-compareTable td{padding:10px 9px;border-bottom:1px solid #edf2ef;text-align:left}
+  .m2-compareTable th{background:#f6fbf8;font-weight:750;color:#35594c}
+  .m2-compareTable td:not(:first-child){font-variant-numeric:tabular-nums;font-weight:650}
+  .m2-compareTable td.selectedCol{background:#effaf4;color:#087652}
+  .m2-map{height:315px;border-radius:15px;overflow:hidden;border:1px solid #dfebe4;background:linear-gradient(145deg,#eaf7ef,#dae9e5);position:relative;margin-top:14px;z-index:0}
+  .m2-map-note{margin-top:10px;line-height:1.5}
+  .m2-map .leaflet-container{font-family:inherit}.m2-point{border:2px solid #fff;background:#0a926f;border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 4px #17ad7f31,0 2px 6px #073b2b50}
+  .m2-point.origin{background:#f5b94e;box-shadow:0 0 0 4px #ffc8614d}
+  .m2-clusters{display:grid;gap:11px;margin-top:15px}
+  .m2-cluster{border:1px solid #e1f0e7;border-radius:14px;padding:12px;background:linear-gradient(125deg,#f3fbf6,#fff);animation:m2Fade .34s ease both}
+  .m2-cluster-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:730}
+  .m2-track{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .m2-node{font-size:11px;padding:7px 9px;border:1px solid #dbece1;border-radius:9px;background:#fff;color:#176c54}
+  .m2-node.origin{background:#e2f9ee;font-weight:740}.m2-connector{width:26px;height:2px;background:linear-gradient(90deg,#25a97e,#c3e8d3);position:relative;overflow:hidden}
+  .m2-connector:after{content:'';position:absolute;left:-7px;width:8px;height:2px;background:#fff;animation:m2Dash 1.8s linear infinite}
+  @keyframes m2Dash{to{left:35px}}@keyframes m2Fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .m2-trips{display:grid;gap:12px;max-height:600px;overflow:auto;margin-top:12px;padding-right:2px}
+  .m2-trip{border:1px solid #e5f0eb;border-radius:15px;background:#fff;padding:14px;display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;animation:m2Fade .32s ease both}
+  .m2-carrier{width:120px;height:83px;max-width:100%}.m2-truck-line{stroke:#1c8d71;stroke-width:3;fill:none;stroke-linecap:round}
+  .m2-car{fill:#22bc88;stroke:#06765a;stroke-width:1.2}.m2-trip-title{font-size:12px;font-weight:770}
+  .m2-trip-details{font-size:11px;color:#72877f;margin:5px 0;line-height:1.6}
+  .m2-trip-stops{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .m2-trip-foot{font-size:11px;color:#536f65;display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .m2-empty{padding:24px;text-align:center;color:#7a9389;font-size:12px}
+  .m2-ai{white-space:pre-wrap;font-size:13px;line-height:1.8;color:#2d5145;background:#f6fbf8;border-radius:13px;padding:15px;margin-top:12px}
+
+  /* Copilot trực tiếp hỗ trợ thiết lập bài toán; người dùng xác nhận trước khi tính. */
+  .m2-copilot{margin:0 0 18px;padding:18px 20px;border-color:#d2e9df;background:linear-gradient(130deg,#f7fffb,#fff 65%,#f9fcfa)}
+  .m2-copilot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .m2-copilot-mark{display:grid;place-items:center;width:34px;height:34px;color:#087c5f;border-radius:11px;background:#ddf8e9}
+  .m2-copilot textarea{width:100%;min-height:73px;max-height:180px;resize:vertical;background:#fff;border:1px solid #dcece4;border-radius:12px;padding:12px;font:inherit;font-size:13px;line-height:1.6;color:#24483a;outline:none}
+  .m2-copilot textarea:focus{border-color:#35aa83;box-shadow:0 0 0 3px #0c986c17}
+  .m2-copilot-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .m2-copilot-result{font-size:12px;line-height:1.7;color:#365c4c;margin-top:10px;background:#fff8e9;border:1px solid #f3dcae;border-radius:12px;padding:10px 12px}
+  .m2-copilot-result[hidden]{display:none!important}
+  .m2-load-info{font-size:11px;color:#6a7e75;line-height:1.55;margin-top:3px}
+  .m2-load-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:4px 7px;border-radius:7px;background:#eff7f3;color:#31745b;margin-right:5px}
+  .m2-load-key{display:inline-flex;align-items:center;gap:9px;color:#6b8579;font-size:10px;margin-top:9px}
+  .m2-dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .m2-dot-ev{background:#24b88e}.m2-dot-ice{background:#829db3}.m2-dot-hybrid{background:#e3ae5c}
+  .m2-decision{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+  .m2-checkrow{display:flex;align-items:start;gap:8px;font-size:12px;color:#507067;margin:12px 0}
+  .m2-checkrow input{accent-color:#0a926e;width:17px;height:17px;flex-shrink:0}
+  .m2-reason{width:100%;padding:11px 13px;border:1px solid #e1e9e5;border-radius:10px;min-height:42px;color:#2e5648}
+
+  /* M2 UX refinement — local to M2 only, no changes to shared interface. */
+  .m2-choice-grid{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;gap:10px;padding:2px 2px 11px;margin:12px 0;scrollbar-width:thin}
+  .m2-choice{flex:0 0 min(215px,76%);scroll-snap-align:start}
+  .m2-compareScroll{max-height:270px;overflow:auto;border:1px solid #e2ede8;border-radius:13px;scrollbar-width:thin}
+  .m2-compareScroll .m2-compareTable{margin-top:0;min-width:565px}
+  .m2-compareScroll .m2-compareTable th{position:sticky;top:0;z-index:3;box-shadow:0 1px 0 #e2ede8}
+  .m2-compareScroll .m2-compareTable th:first-child{left:0;z-index:4}
+  .m2-compareScroll .m2-compareTable td:first-child{position:sticky;left:0;z-index:1;background:#fff;min-width:170px}
+  .m2-cluster-fold{margin:12px 0 14px;border-radius:13px;border:1px solid #e2ede8;background:#f8fdfa}
+  .m2-cluster-fold summary{cursor:pointer;padding:11px 13px;font-size:12px;color:#23654d;font-weight:700;list-style-position:inside}
+  .m2-cluster-fold .m2-clusters{padding:0 11px 11px;margin-top:0;max-height:245px;overflow:auto}
+  .m2-trip-picker{display:grid;gap:7px;font-size:12px;font-weight:690;color:#3b6754;margin:13px 0 10px}
+  .m2-trip-picker select,.m2-forward-select{width:100%;min-height:43px;background:#fff;border:1px solid #cfe6da;color:#24483b;border-radius:12px;padding:10px 12px;outline:none;font:inherit}
+  .m2-trip-picker select:focus,.m2-forward-select:focus{border-color:#2baf87;box-shadow:0 0 0 3px #1fa77c26}
+  .m2-trips{max-height:380px;margin-top:9px;padding-right:4px}
+  .m2-trip{margin:0;grid-template-columns:110px minmax(0,1fr)}
+  .m2-trip .m2-carrier{width:106px;height:86px}
+  .m2-trip-progress{height:7px;background:#e6f1eb;border-radius:100px;overflow:hidden;margin:8px 0 7px}
+  .m2-trip-progress>span{display:block;background:#27ac81;height:100%;border-radius:100px}
+  .m2-load-positions{display:grid;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid #eaf2ee}
+  .m2-load-position{background:#f7fbf9;border:1px solid #eaf2ee;border-radius:8px;padding:7px 9px;display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:#416555}
+  .m2-load-position strong{color:#176c52}
+  .m2-brief{font-size:12px;line-height:1.65;color:#59796b;margin:4px 0 9px}
+  .m2-map{height:350px}
+  .m2-map-actions{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 2px}
+  .m2-map-actions .m2-small-btn[aria-pressed="true"]{background:#e3f7ed;border-color:#60c5a1;color:#087657}
+  .m2-map-health{font-size:11px;color:#7e6841;margin-top:6px;min-height:16px}
+  .m2-forward-summary{border:1px solid #e0efe6;background:#f5fbf7;border-radius:11px;color:#306552;font-size:12px;line-height:1.65;padding:11px 12px;margin-top:10px}
+  @media(max-width:640px){.m2-choice-grid{display:flex;grid-template-columns:none}.m2-choice{flex-basis:81%}.m2-trip{grid-template-columns:1fr}.m2-map{height:320px}}
+  @media(max-width:1200px){.m2-layout{grid-template-columns:1fr}.m2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){.m2-choice-grid{display:flex;grid-template-columns:none}.m2-kpis{grid-template-columns:1fr}.m2-box{padding:16px}.m2-trip{grid-template-columns:1fr}.m2-field{width:100%}.m2-field input{width:100%}.m2-tools .m2-btn{flex:1}}
+  @media(prefers-reduced-motion:reduce){.m2-app *{animation:none!important;transition:none!important}}
+
+/* Bản vá bố cục M2: không thay logic tính phương án. */
+#m2App .m2-compareLayout{grid-template-columns:minmax(0,.90fr) minmax(0,1.10fr);gap:16px}
+#m2App .m2-compareLayout>.m2-box{min-width:0}
+#m2App .m2-compareLayout .m2-table{min-width:0;width:100%;table-layout:fixed;font-size:10.5px}
+#m2App .m2-compareLayout .m2-table th,#m2App .m2-compareLayout .m2-table td{padding:10px 6px;overflow-wrap:anywhere;vertical-align:middle}
+#m2App .m2-compareLayout .m2-table th:nth-child(1){width:11%}
+#m2App .m2-compareLayout .m2-table th:nth-child(2){width:22%}
+#m2App .m2-compareLayout .m2-table th:nth-child(3){width:40%}
+#m2App .m2-compareLayout .m2-table th:nth-child(4){width:9%}
+#m2App .m2-compareLayout .m2-table th:nth-child(5){width:18%}
+#m2App .m2-compareLayout .m2-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:9px}
+#m2App .m2-compareLayout .m2-choice{flex:none;padding:12px 10px;min-width:0;min-height:145px}
+#m2App .m2-compareLayout .m2-choice strong{font-size:clamp(14px,1.28vw,19px);white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+#m2App .m2-compareLayout .m2-choice .m2-subtle{font-size:11px;line-height:1.5}
+#m2App .m2-compareLayout .m2-compareScroll{overflow-x:visible;max-height:290px;overflow-y:auto}
+#m2App .m2-compareLayout .m2-compareTable{width:100%;min-width:0;table-layout:fixed;font-size:11px}
+#m2App .m2-compareLayout .m2-compareTable th,#m2App .m2-compareLayout .m2-compareTable td{padding:11px 7px;overflow-wrap:anywhere;line-height:1.45}
+#m2App .m2-compareLayout .m2-compareTable th:first-child,#m2App .m2-compareLayout .m2-compareTable td:first-child{width:34%;min-width:0}
+#m2App .m2-baseline{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px dashed #c9dfd3;border-radius:13px;background:#f7fbf9;padding:12px 13px;margin:12px 0 5px;color:#355b4c}
+#m2App .m2-baseline b{font-size:12px}
+#m2App .m2-baseline strong{white-space:nowrap;font-size:17px;color:#155c47}
+#m2App .m2-baseline small{display:block;font-size:10px;line-height:1.5;color:#6a8475}
+#m2App .m2-saving{display:block;margin-top:9px;font-size:11px;line-height:1.5;font-style:italic;color:#0b805c}
+#m2App .m2-saving.warn{color:#9c7138}
+#m2App .m2-strategyNote{font-size:11px;line-height:1.6;color:#527766;padding:7px 2px}
+@media(max-width:1350px){#m2App .m2-compareLayout{grid-template-columns:1fr}#m2App .m2-compareLayout .m2-table th:nth-child(3){width:40%}}
+@media(max-width:620px){#m2App .m2-compareLayout .m2-choice-grid{grid-template-columns:1fr}#m2App .m2-compareLayout .m2-choice{min-height:0}#m2App .m2-compareLayout .m2-compareTable{font-size:10px}}
+/* M2 chỉ bổ sung cách NHÌN RÕ ghép đơn theo từng xe. Không thay thuật toán. */
+#m2App .m2-skim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 9px}
+#m2App .m2-skim-head strong{font-size:12px;color:#1b674f}
+#m2App .m2-load-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:310px;overflow-y:auto;padding:3px 3px 8px;scrollbar-width:thin}
+#m2App .m2-load-tile{min-width:0;display:grid;gap:7px;text-align:left;padding:11px 12px;border:1px solid #dceae2;border-radius:12px;background:#fbfefc;color:#294b3e;transition:border-color .16s,background .16s}
+#m2App .m2-load-tile:hover{border-color:#78c6a5;background:#f2fbf6}
+#m2App .m2-load-tile.selected{border-color:#21a77f;background:#eaf9f0;box-shadow:0 0 0 1px #24a97b25}
+#m2App .m2-load-tile-top{display:flex;gap:5px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:11px}
+#m2App .m2-load-tile-top b{font-size:11px;color:#17644d;overflow-wrap:anywhere}
+#m2App .m2-load-tile-top strong{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#m2App .m2-load-bar{display:block;height:6px;background:#e3ede7;border-radius:10px;overflow:hidden}
+#m2App .m2-load-bar>span{display:block;height:100%;border-radius:10px;background:#20ab82}
+#m2App .m2-load-tile-meta{font-size:10.5px;color:#698478}
+#m2App .m2-load-tile-orders{font-size:10.5px;line-height:1.5;color:#42665a;overflow-wrap:anywhere}
+@media(max-width:630px){#m2App .m2-load-overview{grid-template-columns:1fr}}
+  /* Chỉ thay đổi chiều cao bảng nguồn đơn: lấp khoảng trống của cột trái. */
+  #m2App .m2-compareLayout > .m2-box:first-child {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  #m2App .m2-compareLayout > .m2-box:first-child > .m2-tableScroll {
+    flex:1 1 0;
+    min-height:300px;
+    max-height:none;
+    overflow-y:auto;
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+  /* Khi hai khung xếp dọc: giới hạn chiều cao để không kéo dài cả trang. */
+  @media (max-width:1350px) {
+    #m2App .m2-compareLayout > .m2-box:first-child > .m2-tableScroll {
+      flex:none;
+      height:clamp(330px,55vh,540px);
+      max-height:540px;
+    }
+  }
+  @media (max-width:620px) {
+    #m2App .m2-compareLayout > .m2-box:first-child > .m2-tableScroll {
+      height:clamp(280px,48vh,440px);
+      min-height:280px;
+      max-height:440px;
+    }
+  }
+#m2App .m2-vn-place-label{border:0;background:none;white-space:nowrap;pointer-events:none}
+#m2App .m2-vn-place-label span{display:inline-block;background:rgba(255,255,255,.88);color:#1c5143;border:1px solid rgba(20,93,77,.12);padding:3px 7px;border-radius:7px;font:600 11px/1.3 inherit;box-shadow:0 2px 8px rgba(30,61,55,.09)}
+#m2App .m2-vn-island-label span{background:rgba(240,250,246,.96);color:#075d51;border-color:rgba(19,110,89,.24);font-weight:750}
+
+#m2App .m2-map{height:500px;background:#d9eaf0}
+#m2App .m2-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#527466}
+#m2App .m2-map-legend i{display:inline-block;width:10px;height:10px;border:2px solid white;border-radius:50%;margin-right:4px;box-shadow:0 0 0 1px #bccfc7}
+@media(max-width:640px){#m2App .m2-map{height:420px}}
+#m2App .m2-compareLayout .m2-choice-grid[data-count="1"]{grid-template-columns:1fr}
+#m2App .m2-compareLayout .m2-choice-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px){#m2App .m2-compareLayout .m2-choice-grid[data-count="2"]{grid-template-columns:1fr}}
+</style>
+
+<section id="m2App" class="m2-app" aria-label="Gom đơn và phân xe">
+  <div class="m2-tools">
+    <label class="m2-field">Ngày lập kế hoạch<input type="date" id="m2Date" value="<?= Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') ?>"></label>
+    <label class="m2-field">Ngân sách kiểm tra (đồng, có thể để trống)<input type="number" min="1" step="100000" id="m2Budget" placeholder="Không giới hạn"></label>
+    <span class="m2-flag amber">Dữ liệu mô phỏng 2026</span>
+  </div>
+  <section class="m2-box m2-copilot" aria-label="AI Copilot điều phối">
+    <div class="m2-copilot-head"><span class="m2-copilot-mark">✦</span><h2 class="m2-heading">AI hỗ trợ lập phương án</h2></div>
+    <textarea id="m2AiIntent" maxlength="650" aria-label="Nhập yêu cầu điều phối" placeholder="Ví dụ: Chỉ lập các yêu cầu từ M1, ưu tiên giao đúng hạn, ngân sách tối đa 35 triệu đồng."></textarea>
+    <div class="m2-copilot-actions">
+      <button class="m2-btn m2-btn-soft" type="button" id="m2AiRead">✦ Phân tích yêu cầu</button>
+      <button class="m2-btn" type="button" id="m2AiApply" disabled>Áp dụng tiêu chí</button>
+      <span class="m2-subtle" id="m2AiIntentState">AI đề xuất tiêu chí; bạn xác nhận trước khi tính.</span>
+    </div>
+    <div class="m2-copilot-result" id="m2AiProposed" hidden></div>
+  </section>
+  <div class="m2-kpis">
+    <article class="m2-kpi"><div class="m2-kpi-top"><span class="m2-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V8M17 16V5"/></svg></span><span class="m2-kpi-label">Ô tô đã bố trí / nhu cầu</span></div><div class="m2-number" id="m2Cars">—</div><div class="m2-kpi-foot">Chỉ những đơn đang chọn</div></article>
+    <article class="m2-kpi"><div class="m2-kpi-top"><span class="m2-icon"><svg viewBox="0 0 24 24"><path d="M3 7h11v11H3zM14 10h4l3 4v4h-7"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span class="m2-kpi-label">Lượt xe dự kiến</span></div><div class="m2-number" id="m2TripCount">—</div><div class="m2-kpi-foot" id="m2TripNote">Lượt phân xe, không phải cùng lúc xuất phát</div></article>
+    <article class="m2-kpi"><div class="m2-kpi-top"><span class="m2-icon"><svg viewBox="0 0 24 24"><path d="M3 18V8m5 10V5m5 13v-7m5 7V3M2 21h20"/></svg></span><span class="m2-kpi-label">Mức sử dụng vị trí</span></div><div class="m2-number" id="m2Fill">—</div><div class="m2-kpi-foot">Chưa phải chứng nhận xếp xe</div></article>
+    <article class="m2-kpi"><div class="m2-kpi-top"><span class="m2-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 10h10M7 15h10"/></svg></span><span class="m2-kpi-label">Dự toán vận chuyển</span></div><div class="m2-number" id="m2Cost">—</div><div class="m2-kpi-foot" id="m2CostNote">Dữ liệu giá mô phỏng</div></article>
+  </div>
+
+  <div class="m2-layout m2-compareLayout">
+    <section class="m2-box">
+      <div class="m2-heading-bar"><h2 class="m2-heading">Nguồn đơn cần điều phối</h2><span class="m2-flag" id="m2OrderTag">—</span></div>
+      <div class="m2-subtle">Bao gồm đơn hàng đã duyệt và yêu cầu cân bằng tồn kho đã xác nhận ở M1. Chọn những đơn sẽ lập phương án.</div>
+      <div class="m2-forward-summary" id="m2BatchHint">Chờ đề xuất gom đơn.</div>
+      <label class="m2-trip-picker">Nhóm gom đơn đề xuất<select id="m2BatchSelect"><option value="">Chờ danh sách</option></select></label>
+      <div class="m2-map-actions"><button type="button" class="m2-small-btn" id="m2BatchApply">Chọn nhóm này</button><button type="button" class="m2-small-btn" id="m2Clear">Bỏ chọn tất cả</button><button type="button" class="m2-small-btn" id="m2RefreshOrders">Tải lại đơn</button></div>
+      <div class="m2-source-controls">
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+          <button type="button" id="m2SelectAll" class="m2-small-btn">Chọn cả cụm</button>
+          <button type="button" id="m2SelectM1" class="m2-small-btn">Chỉ từ M1</button>
+          <button type="button" id="m2SelectOrders" class="m2-small-btn">Chỉ đơn đại lý</button>
+        </div>
+        <span class="m2-subtle" id="m2SelectedCount">—</span>
+      </div>
+      <div class="m2-tableScroll"><table class="m2-table"><thead><tr><th>Chọn</th><th>Mã / nguồn</th><th>Điểm lấy → giao</th><th>Ô tô</th><th>Hạn</th></tr></thead><tbody id="m2Orders"><tr><td colspan="5">Đang tải…</td></tr></tbody></table></div>
+      <div id="m2Blocked" class="m2-warning" hidden></div>
+      <div class="m2-map-actions"><button type="button" class="m2-btn" id="m2Calculate" disabled>Tạo phương án</button><span class="m2-subtle" id="m2CalcScope">Chọn đơn trước khi tính</span></div>
+      <div id="m2Status" class="m2-status" role="status">Đang chuẩn bị danh sách đơn…</div>
+    </section>
+    <section class="m2-box">
+      <div class="m2-heading-bar">
+        <h2 class="m2-heading">So sánh phương án</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="m2-flag" id="m2DistinctLabel">3 mục tiêu · chờ tính</span>
+        </div>
+      </div>
+      <div id="m2Baseline" class="m2-baseline" hidden aria-live="polite"></div>
+      <div class="m2-choice-grid" id="m2Choices"></div>
+      <div id="m2OutsourceOffer" class="m2-baseline" hidden><div><b id="m2OutsourceTitle"></b><small id="m2OutsourceReason"></small></div><button type="button" class="m2-small-btn" id="m2OutsourceAction">Xem phương án thuê ngoài</button></div>
+      <div id="m2StrategyNote" class="m2-strategyNote" role="status"></div>
+      <div id="m2ParetoPoints" class="m2-strategyNote"></div>
+      <div class="m2-compareScroll" role="region" aria-label="Bảng so sánh phương án, có thể cuộn ngang và dọc" tabindex="0"><table class="m2-compareTable"><thead><tr id="m2CompareHead"><th>Chỉ tiêu</th><th>Kết quả</th></tr></thead><tbody id="m2CompareTable"><tr><td colspan="2">Chưa có kết quả.</td></tr></tbody></table></div>
+      <div class="m2-subtle" style="margin-top:7px">Chọn thẻ phía trên để xem phương án. Dữ liệu dự toán, chưa phải cước vận tải xác nhận.</div>
+      <details class="m2-cluster-fold" open><summary>Cơ cấu chi phí dự toán theo luồng</summary><div id="m2CostDetail" style="padding:0 12px 12px"></div><div style="padding:0 12px 12px"><button type="button" id="m2Audit" class="m2-small-btn" disabled>Xuất chẩn đoán dữ liệu đang chọn</button><textarea id="m2AuditText" class="m2-reason" rows="7" readonly hidden aria-label="Dữ liệu chẩn đoán M2"></textarea></div></details>
+      <div id="m2ReturnImpact" class="m2-box" hidden aria-live="polite"></div>
+      <div id="m2Risks" class="m2-warning" hidden></div>
+    </section>
+  </div>
+
+  <div class="m2-layout">
+    <section class="m2-box">
+      <div class="m2-heading-bar"><h2 class="m2-heading">Gom cụm và phân xe lồng</h2><span class="m2-flag" id="m2PlanTag">Chờ tính</span></div>
+      <div class="m2-brief">Mỗi “chuyến” là một lượt phân xe dự kiến, <strong>không đồng nghĩa tất cả xe xuất phát cùng lúc</strong>. Không cần đầy 100% mới được ghép đơn hoặc lập chuyến; còn phải đáp ứng hạn giao, tải trọng và khả năng xếp xe.</div>
+      <details class="m2-cluster-fold"><summary id="m2ClusterSummary">Xem cụm điểm giao</summary><div id="m2Clusters" class="m2-clusters"></div></details>
+      <div class="m2-skim-head"><strong>Các xe đã được gom đơn</strong><span class="m2-subtle">Chọn xe để xem đơn và sơ đồ xếp</span></div>
+      <div id="m2LoadOverview" class="m2-load-overview" aria-label="Tổng quan ghép đơn theo xe"><div class="m2-empty">Chưa tính phương án.</div></div>
+      <label class="m2-trip-picker">Chuyến xe lồng cần xem
+        <select id="m2TripSelect" aria-label="Chọn một chuyến xe lồng"><option value="">Chưa có chuyến</option></select>
+      </label>
+      <div class="m2-load-key"><span class="m2-dot m2-dot-ev"></span>Xe điện (BEV) <span class="m2-dot m2-dot-ice"></span>Xe xăng (ICE) <span class="m2-dot m2-dot-hybrid"></span>Hybrid</div>
+      <div class="m2-trips" id="m2Trips"><div class="m2-empty">Chưa có chuyến.</div></div>
+    </section>
+    <section class="m2-box">
+      <div class="m2-heading-bar"><h2 class="m2-heading">Bản đồ các cụm gom đơn</h2><span class="m2-flag amber">Sơ đồ gom</span></div>
+      <div class="m2-map-actions"><button type="button" class="m2-small-btn" id="m2MapVietnam" aria-pressed="true">Toàn Việt Nam</button><button type="button" class="m2-small-btn" id="m2MapStops" aria-pressed="false">Các cụm</button></div>
+      <div class="m2-map" id="m2Map" aria-label="Bản đồ Việt Nam và các điểm vận hành"><div class="m2-empty" id="m2MapFallback">Đang tải nền bản đồ…</div></div>
+      <div class="m2-map-legend"><span>■ Điểm tập kết/xuất</span><span>● Điểm giao</span><span>Cùng màu: cùng xe lồng</span></div>
+      <div class="m2-map-health" id="m2MapHealth" role="status"></div>
+      <div class="m2-subtle m2-map-note">Nét đứt: quan hệ phân đơn, không phải đường đi.</div>
+      <div class="m2-heading-bar" style="margin-top:24px"><h2 class="m2-heading">Yêu cầu chưa thể bố trí</h2><span class="m2-flag amber" id="m2UnservedTag">0</span></div>
+      <div id="m2Unserved" class="m2-subtle">Không có kết quả.</div>
+    </section>
+  </div>
+
+  <div class="m2-layout">
+    <section class="m2-box">
+<div class="m2-heading-bar">
+  <h2 class="m2-heading">AI hỗ trợ so sánh</h2>
+
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span id="m2AiStatus" class="m2-flag">Chưa phân tích</span>
+
+    <button type="button" class="m2-btn m2-btn-soft" id="m2AiButton">
+      ✦ AI so sánh
+    </button>
+  </div>
+</div>
+      <div class="m2-ai" id="m2AiText">Tạo phương án rồi bấm “AI so sánh” để xem đánh đổi về chi phí, mức đáp ứng và điều kiện cần kiểm tra.</div>
+      <button type="button" class="m2-btn m2-btn-soft" id="m2AiTry" hidden style="margin-top:10px">Xem phương án AI đề xuất</button>
+    </section>
+    <section class="m2-box">
+      <div class="m2-heading-bar"><h2 class="m2-heading">Chọn phương án chuyển M3</h2><span class="m2-flag amber">Chưa phát lệnh xe</span></div>
+      <div class="m2-subtle">M3 sẽ kiểm tra tuyến đường bộ, giới hạn xe lồng, lịch nhiều ngày và các điều kiện vận tải. Nếu thiếu xe, bấm “Chuẩn bị các đơn đủ xe” để tính lại riêng các yêu cầu hoàn chỉnh. Kiểm tra kết quả rồi xác nhận chuyển M3; các yêu cầu còn thiếu tiếp tục chờ tại M2.</div>
+      <label class="m2-trip-picker" style="margin-top:13px">Chọn kết quả để bàn giao M3
+        <select id="m2ForwardScenario" class="m2-forward-select" aria-label="Chọn phương án chuyển M3">
+          <option value="BALANCED">Cân bằng</option><option value="COST">Tiết kiệm</option><option value="SERVICE">Giao nhanh</option>
+        </select>
+      </label>
+      <div class="m2-forward-summary" id="m2ForwardSummary">Hãy tạo phương án để xem số xe, số chuyến và dự toán.</div>
+      <div id="m2BudgetWarn" class="m2-warning" hidden></div>
+      <label class="m2-field" style="margin-top:12px">Lý do chấp nhận vượt ngân sách (nếu có)
+<select id="m2Override" class="m2-reason">
+  <option value="">-- Chọn lý do vượt ngân sách --</option>
+  <option value="Ưu tiên đáp ứng thời hạn giao hàng đã cam kết.">Đảm bảo thời hạn giao hàng</option>
+  <option value="Cần bổ sung tồn kho cấp thiết để tránh gián đoạn bán hàng.">Bổ sung tồn kho cấp thiết</option>
+  <option value="Không có phương tiện thay thế phù hợp với yêu cầu vận chuyển.">Thiếu phương tiện phù hợp</option>
+  <option value="Cần thuê đơn vị vận tải 3PL để đáp ứng nhu cầu.">Thuê phương tiện 3PL</option>
+  <option value="Ưu tiên điều chuyển hàng theo kế hoạch đã xác nhận từ M1.">Ưu tiên điều chuyển từ M1</option>
+</select></label>
+      <label class="m2-checkrow"><input type="checkbox" id="m2Ack">Tôi đã xem các ràng buộc. Đây là phương án đề nghị kiểm tra tại M3, chưa phải lệnh điều xe.</label>
+      <button type="button" class="m2-btn" id="m2Forward">Chọn phương án và chuyển M3</button>
+      <div id="m2SaveMessage" class="m2-status" role="status" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+</section>
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('m2App');if(!root)return;
+  var $=function(id){return document.getElementById(id);};
+  var state={data:null,chosen:'BALANCED',tripIndex:0,mapMode:'vietnam',mapPoints:[],busy:false,serial:0,aiSerial:0,selectedIds:null,loadedDate:'',map:null,pins:null,aiProposal:null,preferredScenario:null};
+  var names={BALANCED:'Cân bằng',COST:'Tiết kiệm',SERVICE:'Giao nhanh'};
+  var text=function(x){return String(x==null?'':x);};
+  var esc=function(x){return text(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var nf=function(x){return Number(x||0).toLocaleString('vi-VN',{maximumFractionDigits:1});};
+  var money=function(x){return (Number(x||0)/1000000).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tr';};
+  var pct=function(x){return nf(x)+'%';};
+  var time=function(x){if(x===null||x===undefined||!Number.isFinite(Number(x)))return 'Chờ M3';var n=Math.round(Number(x));var day=Math.floor(n/1440),m=n%1440;return (day?'D+'+day+' · ':'')+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+  function preciseTime(x){if(x==null||!Number.isFinite(Number(x)))return 'Chờ M3';return time(x)+' ('+Number(x).toLocaleString('vi-VN',{maximumFractionDigits:3})+' phút từ D0)';}
+  function message(s,bad,good){$('m2Status').textContent=s;$('m2Status').className='m2-status'+(bad?' bad':good?' good':'');}
+  function busy(b){state.busy=b;$('m2OutsourceAction').disabled=b;$('m2Date').disabled=b;$('m2Budget').disabled=b;$('m2ForwardScenario').disabled=b||!current();$('m2Audit').disabled=b||!current();['m2Calculate','m2AiButton','m2Forward','m2SelectAll','m2SelectM1','m2SelectOrders','m2AiRead','m2AiApply','m2AiTry','m2BatchApply','m2Clear','m2RefreshOrders','m2BatchSelect'].forEach(function(id){$(id).disabled=b;});root.querySelectorAll('[data-m2-order],[data-m2-scenario]').forEach(function(e){e.disabled=b;});if(!b){$('m2AiApply').disabled=!state.aiProposal;updateForward();}}
+  function budget(){var x=$('m2Budget').value.trim();return x?Number(x):null;}
+  function plans(){return state.data&&state.data.plans||[];}
+  // Keep scenario IDs in backend; show one card per identical operational plan only.
+  function displayPlans(){var groups=[];['BALANCED','COST','SERVICE'].forEach(function(goal){var p=plans().find(function(x){return x.scenario===goal;});if(!p)return;var key=m2PlanSignature(p),g=groups.find(function(x){return x.key===key;});if(g){g.aliases.push(goal);}else groups.push({plan:p,aliases:[goal],key:key});});groups.forEach(function(g){g.title=g.aliases.length===3?'Phương án chung':g.aliases.map(function(a){return names[a];}).join(' / ');});return groups;}
+  function displayGroup(goal){return displayPlans().find(function(g){return g.aliases.indexOf(goal)>=0;})||null;}
+  function current(){return plans().find(function(p){return p.scenario===state.chosen;})||null;}
+  function ids(){return Array.from(root.querySelectorAll('[data-m2-order]:checked')).map(function(el){return el.value;});}
+  function selectedQty(o){return state.quantityScope&&Object.prototype.hasOwnProperty.call(state.quantityScope,o.id)?state.quantityScope[o.id]:(o.remainingQtyCars==null?o.qtyCars:o.remainingQtyCars);}
+  function updateCalculate(){var ready=state.data&&state.loadedDate===$('m2Date').value;var chosen=ready?ids():[];var count=ready?(state.data.orders||[]).filter(function(o){return chosen.indexOf(o.id)>=0;}).reduce(function(n,o){return n+Number(selectedQty(o));},0):0;$('m2Calculate').disabled=state.busy||!ready||!chosen.length;var groups=Object.create(null);if(ready)(state.data.orders||[]).forEach(function(o){if(chosen.indexOf(o.id)>=0){var k=o.originId+' → '+o.destinationId;groups[k]=(groups[k]||0)+Number(selectedQty(o));}});$('m2CalcScope').textContent=chosen.length?chosen.length+' yêu cầu · '+nf(count)+' ô tô đang chọn · '+Object.keys(groups).map(function(k){return k+': '+nf(groups[k])+' xe';}).join(' / '):'Chọn đơn trước khi tính';}
+  function updateForward(){updateCalculate();
+    var p=current(),ready=p&&p.handoff;
+    $('m2Forward').textContent=p&&p.summary.unservedCars>0?'Chuẩn bị các đơn đủ xe':'Chọn phương án và chuyển M3';
+    $('m2Forward').disabled=state.busy||!p||p.summary.carsTotal<=0||
+      (p.summary.unservedCars>0&&!(ready&&Array.isArray(ready.ids)&&ready.ids.length))||
+      ids().slice().sort().join('|')!==state.data.selectedIds.slice().sort().join('|');
+  }
+  function reset(){clearOutsource();state.data=null;state.aiProposal=null;state.preferredScenario=null;state.aiRecommended=null;$('m2AiTry').hidden=true;$('m2AiApply').disabled=true;$('m2AiProposed').hidden=true;state.loadedDate='';state.serial++;state.aiSerial++;busy(false);$('m2AiStatus').textContent='Chưa phân tích';$('m2AiText').textContent='Dữ liệu đã thay đổi. Hãy tạo lại phương án.';$('m2Ack').checked=false;}
+  function orderRow(o){var pending=(state.data.recommendationPendingOrders||[]).find(function(x){return x.id===o.id;});return '<tr'+(pending?' title="'+esc(pending.reason)+'"':'')+'><td><input type="checkbox" class="m2-check" data-m2-order value="'+esc(o.id)+'" '+(state.selectedIds&&state.selectedIds.indexOf(o.id)>=0?'checked':'')+'></td><td><b>'+esc(o.id)+'</b><small>'+ (o.kind==='M1'?'Xác nhận M1':'Đơn đại lý') +'</small></td><td>'+esc(o.originName)+'<small>→ '+esc(o.destinationName)+'</small></td><td><b>'+nf(o.remainingQtyCars==null?o.qtyCars:o.remainingQtyCars)+'</b><small>'+((state.quantityScope&&state.quantityScope[o.id]!=null)?'Lô chọn: '+nf(state.quantityScope[o.id])+' xe · ':'')+esc(o.skuId)+' · '+esc(o.powertrain)+'</small></td><td>'+esc(o.needBy)+'<small>'+(o.overdue?'Quá hạn':o.slackMin==null?'Thiếu OD':o.slackMin<0?'Dư địa OD âm – cần rà soát':'Dư địa OD '+nf(o.slackMin/60)+' giờ')+'</small></td></tr>';}
+  function paintBatchHint(){
+    var g=(state.data&&state.data.batches||[]).find(function(b){return b.key===$('m2BatchSelect').value;});
+    var hint='Chọn một nhóm để xem các đơn và chuyến dự kiến.';
+    if(g){hint=g.ids.length+' yêu cầu · '+nf(g.cars)+' ô tô cần chuyển';
+      if(g.screenStatus==='COMPLETE')hint+=' · '+nf(g.trips)+' chuyến dự kiến'+(g.trips>1?' · lô nhiều chuyến':g.merged?' · có ghép đơn':' · đơn riêng')+(g.backhaulTrips?' · '+nf(g.backhaulTrips)+' chuyến có hàng về':'')+(g.independentScope?' · khảo sát riêng':'');
+      else if(g.screenStatus==='PARTIAL')hint='Ứng viên gom '+nf(g.coveredCars)+' ô tô từ '+g.ids.length+' đơn ('+nf(g.cars)+' ô tô nhu cầu). '+(g.requires3PL?'Cần đánh giá 3PL. ':'')+(g.quantityScope?'Chọn nhóm để tối ưu đúng '+nf(g.coveredCars)+' xe; còn lại giữ ở M2.':'Chỉ khảo sát: có đơn đại lý chưa đủ số lượng.');
+      else if(g.overTaskLimit)hint+=' · chọn một số đơn để tính';
+      else if(g.screenStatus==='SCREEN_ERROR')hint+=' · chưa kiểm tra được: '+g.screenError;
+      else hint+=' · chưa kiểm tra năng lực';
+    }
+    $('m2BatchHint').textContent=hint;
+    $('m2BatchApply').disabled=state.busy||!g||!!g.overTaskLimit||(g.screenStatus==='PARTIAL'&&!g.quantityScope);
+  }
+  function paintBatches(){var a=state.data&&state.data.batches||[],old=$('m2BatchSelect').value;
+    $('m2BatchSelect').innerHTML=a.length?a.map(function(g){return '<option value="'+esc(g.key)+'">'+esc(g.label)+(g.screenStatus==='PARTIAL'?' · gom '+nf(g.coveredCars)+' xe'+(g.quantityScope?' · còn '+nf(g.cars-g.coveredCars)+' xe':' · khảo sát')+(g.requires3PL?' · 3PL':''):' · '+nf(g.cars)+' ô tô')+(g.screenStatus==='PARTIAL'?'':g.screenStatus==='COMPLETE'?' · '+(g.trips>1?'lô nhiều chuyến':g.merged?'gom chung':'đơn riêng')+' · '+nf(g.trips)+' chuyến':' · chưa đủ xe/xác minh')+'</option>';}).join(''):'<option value="">Chưa có nhóm</option>';
+    var selected=(state.selectedIds||[]).slice().sort().join('|'),match=a.find(function(g){return g.ids.slice().sort().join('|')===selected;});if(a.some(function(g){return g.key===old;}))$('m2BatchSelect').value=old;else if(match)$('m2BatchSelect').value=match.key;paintBatchHint();
+  }
+  function paintOrders(){if(!state.data)return;var o=state.data.orders;
+    $('m2Orders').innerHTML=o.length?o.map(orderRow).join(''):'<tr><td colspan="5">Chưa có yêu cầu nào đủ điều kiện, hoặc tất cả đã chuyển M3.</td></tr>';
+    root.querySelectorAll('[data-m2-order]').forEach(function(e){e.addEventListener('change',function(){state.selectedIds=ids();invalidateSelection();paintOrders();});});
+    paintBatches();$('m2OrderTag').textContent=o.length+' yêu cầu';
+    $('m2SelectedCount').textContent=ids().length+'/'+o.length+' đã chọn · '+nf(o.filter(function(x){return ids().indexOf(x.id)>=0;}).reduce(function(a,x){return a+selectedQty(x);},0))+' ô tô';
+    var fail=state.data.blocked||[],done=state.data.alreadyPlanned||[];
+    var notes=[], conflicts=(state.data.overlapPairs||[]).length;
+    if(conflicts)notes.push(conflicts+' cặp yêu cầu M1 chồng lấn.');
+    if(fail.length)notes.push(fail.length+' yêu cầu chưa đủ điều kiện.');
+    if(done.length)notes.push(done.length+' yêu cầu đã lập kế hoạch.');
+    if((state.data.dataWarnings||[]).some(function(w){return String(w).indexOf('Không sử dụng ')===0;}))notes.push('Có cung OD thiếu dữ liệu.');
+    if((state.data.dataWarnings||[]).some(function(w){return String(w).indexOf('3PL chưa duyệt:')===0||String(w).indexOf('Kế hoạch cũ thiếu nhật ký bến:')===0;}))notes.push('Có 3PL chưa duyệt.');
+    $('m2Blocked').hidden=!notes.length;
+    $('m2Blocked').textContent=notes.join(' ');
+    // Full diagnostic details remain in backend response; no IDs or paragraphs in the UI.
+
+  }
+  function invalidateSelection(keepQuantity){if(keepQuantity!==true)state.quantityScope=null;clearOutsource();state.aiSerial++;if(state.data){state.data.plans=[];state.data.selected=null;state.data.baseline=null;state.data.sourceHash=null;}$('m2SelectedCount').textContent=ids().length+'/'+(state.data&&state.data.orders.length||0)+' đã chọn · '+nf((state.data&&state.data.orders||[]).filter(function(x){return ids().indexOf(x.id)>=0;}).reduce(function(a,x){return a+selectedQty(x);},0))+' ô tô';
+    $('m2Ack').checked=false;$('m2AiStatus').textContent='Cần tính lại';$('m2AiText').textContent='Danh sách yêu cầu đã đổi. Bấm “Tạo phương án”.';
+    // Không giữ kết quả phân xe cũ sau khi người dùng thay đổi danh sách đơn.
+    ['m2Cars','m2TripCount','m2Fill','m2Cost'].forEach(function(id){$(id).textContent='—';});
+    $('m2Audit').disabled=true;$('m2AuditText').hidden=true;$('m2AuditText').value='';$('m2ForwardScenario').innerHTML='<option value="">Chưa có kết quả</option>';$('m2ForwardScenario').disabled=true;$('m2TripNote').textContent='Chưa phân xe';$('m2CostNote').textContent='Chỉ tính sau khi chọn đơn';$('m2CostDetail').textContent='';
+    $('m2PlanTag').textContent='Cần tính lại';
+    $('m2ForwardSummary').textContent='Đã thay đổi danh sách yêu cầu. Bấm “Tạo phương án” ngay dưới bảng đơn trước khi chuyển M3.';
+    $('m2Baseline').hidden=true;$('m2Baseline').replaceChildren();$('m2StrategyNote').textContent='';$('m2ParetoPoints').textContent='';$('m2CompareHead').innerHTML='<th>Chỉ tiêu</th><th>Kết quả</th>';$('m2DistinctLabel').textContent='3 mục tiêu · chờ tính';updateCalculate();
+    $('m2Choices').innerHTML='<div class="m2-subtle">Cần tính lại sau khi đổi yêu cầu.</div>';
+    $('m2CompareTable').innerHTML='<tr><td colspan="2">Cần tính lại sau khi đổi yêu cầu.</td></tr>';
+    $('m2Trips').innerHTML='<div class="m2-empty">Đã thay đổi danh sách đơn. Bấm “Tạo phương án”.</div>';
+    $('m2LoadOverview').innerHTML='<div class="m2-empty">Cần tính lại sau khi đổi yêu cầu.</div>';
+    $('m2TripSelect').innerHTML='<option value="">Cần tính lại</option>';
+    $('m2TripSelect').disabled=true;
+    $('m2Clusters').innerHTML='';$('m2ClusterSummary').textContent='Cần tính lại các cụm giao';
+    $('m2UnservedTag').textContent='Cần tính lại';
+    $('m2Unserved').textContent='Danh sách đơn đã thay đổi; số xe chưa bố trí trước đó không còn là kết quả mới.';
+    if(state.pins)state.pins.clearLayers();$('m2Risks').hidden=true;$('m2BudgetWarn').hidden=true;paintMap(null);
+    $('m2Forward').disabled=true;message('Đã thay đổi lựa chọn. Bấm “Tạo phương án” để cập nhật.',false);
+  }
+  // M2 baseline cùng dữ liệu nguồn: chỉ so chi phí khi cả hai phục vụ đúng tập yêu cầu và số ô tô.
+  function m2DeliveredSignature(p){
+    var out=Object.create(null);
+    (p&&p.trips||[]).forEach(function(t){(t.stops||[]).forEach(function(st){
+      var id=String(st.orderId||st.requestId||'');
+      if(id)out[id]=(out[id]||0)+Number(st.qtyCars||0);
+    });});
+    var returns=(p&&p.trips||[]).filter(function(t){return t.backhaul;}).map(function(t){return String(t.backhaul.returnId)+':'+String(t.backhaul.qtyCars);}).sort();
+    return JSON.stringify([Object.keys(out).sort().map(function(k){return [k,out[k]];}),returns]);
+  }
+  function m2PlanSignature(p){
+    return JSON.stringify((p.trips||[]).map(function(t){var x=Object.assign({},t);delete x.tripId;return JSON.stringify(x);}).sort());
+  }
+  function m2ComparisonNote(x,baseline){
+    var d=(x.summary.objectiveSelection||{}).diversity;
+    if(d&&d.alternative){var bits=[];if(d.costDeltaVnd>0)bits.push('+'+vnd(d.costDeltaVnd)+' so với nghiệm riêng');if(d.timeDeltaMin>0)bits.push('+'+nf(d.timeDeltaMin)+' phút so với nghiệm riêng');if(d.emptyDeltaKm>0)bits.push('+'+nf(d.emptyDeltaKm)+' km rỗng');return '<em class="m2-saving warn">'+esc((d.dominated?'Thay thế · không cải thiện KPI':'Phương án khác biệt')+(bits.length?' · '+bits.join(' · '):''))+'</em>';}
+
+    if(x.scenario==='BALANCED'){var m=x.summary.objectiveSelection||{},same=m.samePlanAs||[],equal=m.sameObjectivesAs||[];var goal=same.indexOf('COST')>=0?'COST':same.indexOf('SERVICE')>=0?'SERVICE':null;if(goal)return '<em class="m2-saving">Cùng phương án '+esc(names[goal])+'</em>';goal=equal.indexOf('COST')>=0?'COST':equal.indexOf('SERVICE')>=0?'SERVICE':null;if(goal)return '<em class="m2-saving">Cùng chỉ tiêu tối ưu với '+esc(names[goal])+'</em>';}
+    if(!baseline||!baseline.summary)return '';
+    if(x.summary.costComplete!==true||baseline.summary.costComplete!==true)return '<em class="m2-saving warn">Chưa đủ tổng chi phí để so sánh.</em>';
+    if(m2DeliveredSignature(x)!==m2DeliveredSignature(baseline))return '<em class="m2-saving warn">Khác phạm vi đối chứng.</em>';
+    var diff=Number(baseline.summary.costVnd)-Number(x.summary.costVnd);
+    if(!Number.isFinite(diff))return '';
+    return '<em class="m2-saving'+(diff<0?' warn':'')+'">'+(diff>0?'Tiết kiệm ':diff<0?'Cao hơn ':'Bằng chi phí đối chứng: ')+(diff===0?money(0):money(Math.abs(diff)))+' so với đối chứng.</em>';
+  }
+  function showPlan(){var grouped=displayPlans(),active=displayGroup(state.chosen);if(!active)return;state.chosen=active.plan.scenario;var p=active.plan,s=p.summary;$('m2Audit').disabled=false;$('m2AuditText').hidden=true;$('m2AuditText').value='';$('m2ForwardScenario').disabled=state.busy;
+    $('m2Cars').textContent=nf(s.carsServed)+'/'+nf(s.carsTotal);
+    $('m2TripCount').textContent=nf(s.trips);
+    $('m2TripNote').textContent=s.ownTrips+' xe nhà'+(s.thirdPartyTrips?' · '+s.thirdPartyTrips+' chuyến thuê ngoài':'');
+    $('m2Fill').textContent=pct(s.fillPercent);$('m2Cost').textContent=money(s.costVnd);
+    $('m2CostNote').textContent=s.carsServed>0?'Bình quân '+vnd(s.costPerOutboundCarVnd)+'/ô tô giao · cả phương án':'Chưa bố trí được ô tô';
+    $('m2CostDetail').innerHTML=costDetail(s.costBreakdown,s.carsServed,false)+(s.flowCosts||[]).map(function(f){return '<div class="m2-load-position"><strong>'+esc(f.flow)+'</strong><span>'+nf(f.cars)+' ô tô · '+nf(f.trips)+' chuyến · '+nf(f.km)+' km</span><span>'+esc(vnd(f.costVnd))+' · '+esc(vnd(f.costPerCarVnd))+'/ô tô</span><span>Trong đó vận hành rỗng: '+esc(vnd(f.emptyVnd))+'</span></div>';}).join('');
+    var rb=$('m2ReturnImpact'),ownTrips=p.trips.filter(function(t){return /^OWN/.test(t.mode);}),withReturn=ownTrips.filter(function(t){return t.backhaul;}),known=withReturn.filter(function(t){return Number.isFinite(t.backhaul.emptyKmAvoided);});
+    var rk=s.returnKpi;
+    function returnKpiText(k,label){if(!k||!k.tripCount)return '';if(k.reductionPercent===null||!Number.isFinite(k.reductionPercent))return '<p>'+label+': chưa đủ dữ liệu đối chứng.</p>';return '<p>'+label+': <b>'+nf(k.reductionPercent)+'%</b> · '+nf(k.baselineKm)+' → '+nf(k.actualKm)+' km rỗng dự toán.</p>';}
+    rb.hidden=false;rb.innerHTML='<h2 class="m2-heading">Chạy rỗng và hàng chiều về</h2><p>'+nf(s.emptyKm)+' km rỗng của xe nhà · '+withReturn.length+' chuyến ghép thu hồi · '+nf(rk?rk.returnCars:0)+' ô tô chiều về.</p>'+returnKpiText(rk,'Giảm km rỗng chiều về (xe VA)')+returnKpiText(rk&&rk.northSouth,'Riêng Hải Phòng – Bình Dương')+(rk&&rk.returnSlotFillPercent!=null?'<p>Hệ số sử dụng chỗ trên các chuyến có hàng chiều về: '+nf(rk.returnSlotFillPercent)+'%.</p>':'')+
+      (known.length?'<p>Trên cùng lượng hàng giao và thu hồi: tránh '+nf(known.reduce(function(a,t){return a+t.backhaul.emptyKmAvoided;},0))+' km rỗng so với xe giao quay về rỗng và một chuyến thu hồi riêng.</p>':'<p>Chưa có cặp ghép đủ dữ liệu để lượng hóa km tránh được.</p>')+
+      withReturn.map(function(t){var b=t.backhaul;return '<p><b>'+esc(b.returnId)+'</b>: '+nf(b.qtyCars)+' ô tô thu hồi'+(b.condition?' ('+esc(b.condition)+')':'')+' · chi phí vận hành tăng khi ghép '+money(b.incrementalCostVnd)+' · chi phí chuyến riêng tham chiếu '+money(b.separateTripEstimateVnd)+' · chênh lệch '+money(b.estimatedSavingVnd)+'.</p>';}).join('')+
+      '<p class="m2-subtle">Đối chứng chuyến riêng là dự toán vận hành cơ bản, chưa tính phụ phí nhiều ngày chưa xác minh, lịch và khả năng cấp thêm xe. Không coi toàn bộ km có tải thay cho km rỗng là tiết kiệm tiền.</p>';
+    $('m2PlanTag').textContent=active.title;
+    $('m2ForwardScenario').innerHTML=grouped.map(function(g){return '<option value="'+esc(g.plan.scenario)+'">'+esc(g.title)+'</option>';}).join('');$('m2ForwardScenario').value=state.chosen;
+    $('m2ForwardSummary').textContent=active.title+' · '+nf(s.carsServed)+'/'+nf(s.carsTotal)+' ô tô đã bố trí · '+nf(s.trips)+' chuyến · '+money(s.costVnd)+' dự toán.'+
+      (s.unservedCars>0?' Còn '+nf(s.unservedCars)+' ô tô chưa bố trí. '+(p.handoff&&Array.isArray(p.handoff.ids)&&p.handoff.ids.length?'Có '+p.handoff.ids.length+' yêu cầu đủ số lượng ('+nf(p.handoff.summary.carsServed)+' ô tô); bấm “Chuẩn bị các đơn đủ xe” để tính lại trước khi chuyển.':'Chưa có yêu cầu đủ số lượng; bổ sung xe/ca rồi tạo lại.'): ' Đủ số lượng để chuyển M3 sau khi xác nhận.')+
+      (state.data.preparedFrom&&state.data.preparedFrom.deferredIds.length?' Đang chuẩn bị '+state.data.selectedIds.length+' yêu cầu. Giữ lại ở M2: '+state.data.preparedFrom.deferredIds.join(', ')+' ('+nf(state.data.preparedFrom.deferredCars)+' ô tô); chưa ghi kế hoạch.':'');
+    var basePlan=state.data&&state.data.baseline;
+    var baseBox=$('m2Baseline');
+    if(basePlan&&basePlan.summary){
+      var bs=basePlan.summary;
+      baseBox.hidden=false;
+      baseBox.innerHTML='<div><b>Phương án thông thường · Đối chứng</b><small>Đối chứng đơn giản: một yêu cầu/chuyến, không cố gắng ghép đơn. Có thể kém hiệu quả hơn điều phối thủ công có kinh nghiệm; không dùng để khẳng định mức tiết kiệm thực tế.</small><small>'+nf(bs.carsServed)+'/'+nf(bs.carsTotal)+' ô tô · '+nf(bs.trips)+' chuyến</small></div><strong>'+(m2DeliveredSignature(p)===m2DeliveredSignature(basePlan)?money(bs.costVnd):'Khác phạm vi')+'</strong>';
+    }else{baseBox.hidden=true;baseBox.replaceChildren();}
+    var meta=s.objectiveSelection||{},stats=meta.routePool||{};
+    var missingTime=plans().some(function(x){return x.summary.objectiveSelection&&x.summary.objectiveSelection.objective==='COST_FALLBACK_TIME_UNKNOWN';});
+    var distinct=new Set(grouped.map(function(g){var x=g.plan.summary;return String(x.costVnd)+'|'+String(x.deliveryMakespanMin)+'|'+String(x.optimizationEmptyKm);})).size;
+    $('m2DistinctLabel').textContent=(state.data.transportMode==='MIXED'?'VA + thuê ngoài':'Đội xe VA')+' · '+grouped.length+' phương án';
+    var notes=[];
+    var pc=plans().find(function(x){return x.scenario==='COST';}),pf=plans().find(function(x){return x.scenario==='SERVICE';});if(pc&&pf&&pc.summary.deliveryMakespanMin!=null&&pf.summary.deliveryMakespanMin===pc.summary.deliveryMakespanMin)notes.push('Chưa tìm được cách hoàn tất lô sớm hơn trong các nghiệm đã kiểm tra; không tạo phương án đắt hơn chỉ để đủ ba lựa chọn.');if(meta.baySearch)notes.push('Đã xét thời gian xếp dỡ và năng lực bến khai báo trong kế hoạch; M3 còn phải xác minh lịch.');
+    if(distinct===1){var same=grouped.length===1&&grouped[0].aliases.length===3;notes.push((same?'Cả 3 mục tiêu cùng chọn phương án này.':'Các phương án có cùng chỉ tiêu nhưng khác phân xe.')+' '+nf(meta.comparableCandidates||0)+' ứng viên cùng phạm vi · '+nf(meta.paretoCandidates||0)+' điểm Pareto; chưa chứng minh tối ưu toàn cục.');}
+    if(s.unservedCars>0)notes.push('Còn '+nf(s.unservedCars)+' ô tô chưa bố trí; chi phí chỉ tính phần '+nf(s.carsServed)+'/'+nf(s.carsTotal)+' xe. Không thể chuyển đơn chưa đủ số lượng sang M3.');
+    if(state.outsourceStatus)notes.push(state.outsourceStatus);
+    if(meta.excludedUnknownTime>0)notes.push(nf(meta.excludedUnknownTime)+' ứng viên thiếu ETA không tham gia xếp hạng đa mục tiêu.');
+    if(missingTime)notes.push('Thiếu giờ bàn giao; chưa thể xác nhận giao nhanh.');
+    if(plans().some(function(x){return x.summary.costComparisonComplete===false||x.summary.costIncompleteTrips>0;}))notes.push('Thiếu khoản chi phí; chưa xác nhận phương án rẻ nhất.');
+    (state.data.dataWarnings||[]).filter(function(w){return String(w).indexOf('3PL chưa duyệt:')===0||String(w).indexOf('Kế hoạch cũ thiếu nhật ký bến:')===0;}).forEach(function(w){notes.push(w);});
+    if(meta.nativeSearch&&meta.nativeSearch.native&&['FALLBACK','UNAVAILABLE','PARTIAL_OR_TIMEOUT'].indexOf(meta.nativeSearch.native.status)>=0)notes.push('MILP: dùng nghiệm khả thi.');
+    if(state.data.solverVersion!=='VA-PATCH-1')notes.push('Backend M2 chưa đồng bộ bản vá.');
+    $('m2StrategyNote').textContent=notes.join(' ');
+    $('m2ParetoPoints').textContent='';
+    $('m2Choices').innerHTML=grouped.map(function(g){var x=g.plan,v=x.summary;return '<button type="button" class="m2-choice'+(x.scenario===state.chosen?' active':'')+'" data-m2-scenario="'+esc(x.scenario)+'" aria-pressed="'+(x.scenario===state.chosen)+'"><b>'+esc(g.title)+((v.objectiveSelection||{}).diversity&&v.objectiveSelection.diversity.alternative?' · thay thế':'')+'</b><strong>'+money(v.costVnd)+'</strong>'+((v.unservedCars>0||v.costComplete!==true)?'<div class="m2-subtle">'+(v.unservedCars>0?'Chi phí phần đã bố trí':'Dự toán chưa đủ khoản mục')+'</div>':'')+'<div class="m2-subtle">'+esc(vnd(v.costPerOutboundCarVnd))+'/ô tô giao</div><div class="m2-subtle">Bố trí '+nf(v.carsServed)+'/'+nf(v.carsTotal)+' xe</div><div class="m2-subtle">'+v.trips+' chuyến · '+pct(v.fillPercent)+' vị trí</div>'+((x.trips||[]).length>0&&(x.trips||[]).length<=4?'<div class="m2-subtle">Tải: '+esc(x.trips.map(function(t){return t.carCount+'/'+t.slots;}).join(' · '))+'</div>':'')+'<div class="m2-subtle">Hoàn tất lô: '+esc(time(v.deliveryMakespanMin))+'</div><div class="m2-subtle">'+(v.optimizationEmptyKm!=null?nf(v.optimizationEmptyKm)+' km rỗng':'Km rỗng xe VA: '+nf(v.emptyKm))+'</div>'+((v.objectiveSelection||{}).objective==='COST_FALLBACK_TIME_UNKNOWN'?'<em class="m2-saving warn">Chưa xác minh mục tiêu thời gian.</em>':'')+(g.aliases.length>1?'':m2ComparisonNote(x,basePlan))+'</button>';}).join('');
+    $('m2Choices').setAttribute('data-count',String(grouped.length));
+    $('m2CompareHead').innerHTML='<th>Chỉ tiêu</th>'+grouped.map(function(g){return '<th>'+esc(g.title)+'</th>';}).join('');
+    root.querySelectorAll('[data-m2-scenario]').forEach(function(btn){btn.addEventListener('click',function(){state.chosen=btn.getAttribute('data-m2-scenario');state.aiSerial++;state.tripIndex=0;busy(false);$('m2Ack').checked=false;showPlan();});});
+    var metrics=[['Ô tô đã bố trí',function(k){return k.carsServed+'/'+k.carsTotal;}],['Yêu cầu hoàn thành',function(k){return k.ordersServed+'/'+k.ordersTotal;}],['Chuyến xe',function(k){return String(k.trips);}],['Xe nhà / 3PL',function(k){return k.ownTrips+' / '+k.thirdPartyTrips;}],[plans().some(function(x){return x.summary.costComplete!==true;})?'Chi phí đã biết':'Tổng chi phí',function(k){return vnd(k.costVnd);}],['Chi phí/ô tô giao',function(k){return vnd(k.costPerOutboundCarVnd);}],['Hoàn tất lô',function(k){return preciseTime(k.deliveryMakespanMin);}],['Bàn giao TB/ô tô',function(k){return preciseTime(k.deliveryMeanMin);}],['Lấp đầy vị trí',function(k){return pct(k.fillPercent);}],['Km xe rỗng (xe nhà)',function(k){return nf(k.emptyKm)+' km';}],['Xe chưa bố trí',function(k){return nf(k.unservedCars);}],['Có hàng chiều về',function(k){return k.backhaulCount+' chuyến';}],['Giảm km rỗng chiều về',function(k){return k.returnKpi&&k.returnKpi.reductionPercent!=null?nf(k.returnKpi.reductionPercent)+'%':'—';}],['Xe thuần điện',function(k){return nf(k.bevCars)+' xe';}],['Chuyến phối hợp nhiều hệ động lực',function(k){return String(k.mixedTrips);}],['Sơ đồ xếp cần xác minh',function(k){return k.illustrativeLoadTrips+' chuyến';}]];
+    if(state.data.transportMode!=='MIXED')metrics=metrics.filter(function(row){return row[0]!=='Xe nhà / 3PL';});
+    $('m2CompareTable').innerHTML=metrics.map(function(row){return '<tr><td>'+esc(row[0])+'</td>'+grouped.map(function(g){var a=g.plan;return '<td'+(a.scenario===state.chosen?' class="selectedCol"':'')+'>'+esc(row[1](a.summary))+'</td>';}).join('')+'</tr>';}).join('');
+    var over=budget()!==null&&s.costVnd>budget();
+    $('m2BudgetWarn').hidden=!over;$('m2BudgetWarn').textContent=over?'Vượt ngân sách '+money(s.costVnd-budget())+'. Cần ghi lý do chấp nhận vượt và M3 phải kiểm tra lại dự toán.':'';
+    var singles=(p.trips||[]).filter(function(t){return t.mode==='OWN_LONGHAUL_TENTATIVE'&&Number(t.carCount)===1;}).length;
+    $('m2Risks').hidden=!s.unservedCars&&!singles;
+    $('m2Risks').textContent=[s.unservedCars?'Còn '+s.unservedCars+' ô tô chưa bố trí.':'',singles?singles+' chuyến dài chỉ 1 ô tô · rà soát gom hàng.':''].filter(Boolean).join(' ');
+    paintTrips(p);paintMap(p);paintUnserved(p);
+    updateForward();
+  }
+  // Sơ đồ hai tầng SVG lấy từ TỪNG XE ĐÃ ĐƯỢC xếp mô phỏng, không lặp icon giả.
+  // Di chuột vào mỗi ô tô để thấy SKU, trọng lượng, tầng và điểm giao.
+  function truckSvg(t){
+    var plan=t.loadPlan||{},items=Array.isArray(plan.placements)?plan.placements:[];
+    var lower=Math.max(1,Number(plan.lowerSlots)||Math.ceil(Number(t.slots||1)/2));
+    var upper=Math.max(0,Number(plan.upperSlots)||Math.floor(Number(t.slots||1)/2));
+    var mx=Math.max(lower,upper,1),cellW=Math.min(26,94/mx),gap=Math.max(2,(94-mx*cellW)/Math.max(1,mx));
+    var color=function(x){return x.energyGroup==='BEV'?'#24b88e':x.energyGroup==='ICE'?'#829db3':x.energyGroup==='HYBRID'?'#e3ae5c':'#b8c7c0';};
+    var parts=items.map(function(x){var y=x.deck==='LOWER'?47:18;
+      var xx=8+(x.slot-1)*(cellW+gap);
+      var label=x.skuId+' · '+x.powertrain+' · '+nf(x.massKg)+' kg · '+(x.deck==='LOWER'?'Tầng dưới':'Tầng trên')+' · Giao '+x.destinationId;
+      return '<g class="m2-car-slot"><title>'+esc(label)+'</title><rect x="'+xx+'" y="'+y+'" width="'+Math.max(12,cellW-2)+'" height="13" rx="3" fill="'+color(x)+'" stroke="#fff" stroke-width="0.8"/><path d="M'+(xx+2)+' '+(y+9)+'h'+Math.max(6,cellW-6)+'" stroke="#ffffffa8" stroke-width="1.1"/></g>';
+    }).join('');
+    return '<svg class="m2-carrier" viewBox="0 0 145 91" role="img" aria-label="Bản bố trí xe lồng 2 tầng mô phỏng, '+items.length+' xe">'+
+      '<path class="m2-truck-line" d="M6 8v57h102V8M6 35h102M5 66h132"/>'+
+      parts+'<path d="M108 50h16l12 12v8h-28z" fill="#ddf5ea" stroke="#138263" stroke-width="2"/>'+
+      '<circle cx="26" cy="76" r="7" fill="#095c49"/><circle cx="94" cy="76" r="7" fill="#095c49"/><circle cx="126" cy="76" r="7" fill="#095c49"/></svg>';
+  }
+  function paintLoadOverview(p){
+    var root=$('m2LoadOverview');if(!root)return;
+    var trips=Array.isArray(p.trips)?p.trips:[];
+    if(!trips.length){root.innerHTML='<div class="m2-empty">Chưa bố trí được xe trong phương án này.</div>';return;}
+    // Đọc trực tiếp trips từ thuật toán M2; không tạo thêm xe, đơn hoặc số chuyến giả.
+    root.innerHTML=trips.map(function(t,i){
+      var ids=Array.from(new Set((t.orderIds||[]).map(String))).filter(Boolean);
+      var fill=Math.max(0,Math.min(100,Number(t.fillPercent)||0));
+      var title=t.vehicleId||t.quoteId||t.tripId||('Lượt '+(i+1));
+      var orders=ids.length?ids.join(' · '):'Chưa có mã đơn';
+      return '<button type="button" class="m2-load-tile'+(i===state.tripIndex?' selected':'')+'" data-m2-trip-tile="'+i+'" aria-pressed="'+(i===state.tripIndex)+'">'+
+        '<span class="m2-load-tile-top"><b>'+esc(title)+'</b><strong>'+nf(t.carCount)+'/'+nf(t.slots)+' ô tô</strong></span>'+
+        '<span class="m2-load-bar"><span style="width:'+fill+'%"></span></span>'+
+        '<span class="m2-load-tile-meta">'+ids.length+' đơn gốc · '+pct(fill)+' vị trí · '+(t.mode==='3PL'?'3PL':'Xe nhà')+'</span>'+
+        '<span class="m2-load-tile-orders">'+esc(orders)+'</span></button>';
+    }).join('');
+    root.querySelectorAll('[data-m2-trip-tile]').forEach(function(btn){btn.addEventListener('click',function(){
+      var idx=Number(btn.getAttribute('data-m2-trip-tile'));
+      if(!Number.isInteger(idx)||idx<0||idx>=trips.length)return;
+      state.tripIndex=idx;
+      $('m2TripSelect').value=String(idx);
+      paintTrips(p);paintMap(p);
+    });});
+  }
+  function paintTrips(p){
+    // Một cụm ứng với một chuyến thực tế đã phân; không gộp các chuyến chỉ vì cùng kho xuất.
+    var trips=Array.isArray(p.trips)?p.trips:[];
+    var groups=m2GroupData(p);var merged=groups.filter(function(g){return g.orderCount>1;}).length; $('m2ClusterSummary').textContent=merged+' cụm gom · '+(trips.length-merged)+' chuyến riêng';
+    $('m2Clusters').innerHTML=trips.length?trips.map(function(t,i){
+      var group=groups[i],stops=Object.create(null);
+      group.destinations.forEach(function(d){stops[d.id]=d.qty;});
+      return '<div class="m2-cluster"><div class="m2-cluster-head"><span><span style="color:'+m2TripColor(i)+'">● '+(i+1)+'</span> · '+esc(t.vehicleId||t.quoteId||t.tripId||'')+' · '+(group.orderCount>1?'Gom '+nf(group.orderCount)+' yêu cầu':'Chuyến riêng')+'</span><span class="m2-flag">'+nf(t.carCount)+' ô tô</span></div><div class="m2-track"><span class="m2-node origin">'+esc(t.originId)+'</span>'+Object.keys(stops).map(function(sid){return '<span class="m2-node">'+esc(sid)+' · '+nf(stops[sid])+' ô tô</span>';}).join('')+'</div></div>';
+    }).join(''):'<div class="m2-empty">Chưa có cụm giao.</div>';
+    var sel=$('m2TripSelect');
+    if(!p.trips.length){state.tripIndex=0;sel.innerHTML='<option value="">Không có chuyến khả thi</option>';sel.disabled=true;$('m2Trips').innerHTML='<div class="m2-empty">Không có chuyến đáp ứng điều kiện mô phỏng.</div>';paintLoadOverview(p);return;}
+    sel.disabled=false;
+    state.tripIndex=Math.min(Math.max(0,Number(state.tripIndex)||0),p.trips.length-1);
+    sel.innerHTML=p.trips.map(function(t,i){var label=t.mode==='3PL'?((t.carrierName||t.carrierId||'3PL')+' · '+t.quoteId):(t.vehicleId||t.tripId);
+      return '<option value="'+i+'">Chuyến '+(i+1)+' · '+esc(label)+' · '+nf(t.carCount)+'/'+nf(t.slots)+' ô tô · '+esc(t.originId)+' → '+esc(t.stops.map(function(x){return x.id;}).join(', '))+'</option>';}).join('');
+    sel.value=String(state.tripIndex);
+    paintLoadOverview(p);
+    paintSelectedTrip(p);
+  }
+  function vnd(x){return x==null||!Number.isFinite(Number(x))?'Chưa có dữ liệu':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:0})+' đ';}
+  function costDetail(s,units,isTrip){
+    if(!s)return '<div class="m2-subtle">Chưa có cơ cấu chi phí; tạo phương án mới.</div>';
+    var rows=[];
+    function add(label,k){if(s[k]!=null&&(Number(s[k])!==0||k==='fixedVnd'))rows.push('<div style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(label)+'</span><b>'+esc(vnd(s[k]))+'</b></div>');}
+    add('Cố định chuyến','fixedVnd');add('Vận hành theo km (gồm km rỗng)','distanceVnd');
+    if(s.emptyDistanceVnd!=null)rows.push('<div class="m2-subtle">Trong vận hành theo km: phần chạy rỗng '+esc(vnd(s.emptyDistanceVnd))+' (không cộng lần nữa).</div>');
+    add('Bốc dỡ hàng giao','outboundHandlingVnd');add('Bốc dỡ hàng chiều về','returnHandlingVnd');add('Phí đường dự toán','tollsVnd');add('Phí chờ dự toán','waitingVnd');add('Phụ phí nhiều ngày đã khai báo','incrementalMultiDayVnd');add('Cước 3PL theo báo giá','quotedVnd');add('Chênh lệch làm tròn','roundingVnd');add('Chưa phân loại','unclassifiedVnd');add('Tổng dự toán','totalVnd');
+    if(isTrip&&s.rateVndKm!=null)rows.push('<div class="m2-subtle">Định mức '+esc(vnd(s.rateVndKm))+'/km · '+nf(s.calculationKm)+' km cả hành trình · '+nf(s.calculationEmptyKm)+' km rỗng · '+esc(vnd(s.handlingVndCar))+'/ô tô bốc dỡ theo định mức. '+(s.waitMin==null?'Chưa xác định thời gian chờ.':'Chờ '+nf(s.waitMin)+' phút · '+esc(vnd(s.waitingRateVndHour))+'/giờ ('+(s.waitBilling==='CEIL_HOUR'?'làm tròn giờ':'theo phút')+').')+'</div>');
+    return '<div class="m2-load-positions"><strong>Chi tiết dự toán '+(isTrip?'chuyến':'toàn phương án')+'</strong>'+rows.join('')+'<div class="m2-subtle">Xe nhà: phí chờ nội vùng theo quy tắc M3; tuyến dài ước tính theo ca khai báo, chưa xác minh phí lưu trú, phụ cấp, bảo hiểm hoặc VAT nếu phát sinh. Không phải hóa đơn. '+(units>0?'Chi phí bình quân/ô tô giao gồm cả chi phí phục vụ hàng chiều về (nếu có).':'')+'</div></div>';
+  }
+  function paintSelectedTrip(p){
+    var t=p.trips[state.tripIndex];if(!t)return;
+    var carrier=t.mode==='3PL'?'Đề xuất thuê ngoài · '+(t.carrierName||t.carrierId||'3PL'):t.mode==='OWN_LONGHAUL_TENTATIVE'?'Xe nhà · chuyến dài ngày':'Xe nhà · theo ca';
+    var items=t.loadPlan&&Array.isArray(t.loadPlan.placements)?t.loadPlan.placements:[];
+    var layout=items.length?'<div class="m2-load-positions"><strong style="font-size:11px">Các ô tô trên xe lồng (sơ đồ dự kiến)</strong>'+items.map(function(x){
+      return '<div class="m2-load-position"><strong>'+(x.deck==='UPPER'?'Tầng trên':'Tầng dưới')+' · ô '+nf(x.slot)+'</strong><span>'+esc(x.skuId)+' · '+esc(x.powertrain||x.energyGroup)+'</span><span>'+nf(x.massKg)+' kg</span><span>Giao '+esc(x.destinationId)+'</span></div>';}).join('')+'</div>':'';
+    $('m2Trips').innerHTML='<div class="m2-trip">'+truckSvg(t)+'<div><div class="m2-trip-title">'+esc(carrier)+' · '+esc(t.vehicleId||t.quoteId||t.tripId)+' <span class="m2-flag">'+nf(t.carCount)+'/'+nf(t.slots)+' vị trí</span></div>'+
+      '<div class="m2-trip-progress" aria-label="Mức lấp đầy"><span style="width:'+Math.min(100,Math.max(0,Number(t.fillPercent)||0))+'%"></span></div>'+
+      '<div class="m2-trip-details">Xe lồng '+esc(t.typeId)+(t.driverId?' · Tài xế '+esc(t.driverId):' · Chưa xác nhận tài xế')+' · '+(t.departureMin==null?'Giờ chờ kiểm tra':time(t.departureMin)+' – '+time(t.endMin==null?t.estimatedReturnMin:t.endMin))+'</div>'+
+      '<div class="m2-trip-stops"><span class="m2-node origin">'+esc(t.originId)+'</span>'+t.stops.map(function(st){return '<span aria-hidden="true">›</span><span class="m2-node" title="'+esc(st.label)+'">'+esc(st.id)+' · '+nf(st.qtyCars)+' ô tô'+(st.estimatedArrivalMin!=null?' · '+esc(time(st.estimatedArrivalMin)):'')+'</span>';}).join('')+'</div>'+
+      '<div class="m2-trip-foot"><span>'+money(t.costVnd)+'</span><span>'+(t.distanceKm==null?'Chưa có km tham chiếu':nf(t.distanceKm)+' km mô phỏng')+'</span>'+(t.backhaul?'<span>↩ Có hàng chiều về: '+esc(t.backhaul.returnId)+'</span>':'')+(t.leadDays?'<span>Dự kiến '+nf(t.leadDays)+' ngày</span>':'')+'</div>'+
+      costDetail(t.costBreakdown,t.carCount,true)+'<div class="m2-load-info">'+(t.loadPlan?'Khối lượng xếp: tầng dưới '+nf(t.loadPlan.lowerKg)+' kg · tầng trên '+nf(t.loadPlan.upperKg)+' kg · '+pct(t.loadPlan.payloadPercent)+' tải trọng'+(t.loadPlan.isMixed?' · Nhiều hệ động lực':''):'Chưa có sơ đồ xếp')+' · <b>M3 phải kiểm tra xếp tải</b></div>'+layout+
+      '<div class="m2-subtle" style="margin-top:9px">'+(t.mode==='3PL'?'Dịch vụ mô phỏng · chưa đặt xe, chưa kết nối GPS.':t.mode==='OWN_LONGHAUL_TENTATIVE'?'Lịch nhiều ngày dự kiến theo ca khai báo; M3 phải kiểm tra tuyến, giờ lái tích lũy, điểm nghỉ và chi phí còn thiếu.':'Thời gian và lộ trình thực tế cần M3 xác minh.')+'</div></div></div>';
+  }
+  function paintUnserved(p){$('m2UnservedTag').textContent=p.summary.unservedCars+' xe';
+    // M2.gs chia đơn lớn thành các phần orderId#1, #2...; gộp theo đơn gốc để tránh hiện nhiều dòng trùng mã.
+    var grouped=Object.create(null);
+    (p.unserved||[]).forEach(function(u){
+      var id=String(u.id||u.requestId||'Không rõ mã').split('#')[0];
+      if(!grouped[id])grouped[id]={id:id,cars:0,pieces:0,reasons:[]};
+      grouped[id].cars+=Number(u.qtyCars||0);grouped[id].pieces++;
+      var reason=String(u.reason||'Chưa có phương tiện phù hợp');
+      if(grouped[id].reasons.indexOf(reason)<0)grouped[id].reasons.push(reason);
+    });
+    var items=Object.keys(grouped).map(function(id){return grouped[id];});
+    $('m2Unserved').innerHTML=items.length?items.map(function(u){
+      return '<div style="padding:10px 0;border-bottom:1px solid #eef1ec"><strong>'+esc(u.id)+'</strong> · <b>'+nf(u.cars)+' ô tô chưa bố trí</b>'+
+        (u.pieces>1?' <span class="m2-subtle">('+nf(u.pieces)+' phần tách từ cùng yêu cầu)</span>':'')+
+        '<div>'+esc(u.reasons.join(' · '))+'</div></div>';
+    }).join('')+'<div class="m2-subtle" style="margin-top:9px">Các phần tách chỉ phục vụ phân xe, không phải đơn hàng trùng lặp. Bấm “Chuẩn bị các đơn đủ xe” để tự chọn và tính lại các yêu cầu hoàn chỉnh. Các yêu cầu còn thiếu chưa được chuyển M3.</div>':
+      '<div style="padding:12px 0">Các yêu cầu đã chọn đều được bố trí đủ trong mô phỏng.</div>';
+  }
+  // Natural Earth (public domain), đất liền Việt Nam, phác họa thu nhỏ để không trống bản đồ khi tile lỗi.
+  // Không phải dữ liệu biên giới pháp lý, không bao gồm đầy đủ đảo/quần đảo.
+  var vietnamOutline=[[10.48654,104.33433],[10.88931,105.19991],[10.96181,106.24967],[11.56761,105.81052],[12.33721,107.4914],[13.53553,107.61455],[14.20244,107.38273],[15.20217,107.56453],[15.90854,107.31271],[16.60428,106.55601],[17.48532,105.92576],[18.66697,105.0946],[19.26518,103.89653],[19.62467,104.18339],[19.88664,104.82257],[20.75873,104.435],[20.76656,103.20386],[21.67514,102.7549],[22.46475,102.17044],[22.7088,102.70699],[22.70376,103.50451],[22.81915,104.47686],[23.35206,105.32921],[22.97689,105.81125],[22.79427,106.7254],[22.2182,106.56727],[21.8119,107.04342],[21.55238,108.05018],[20.69685,106.71507],[19.75205,105.88168],[19.05817,105.66201],[18.00412,106.42682],[16.69746,107.36195],[16.07974,108.2695],[15.27669,108.87711],[13.42603,109.33527],[11.66686,109.20014],[11.00832,108.36613],[10.36448,107.22093],[9.53084,106.40511],[8.59976,105.15826],[9.24104,104.79519],[9.91849,105.0762],[10.48654,104.33433]];
+  function mapViewVietnam(){
+    if(!state.map){state.mapMode='vietnam';paintOfflineMap(current());return;}
+    state.mapMode='vietnam';
+    state.map.invalidateSize();
+    state.map.fitBounds([[7.3,101.8],[23.9,117.2]],{padding:[12,12],animate:false});
+    $('m2MapVietnam').setAttribute('aria-pressed','true');$('m2MapStops').setAttribute('aria-pressed','false');
+  }
+  function mapViewStops(){
+    if(!state.map){state.mapMode='stops';paintOfflineMap(current());return;}
+    state.mapMode='stops';state.map.invalidateSize();
+    var bounds=state.mapPoints||[];
+    if(bounds.length>1)state.map.fitBounds(L.latLngBounds(bounds).pad(.3),{maxZoom:9,animate:false});
+    else if(bounds.length===1)state.map.setView(bounds[0],9,{animate:false});
+    else mapViewVietnam();
+    $('m2MapVietnam').setAttribute('aria-pressed',state.mapMode==='vietnam'?'true':'false');
+    $('m2MapStops').setAttribute('aria-pressed',state.mapMode==='stops'?'true':'false');
+  }
+  // Chế độ không cần internet: bản đồ vector đất liền Việt Nam và điểm vận hành.
+  function paintOfflineMap(p){
+    var area=$('m2MapFallback');if(!area)return;
+    var locs=m2ClusterMarkers(p);
+    var limits={loLat:7.3,hiLat:23.9,loLng:101.8,hiLng:117.2};
+    if(state.mapMode==='stops'&&locs.length){
+      limits={loLat:Math.min.apply(null,locs.map(function(a){return a.lat;}))-.5,
+        hiLat:Math.max.apply(null,locs.map(function(a){return a.lat;}))+.5,
+        loLng:Math.min.apply(null,locs.map(function(a){return a.lng;}))-.6,
+        hiLng:Math.max.apply(null,locs.map(function(a){return a.lng;}))+.6};
+    }
+    var W=640,H=355,scale=Math.min((W-28)/(limits.hiLng-limits.loLng),(H-24)/(limits.hiLat-limits.loLat)),
+      latCenter=(limits.hiLat+limits.loLat)/2,lngCenter=(limits.hiLng+limits.loLng)/2;
+    function xy(lat,lng){return [(W/2+(lng-lngCenter)*scale).toFixed(1),(H/2-(lat-latCenter)*scale).toFixed(1)];}
+    var outline=vietnamOutline.map(function(pt,i){var a=xy(pt[0],pt[1]);return (i?'L':'M')+a[0]+','+a[1];}).join(' ')+'Z';
+    var hulls=m2EnvelopesV40(p).map(function(g){var q=g.points.map(function(v){return xy(v[0],v[1]).join(',');}).join(' '),color=m2TripColor(g.trip);if(g.points.length>=3)return '<polygon points="'+q+'" fill="'+color+'" fill-opacity=".12" stroke="'+color+'" stroke-dasharray="5 4"/>';if(g.points.length===2)return '<polyline points="'+q+'" fill="none" stroke="'+color+'" stroke-width="20" stroke-opacity=".15" stroke-linecap="round"/>';var x=xy(g.points[0][0],g.points[0][1]);return '<circle cx="'+x[0]+'" cy="'+x[1]+'" r="24" fill="'+color+'" fill-opacity=".12" stroke="'+color+'" stroke-dasharray="5 4"/>';}).join('');
+    var links=m2ClusterLinks(p).map(function(x){var points=x.points.map(function(v){return xy(v[0],v[1]).join(',');}).join(' ');return '<polyline points="'+points+'" stroke="'+m2TripColor(x.trip)+'" stroke-width="2" stroke-dasharray="6 5" fill="none"><title>'+esc(m2ClusterLinkLabel(x))+'</title></polyline>';}).join('');
+    var markers=locs.map(function(a){var pt=xy(a.lat,a.lng);
+      return '<g transform="translate('+(Number(pt[0])-14)+','+(Number(pt[1])-14)+')"><title>'+esc(m2ClusterLabel(a))+'</title>'+m2ClusterGlyph(a)+'<text x="14" y="-3" text-anchor="middle" font-size="9" fill="#174b3b">'+esc(a.entries[0].id)+' · '+nf(a.entries[0].qty)+' xe</text></g>';}).join('');
+    area.style.cssText='padding:0;margin:0;width:100%;height:100%;display:block';
+    area.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="100%" role="img" aria-label="Phác họa đất liền Việt Nam và các điểm giao, nguồn Natural Earth" style="display:block">'+
+      '<rect width="100%" height="100%" fill="#e9f5f0"/>'+
+      '<path d="'+outline+'" fill="#cdebdc" stroke="#218d6d" stroke-width="1.7"/>'+
+      hulls+links+markers+M2_VN_REFERENCE_LABELS.filter(function(a){return a.island;}).map(function(a){var pt=xy(a.lat,a.lng);return '<text x="'+pt[0]+'" y="'+pt[1]+'" font-size="10" fill="#075d51">'+esc(a.name)+'</text>';}).join('')+'</svg>';
+    $('m2MapHealth').textContent='Bản đồ dự phòng đất liền Việt Nam (Natural Earth), không có nền đường trực tuyến. Tọa độ điểm lấy từ dữ liệu giả lập.';
+    $('m2MapVietnam').setAttribute('aria-pressed',state.mapMode==='vietnam'?'true':'false');
+    $('m2MapStops').setAttribute('aria-pressed',state.mapMode==='stops'?'true':'false');
+  }
+  const M2_VN_REFERENCE_LABELS=[
+    {name:'Hà Nội',lat:21.0285,lng:105.8542},
+    {name:'Hải Phòng',lat:20.8449,lng:106.6881},
+    {name:'Đà Nẵng',lat:16.0544,lng:108.2022},
+    {name:'TP. Hồ Chí Minh',lat:10.8231,lng:106.6297},
+    {name:'Cần Thơ',lat:10.0452,lng:105.7469},
+    {name:'Quần đảo Hoàng Sa',lat:16.5,lng:112.2,island:true},
+    {name:'Quần đảo Trường Sa',lat:10.2,lng:114.5,island:true}
+  ];
+  var m2TerrainLayer=null,provinceLayer=null,provinceLoading=false,placeLabelLayer=null;
+  function m2MapNotice(msg){$('m2MapHealth').textContent=msg||'';}
+  function drawPlaceLabels(){
+    if(!state.map||!placeLabelLayer)return;
+    placeLabelLayer.clearLayers();
+    M2_VN_REFERENCE_LABELS.forEach(function(p){
+      if(!p.island&&state.map.getZoom()<6)return;
+      var span=document.createElement('span');span.textContent=p.name;
+      L.marker([p.lat,p.lng],{interactive:false,keyboard:false,zIndexOffset:0,
+        icon:L.divIcon({className:'m2-vn-place-label'+(p.island?' m2-vn-island-label':''),
+          html:span.outerHTML,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(placeLabelLayer);
+    });
+  }
+function m2AddVietnamTerrain(features) {
+  const map=state.map;
+  if (m2TerrainLayer) return;
+
+  const pane = map.getPane('vnTerrain') || map.createPane('vnTerrain');
+  pane.style.zIndex = '250';
+  pane.style.pointerEvents = 'none';
+
+  const polygons = features.flatMap(f => {
+    const g = f.geometry;
+    if (!g) return [];
+    return g.type === 'Polygon' ? [g.coordinates]
+      : g.type === 'MultiPolygon' ? g.coordinates : [];
+  });
+
+  let cachedZoom = null;
+  let projected = [];
+
+  const Terrain = L.GridLayer.extend({
+    createTile: function(coords, done) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 256;
+      const ctx = tile.getContext('2d');
+
+      if (cachedZoom !== coords.z) {
+        cachedZoom = coords.z;
+        projected = polygons.map(poly => {
+          const rings = poly.map(ring => ring.map(([lng, lat]) =>
+            map.project([lat, lng], coords.z)
+          ));
+          const bounds = L.bounds(rings[0]);
+          return { rings, bounds };
+        });
+      }
+
+      const x = coords.x * 256;
+      const y = coords.y * 256;
+      const tileBounds = L.bounds([x, y], [x + 256, y + 256]);
+      const visible = projected.filter(p => p.bounds.intersects(tileBounds));
+
+      if (!visible.length) {
+        setTimeout(() => done(null, tile), 0);
+        return tile;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        visible.forEach(poly => {
+          ctx.save();
+          ctx.beginPath();
+
+          poly.rings.forEach(ring => {
+            ring.forEach((p, i) => {
+              if (i === 0) ctx.moveTo(p.x - x, p.y - y);
+              else ctx.lineTo(p.x - x, p.y - y);
+            });
+            ctx.closePath();
+          });
+
+          ctx.clip('evenodd');
+          ctx.drawImage(img, 0, 0, 256, 256);
+          ctx.restore();
+        });
+        done(null, tile);
+      };
+
+      img.onerror = () => {
+        m2MapNotice('Chưa tải được nền địa hình màu. Kiểm tra kết nối ArcGIS.');
+        done(new Error('Không tải được ô địa hình'), tile);
+      };
+
+img.referrerPolicy = 'strict-origin-when-cross-origin';
+
+img.src = coords.z >= 9
+  ? 'https://tile.openstreetmap.org/' +
+    coords.z + '/' + coords.x + '/' + coords.y + '.png'
+  : 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
+    'World_Topo_Map/MapServer/tile/' +
+    coords.z + '/' + coords.y + '/' + coords.x;
+
+      return tile;
+    }
+  });
+
+m2TerrainLayer = new Terrain({
+  pane: 'vnTerrain',
+  tileSize: 256,
+  maxNativeZoom: 16,
+  maxZoom: 19,
+  noWrap: true,
+  updateWhenIdle: true,
+  attribution:
+    'Địa hình © Esri, HERE, Garmin, USGS · ' +
+    '© <a href="https://www.openstreetmap.org/copyright" ' +
+    'target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+}).addTo(map);
+}
+  function loadProvince(){
+    if(!state.map||provinceLayer||provinceLoading||!window.google||!google.script||!google.script.run)return;
+    provinceLoading=true;
+    // Read-only geography shared with M3. This endpoint does not create a route.
+    google.script.run.withSuccessHandler(function(r){
+      provinceLoading=false;
+      if(!r||r.status!=='OK'||!Array.isArray(r.features)){m2MapNotice('Chưa tải được lớp địa giới như M3.');return;}
+      try{
+        m2AddVietnamTerrain(r.features);
+        provinceLayer=L.geoJSON({type:'FeatureCollection',features:r.features},{pane:'vnBoundary',
+          style:{color:'#327d72',weight:1,opacity:.8,fill:false},
+          onEachFeature:function(f,l){var p=f.properties||{},el=document.createElement('span');
+            el.textContent=p.name||p.province_name||p.full_name||'';l.bindTooltip(el);}
+        }).addTo(state.map);
+        m2MapNotice('');
+      }catch(e){m2MapNotice('Không hiển thị được địa giới: '+e.message);}
+    }).withFailureHandler(function(e){provinceLoading=false;m2MapNotice('Chưa tải được địa giới: '+(e.message||e));}).VA_M3_lop34Tinh();
+  }
+  // Lớp hiển thị phân cụm lấy trực tiếp từ trips của phương án đang chọn.
+  function m2TripColor(i){var colors=['#098365','#4678a8','#8759a8','#bc761d','#387d86','#b75b56'];return colors[i]||('hsl('+Math.round((i*137.508)%360)+',52%,39%)');}
+  function m2GroupData(p){
+    return (p&&p.trips||[]).map(function(t,i){
+      var dest=Object.create(null),orders=new Set();
+      (t.stops||[]).forEach(function(st){
+        var id=String(st.id||''),oid=String(st.orderId||st.requestId||'');
+        if(!id)return;
+        var d=dest[id]||(dest[id]={id:id,qty:0,orders:new Set()});
+        d.qty+=Number(st.qtyCars)||0;
+        if(oid){d.orders.add(oid);orders.add(oid);}
+      });
+      return {trip:i,origin:String(t.originId||''),destinations:Object.keys(dest).map(function(k){var d=dest[k];return {id:d.id,qty:d.qty,orderCount:d.orders.size};}),orderCount:orders.size,cars:Number(t.carCount)||0,vehicle:t.vehicleId||t.quoteId||t.tripId||'',backhaul:t.backhaul||null};
+    });
+  }
+  // A convex hull is a visual envelope, never a service territory or algorithmic constraint.
+  function m2HullV40(points){
+    var unique=Object.create(null);points.forEach(function(p){unique[p[0]+'|'+p[1]]=p;});
+    var pts=Object.keys(unique).map(function(k){return unique[k];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+    function cross(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}
+    if(pts.length<3)return pts;
+    var lo=[],hi=[];pts.forEach(function(p){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);});
+    pts.slice().reverse().forEach(function(p){while(hi.length>=2&&cross(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p);});return lo.slice(0,-1).concat(hi.slice(0,-1));
+  }
+  function m2EnvelopesV40(p){
+    var loc=Object.create(null);(state.data&&state.data.locations||[]).forEach(function(a){if(Number.isFinite(a.lat)&&Number.isFinite(a.lng))loc[a.id]=a;});
+    return m2GroupData(p).filter(function(g){return g.orderCount>1;}).map(function(g){return {trip:g.trip,origin:g.origin,points:m2HullV40(g.destinations.filter(function(d){return !!loc[d.id];}).map(function(d){return [loc[d.id].lat,loc[d.id].lng];})),cars:g.cars,orders:g.orderCount};}).filter(function(g){return g.points.length;});
+  }
+  function m2ClusterLinks(p){
+    var loc=Object.create(null),out=[];
+    (state.data&&state.data.locations||[]).forEach(function(a){if(Number.isFinite(a.lat)&&Number.isFinite(a.lng))loc[a.id]=a;});
+    m2GroupData(p).forEach(function(g){
+      function link(a,b,q,back,n){var A=loc[a],B=loc[b];if(!A||!B||A.lat===B.lat&&A.lng===B.lng)return;
+        out.push({trip:g.trip,from:a,to:b,qty:q,back:back,orderCount:n,groupOrderCount:g.orderCount,points:[[A.lat,A.lng],[B.lat,B.lng]]});}
+      g.destinations.forEach(function(d){link(g.origin,d.id,d.qty,false,d.orderCount);});
+      if(g.backhaul)link(g.backhaul.pickupId,g.backhaul.dropoffId,g.backhaul.qtyCars,true,0);
+    });return out;
+  }
+  function m2ClusterLinkLabel(x){return (x.groupOrderCount>1?'Cụm ':'Chuyến riêng ')+(x.trip+1)+' · '+x.from+' → '+x.to+' · '+nf(x.qty)+' ô tô'+(x.back?' · chiều về':' · '+nf(x.orderCount)+' yêu cầu')+' (sơ đồ)';}
+  function m2ClusterMarkers(p){
+    var coords=Object.create(null),locations=Object.create(null);
+    (state.data&&state.data.locations||[]).forEach(function(a){if(Number.isFinite(a.lat)&&Number.isFinite(a.lng)&&a.lat>=7&&a.lat<=24&&a.lng>=101&&a.lng<=118)locations[a.id]=a;});
+    function add(id,i,role,qty,n){
+      var a=locations[id];if(!a)return;
+      var k=a.lat+'|'+a.lng,m=coords[k]||(coords[k]={lat:a.lat,lng:a.lng,entries:[],groups:[],origin:false});
+      if(m.groups.indexOf(i)<0)m.groups.push(i);
+      if(role==='Điểm tập kết/xuất')m.origin=true;
+      m.entries.push({id:id,name:a.name,trip:i,role:role,qty:Number(qty)||0,orderCount:n||0});
+    }
+    m2GroupData(p).forEach(function(g){
+      add(g.origin,g.trip,'Điểm tập kết/xuất',g.cars,g.orderCount);
+      g.destinations.forEach(function(d){add(d.id,g.trip,'Điểm giao',d.qty,d.orderCount);});
+      if(g.backhaul){add(g.backhaul.pickupId,g.trip,'Nhận chiều về',g.backhaul.qtyCars,0);add(g.backhaul.dropoffId,g.trip,'Giao chiều về',g.backhaul.qtyCars,0);}
+    });
+    return Object.keys(coords).map(function(k){return coords[k];});
+  }
+  function m2ClusterLabel(m){return m.entries.map(function(e){return e.id+' · '+e.role+' · Chuyến '+(e.trip+1)+(e.qty?' · '+nf(e.qty)+' ô tô':'')+(e.orderCount?' · '+nf(e.orderCount)+' yêu cầu':'');}).join(' / ');}
+  function m2ClusterGlyph(m){
+    var groups=m.groups,n=groups.length,active=groups.indexOf(state.tripIndex)>=0,parts='',r=10;
+    if(m.origin){
+      for(var j=0;j<n;j++){var w=20/n;parts+='<rect x="'+(4+j*w)+'" y="4" width="'+w+'" height="20" fill="'+m2TripColor(groups[j])+'"/>';}
+    }else if(n===1)parts='<circle cx="14" cy="14" r="'+r+'" fill="'+m2TripColor(groups[0])+'"/>';
+    else for(var i=0;i<n;i++){
+      var a=-Math.PI/2+2*Math.PI*i/n,b=-Math.PI/2+2*Math.PI*(i+1)/n;
+      var x1=14+r*Math.cos(a),y1=14+r*Math.sin(a),x2=14+r*Math.cos(b),y2=14+r*Math.sin(b);
+      parts+='<path d="M14 14 L'+x1+' '+y1+' A'+r+' '+r+' 0 '+(b-a>Math.PI?1:0)+' 1 '+x2+' '+y2+' Z" fill="'+m2TripColor(groups[i])+'"/>';
+    }
+    var label=n===1?String(groups[0]+1):String(n)+'+';
+    var border=m.origin?'<rect x="3" y="3" width="22" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2"/>':'<circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">'+parts+border+(active?'<circle cx="14" cy="14" r="13" fill="none" stroke="#174b3b" stroke-width="1.5"/>':'')+(n>1?'<circle cx="14" cy="14" r="6.8" fill="#fff"/>':'')+'<text x="14" y="14" dominant-baseline="central" text-anchor="middle" font-size="'+(label.length>2?8:10)+'" font-weight="700" fill="'+(n>1?'#174b3b':'#fff')+'">'+label+'</text></svg>';
+  }
+  function initMap(){
+    if(state.map){loadProvince();return true;}
+    if(!window.L)return false;
+    try{
+      var map=state.map=L.map('m2Map',{zoomControl:true,preferCanvas:true,scrollWheelZoom:false,minZoom:3});
+      map.getPane('tilePane').style.filter='grayscale(1) saturate(0)';
+      map.createPane('vnBoundary');map.getPane('vnBoundary').style.zIndex=350;
+      var fallback=false,errors=0,loaded=false;
+      var tiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
+        attribution:'Map tiles &copy; Esri; data: Esri, HERE, Garmin, OpenStreetMap contributors',
+        maxNativeZoom:16,maxZoom:19,updateWhenIdle:true
+      });
+      tiles.on('tileload',function(){loaded=true;m2MapNotice('');});
+      tiles.on('tileerror',function(){
+        if(loaded||fallback||++errors<3)return;
+        fallback=true;map.removeLayer(tiles);
+        var satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+          attribution:'Imagery &copy; Esri; data: Esri, Maxar, Earthstar Geographics',maxNativeZoom:19,maxZoom:19,updateWhenIdle:true
+        });
+        satellite.on('tileload',function(){m2MapNotice('');});
+        var failed=0;satellite.on('tileerror',function(){if(++failed>=3)m2MapNotice('Không tải được nền bản đồ. Kiểm tra kết nối ArcGIS; điểm vận hành vẫn hiển thị.');});
+        satellite.addTo(map);m2MapNotice('Đang chuyển sang nền vệ tinh dự phòng…');
+      });
+      tiles.addTo(map);
+      state.clusterLines=L.layerGroup().addTo(map);state.pins=L.layerGroup().addTo(map);placeLabelLayer=L.layerGroup().addTo(map);
+      state.mapPoints=[];
+      var fallbackEl=$('m2MapFallback');if(fallbackEl)fallbackEl.remove();
+      mapViewVietnam();drawPlaceLabels();map.on('zoomend',drawPlaceLabels);loadProvince();
+      return true;
+    }catch(e){
+      if(state.map){try{state.map.remove();}catch(ignore){}state.map=null;}
+      m2MapNotice('Bản đồ chưa khả dụng: '+e.message);return false;
+    }
+  }
+  function paintMap(p){
+    if(!initMap()){paintOfflineMap(p);return;}
+    state.pins.clearLayers();state.clusterLines.clearLayers();
+    var markers=m2ClusterMarkers(p),points=[];
+    m2EnvelopesV40(p).forEach(function(g){var active=g.trip===state.tripIndex,color=m2TripColor(g.trip),opt={color:color,weight:active?2.5:1.5,opacity:.85,fillColor:color,fillOpacity:active?.14:.07,dashArray:'5 4',interactive:true};
+      var shape=g.points.length>=3?L.polygon(g.points,opt):g.points.length===2?L.polyline(g.points,Object.assign({},opt,{weight:20,opacity:.18,dashArray:null})):L.circleMarker(g.points[0],Object.assign({},opt,{radius:24}));
+      shape.addTo(state.clusterLines);shape.bindTooltip('Cụm '+(g.trip+1)+' · '+g.orders+' yêu cầu · '+g.cars+' ô tô · xuất '+esc(g.origin));
+      shape.on('click',function(){state.tripIndex=g.trip;$('m2TripSelect').value=String(g.trip);paintSelectedTrip(p);paintMap(p);});
+    });
+    m2ClusterLinks(p).forEach(function(x){var active=x.trip===state.tripIndex;
+      var line=L.polyline(x.points,{color:m2TripColor(x.trip),weight:active?3.5:2,opacity:active?.85:.5,dashArray:x.back?'3 6':'8 5',interactive:true}).addTo(state.clusterLines);
+      line.bindTooltip(esc(m2ClusterLinkLabel(x)),{sticky:true});line.on('click',function(){state.tripIndex=x.trip;$('m2TripSelect').value=String(x.trip);paintSelectedTrip(p);paintMap(p);});
+    });
+    markers.forEach(function(m){
+      var glyph=m2ClusterGlyph(m),active=m.groups.indexOf(state.tripIndex)>=0;
+      var pin=L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:glyph,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-13]}),zIndexOffset:active?200:0});
+      var e=m.entries.find(function(e){return e.trip===state.tripIndex&&e.role==='Điểm tập kết/xuất';})||m.entries.find(function(e){return e.trip===state.tripIndex;})||m.entries[0];
+      var shortLabel=e.id+' · '+(e.role==='Điểm tập kết/xuất'?'Xuất ':e.role==='Điểm giao'?'Giao ':'')+nf(e.qty)+' xe'+(m.groups.length>1?' · '+m.groups.length+' chuyến':'');
+      pin.bindTooltip(esc(shortLabel),{permanent:true,direction:'top',offset:[0,-12],opacity:.9});
+      pin.bindPopup(m.entries.map(function(e){return '<div><b>'+esc(e.id+' · '+e.name)+'</b><br>'+esc(e.role+' · Chuyến '+(e.trip+1)+(e.qty?' · '+nf(e.qty)+' ô tô':'')+(e.orderCount?' · '+nf(e.orderCount)+' yêu cầu':''))+'</div>';}).join('<hr>'));
+      state.pins.addLayer(pin);points.push([m.lat,m.lng]);
+    });
+    state.mapPoints=points;
+    setTimeout(function(){if(!state.map)return;state.map.invalidateSize();
+      if(state.mapMode==='stops'&&state.mapPoints.length)mapViewStops();else if(state.mapMode==='vietnam')mapViewVietnam();},120);
+  }
+  function clearOutsource(){state.offerSerial=(state.offerSerial||0)+1;state.ownData=null;state.mixedData=null;state.opportunities=null;state.outsourceStatus='';$('m2OutsourceOffer').hidden=true;}
+  function renderOutsource(){
+    var mixed=state.data&&state.data.transportMode==='MIXED',a=state.opportunities||[];
+    $('m2OutsourceOffer').hidden=!mixed&&!a.length;
+    if(mixed){$('m2OutsourceTitle').textContent='Đang xem VA + thuê ngoài';$('m2OutsourceReason').textContent='Dự toán mô phỏng, chưa đặt dịch vụ.';$('m2OutsourceAction').textContent='Quay về đội xe VA';return;}
+    if(!a.length)return;
+    var x=a[0],parts=[];
+    if(x.reason==='COVERAGE')parts.push('Bổ sung '+nf(x.extraCars)+' ô tô thuộc đơn đủ số lượng');
+    else {if(x.costDelta>0)parts.push((x.costComparisonComplete?'Giảm ':'Chênh chi phí đã biết −')+money(x.costDelta));else if(x.costDelta<0)parts.push((x.costComparisonComplete?'Tăng ':'Chênh chi phí đã biết +')+money(-x.costDelta));if(x.timeDelta>0)parts.push('Hoàn tất giao sớm hơn');else if(x.timeDelta<0)parts.push('Giao chậm hơn, trong hạn mô phỏng');if(x.ownMinutesDelta>0)parts.push('Giải phóng '+nf(x.ownMinutesDelta/60)+' giờ xe VA');if(x.ownEmptyDelta>0)parts.push('Giảm '+nf(x.ownEmptyDelta)+' km rỗng VA');if(x.vehiclesDelta>0)parts.push('Giảm '+nf(x.vehiclesDelta)+' phương tiện VA');if(x.driversDelta>0)parts.push('Giảm '+nf(x.driversDelta)+' tài xế VA');}
+    $('m2OutsourceTitle').textContent='Đề xuất thuê vận chuyển';$('m2OutsourceReason').textContent=names[x.scenario]+' · '+parts.join(' · ');$('m2OutsourceAction').textContent='Xem phương án thuê ngoài';
+  }
+  function screenOutsource(){
+    if(!state.data||state.data.transportMode!=='OWN'||!state.data.sourceHash)return;
+    var own=state.data,serial=++state.offerSerial,b=budget();
+    google.script.run.withSuccessHandler(function(r){if(serial!==state.offerSerial||state.data!==own||b!==budget())return;
+      if(r.status!=='OPPORTUNITY'||!r.preview||!r.opportunities.length){
+        state.outsourceStatus=r.status==='NO_ELIGIBLE_QUOTE'?'3PL: chưa có báo giá đủ điều kiện theo SKU, tuyến, lịch và quota.':r.status==='SCREEN_UNAVAILABLE'?'3PL: chưa đánh giá được (phiên dữ liệu hết hạn hoặc ngân sách không hợp lệ); hãy tính lại.':'3PL: chưa tìm được phương án đáp ứng tiêu chí bổ sung đơn hoàn chỉnh hoặc cải thiện hiệu quả.';
+        $('m2StrategyNote').textContent+=' '+state.outsourceStatus;return;
+      }
+      state.outsourceStatus='';
+      r.preview.batches=own.batches;r.preview.baseline=own.baseline;r.preview.recommendationPending=own.recommendationPending;r.preview.recommendationPendingOrders=own.recommendationPendingOrders;state.ownData=own;state.mixedData=r.preview;state.opportunities=r.opportunities;renderOutsource();
+    }).withFailureHandler(function(e){if(serial===state.offerSerial&&state.data===own){state.outsourceStatus='3PL: đánh giá thất bại – '+(e&&e.message||String(e));$('m2StrategyNote').textContent+=' '+state.outsourceStatus;}}).VA_M2_danhGiaThueNgoai({planningDate:own.planningDate,selectedIds:own.selectedIds,quantityScope:own.quantityScope,sourceHash:own.sourceHash,budgetVnd:b});
+  }
+  $('m2OutsourceAction').addEventListener('click',function(){
+    if(state.busy||!state.data)return;
+    if(state.data.transportMode==='MIXED'){
+      if(!state.ownData){fetchPreview(true,false);return;}state.data=state.ownData;
+    }else{if(!state.mixedData||!state.opportunities||!state.opportunities.length)return;
+      if(!window.confirm('Xem phương án có sử dụng thuê ngoài? Chưa đặt dịch vụ.'))return;
+      state.data=state.mixedData;state.chosen=state.opportunities[0].scenario;
+    }
+    state.aiSerial++;state.aiRecommended=null;$('m2AiTry').hidden=true;$('m2AiStatus').textContent='Chưa phân tích';$('m2AiText').textContent='Bấm AI so sánh để phân tích phạm vi đang xem.';$('m2Ack').checked=false;state.tripIndex=0;draw();renderOutsource();
+  });
+  function draw(){if(!state.data)return;paintOrders();showPlan();}
+  function loadOrders(){if(state.busy)return;if(!window.google||!google.script||!google.script.run){message('Phải mở từ Web App.',true);return;}
+    var serial=++state.serial;state.aiSerial++;state.aiProposal=null;state.data=null;state.selectedIds=[];$('m2Orders').innerHTML='<tr><td colspan="5">Đang tải nguồn mới…</td></tr>';invalidateSelection();busy(true);message('Đang đề xuất nhóm gom đơn…');
+    google.script.run.withSuccessHandler(function(r){if(serial!==state.serial)return;state.data=r;state.loadedDate=r.planningDate;state.selectedIds=[];busy(false);paintOrders();invalidateSelection();var dateWarning=(r.dataWarnings||[]).find(function(w){return String(w).indexOf('Lịch tài xế:')===0;});message(dateWarning||((r.batches||[]).filter(function(g){return !g.scopeOnly&&!g.wholePlan;}).length+' nhóm đã kiểm tra M2 · '+(r.batches||[]).filter(function(g){return g.scopeOnly;}).length+' phạm vi ứng viên · '+nf(r.recommendationPending||0)+' yêu cầu chưa bố trí đủ.'),!!dateWarning,!dateWarning);}).withFailureHandler(function(e){if(serial!==state.serial)return;busy(false);message('Không tải được đơn: '+(e.message||e),true);}).VA_M2_xemTruoc({planningDate:$('m2Date').value,listOnly:true});
+  }
+  function fetchPreview(includeSelection,prepareForM3){if(state.busy)return;
+    if(!window.google||!google.script||!google.script.run){message('Phải mở từ URL Google Apps Script Web App.',true);return;}
+    var select=ids();
+    if(select!==null&&!select.length){message('Hãy chọn ít nhất một yêu cầu.',true);return;}
+    var wasMixed=!!(prepareForM3&&state.data&&state.data.transportMode==='MIXED');clearOutsource();var serial=++state.serial,opts={planningDate:$('m2Date').value,allowOutsource:wasMixed};
+    if(select!==null)opts.selectedIds=select;if(state.quantityScope)opts.quantityScope=state.quantityScope;
+    if(prepareForM3){opts.prepareForM3=true;opts.scenario=state.chosen;opts.sourceHash=state.data.sourceHash;state.preferredScenario=state.chosen;}
+    state.aiSerial++;state.aiRecommended=null;$('m2AiTry').hidden=true;$('m2Ack').checked=false;
+    busy(true);message('Đang tối ưu gom đơn và phân xe…');
+    google.script.run.withSuccessHandler(function(r){if(serial!==state.serial)return;try{var prev=state.data;if(prev&&prev.recommendationSourceHash&&prev.recommendationSourceHash===r.recommendationSourceHash){r.batches=prev.batches||[];r.recommendationPending=prev.recommendationPending;r.recommendationPendingOrders=prev.recommendationPendingOrders;}state.data=r;
+      state.quantityScope=r.quantityScope&&Object.keys(r.quantityScope).length?r.quantityScope:null;state.selectedIds=r.selectedIds.slice();state.loadedDate=r.planningDate;state.chosen=state.preferredScenario||'BALANCED';state.tripIndex=0;state.mapMode='stops';state.preferredScenario=null;
+      $('m2AiStatus').textContent='Chưa phân tích';$('m2AiText').textContent='Bấm AI so sánh để xem đánh đổi giữa các phương án.';$('m2AiTry').hidden=true;
+      busy(false);draw();renderOutsource();if(r.transportMode==='OWN')screenOutsource();if(prepareForM3){message('Đã tính lại phần đủ xe: '+r.selectedIds.length+' yêu cầu, '+r.selected.summary.carsServed+' ô tô. Kiểm tra dự toán, xác nhận rồi bấm chuyển M3. Các yêu cầu còn thiếu vẫn ở M2.',false,true);return;}message('Đã đánh giá '+displayPlans().length+' mục tiêu từ '+r.orders.length+' yêu cầu còn khả dụng. Cấu hình ghép EV/ICE: '+(r.policies&&r.policies.separateEnergy?'tách riêng':'cho phép mô phỏng ghép nếu phù hợp')+'. Chưa ghi dữ liệu.',false,true);
+      }catch(e){state.data=null;busy(false);$('m2Forward').disabled=true;message('M2 đã nhận phản hồi nhưng lỗi hiển thị: '+(e.message||String(e)),true);}
+    }).withFailureHandler(function(e){if(serial!==state.serial)return;busy(false);state.preferredScenario=null;message('Không tính được M2: '+(e.message||String(e)),true);}).VA_M2_xemTruoc(opts);
+  }
+  $('m2TripSelect').addEventListener('change',function(){
+    if(!current())return;state.tripIndex=Number(this.value)||0;paintTrips(current());paintMap(current());
+  });
+  $('m2Audit').addEventListener('click',function(){var p=current();if(!p||state.busy)return;
+    var selected=state.data.selectedIds||[],audit={dataWarnings:state.data.dataWarnings||[],blocked:state.data.blocked||[],overlapPairs:state.data.overlapPairs||[],version:'M2_V51',planningDate:state.data.planningDate,sourceHash:state.data.sourceHash,orders:(state.data.orders||[]).filter(function(o){return selected.indexOf(o.id)>=0;}).map(function(o){return {id:o.id,origin:o.originId,destination:o.destinationId,sku:o.skuId,cars:o.qtyCars,needBy:o.needBy};}),results:displayPlans().map(function(g){return {criteria:g.aliases.filter(Boolean),summary:g.plan.summary};}),selectedTrips:p.trips.map(function(t){return {vehicle:t.vehicleId,type:t.typeId,driver:t.driverId,mode:t.mode,origin:t.originId,stops:t.stops.map(function(s){return {id:s.id,orderId:s.orderId,qty:s.qtyCars,arrival:s.arrivalMin,estimatedArrival:s.estimatedArrivalMin};}),distanceKm:t.distanceKm,emptyKm:t.emptyKm,costVnd:t.costVnd,costBreakdown:t.costBreakdown};}),unserved:p.unserved,dataWarnings:state.data.dataWarnings};
+    var field=$('m2AuditText');field.value=JSON.stringify(audit,null,2);field.hidden=false;field.focus();field.select();message('Đã xuất dữ liệu của đúng phạm vi đang tính. Nhấn Ctrl+C để sao chép; chưa thay đổi Google Sheets.',false,true);
+  });
+  $('m2ForwardScenario').addEventListener('change',function(){
+    if(!state.data)return;state.chosen=this.value;state.tripIndex=0;state.aiSerial++;$('m2Ack').checked=false;showPlan();
+  });
+  $('m2MapVietnam').addEventListener('click',mapViewVietnam);
+  $('m2MapStops').addEventListener('click',mapViewStops);
+  $('m2Calculate').addEventListener('click',function(){if(!state.data||state.loadedDate!==$('m2Date').value){loadOrders();return;}fetchPreview(true);});
+  $('m2BatchSelect').addEventListener('change',paintBatchHint);
+  $('m2BatchApply').addEventListener('click',function(){var g=(state.data&&state.data.batches||[]).find(function(b){return b.key===$('m2BatchSelect').value;});if(!g||g.screenStatus==='PARTIAL'&&!g.quantityScope)return;root.querySelectorAll('[data-m2-order]').forEach(function(x){x.checked=g.ids.indexOf(x.value)>=0;});state.selectedIds=ids();state.quantityScope=g.quantityScope||null;state.mapMode='stops';invalidateSelection(true);paintOrders();});
+  $('m2Clear').addEventListener('click',function(){root.querySelectorAll('[data-m2-order]').forEach(function(x){x.checked=false;});state.selectedIds=[];invalidateSelection();});
+  $('m2RefreshOrders').addEventListener('click',loadOrders);
+  var sharedDate=document.getElementById('planningDate');
+  $('m2Date').addEventListener('change',function(){
+    if(sharedDate&&sharedDate.value!==this.value){sharedDate.value=this.value;sharedDate.dispatchEvent(new Event('change'));}
+    reset();loadOrders();
+  });
+  if(sharedDate)sharedDate.addEventListener('change',function(){
+    if($('m2Date').value===sharedDate.value)return;
+    $('m2Date').value=sharedDate.value;
+    if(!document.getElementById('page-m2').hidden){reset();loadOrders();}
+  });
+  $('m2Budget').addEventListener('input',function(){if(state.data&&state.data.transportMode==='OWN'){clearOutsource();}else if(state.data&&state.data.transportMode==='MIXED'){state.ownData=null;state.opportunities=null;state.mixedData=null;}state.aiSerial++;state.aiRecommended=null;$('m2AiTry').hidden=true;$('m2Ack').checked=false;if(!state.busy)busy(false);$('m2AiStatus').textContent='Cần phân tích lại';if(state.data&&ids().slice().sort().join('|')===state.data.selectedIds.slice().sort().join('|'))showPlan();});
+  $('m2Budget').addEventListener('change',function(){if(!state.busy&&state.data&&state.data.transportMode==='OWN'&&state.data.sourceHash)screenOutsource();});
+  function selectWithinGroup(kind){var g=(state.data&&state.data.batches||[]).find(function(b){return b.key===$('m2BatchSelect').value;});if(!g){message('Chọn nhóm trước.',true);return;}if(g.overTaskLimit&&!kind){message('Nhóm có quá nhiều yêu cầu; chọn một số đơn để tính.',true);return;}if(g.screenStatus==='PARTIAL'&&!g.quantityScope){message('Ứng viên chỉ để khảo sát, chưa đủ đơn đại lý.',true);return;}
+    var want=new Set((state.data.orders||[]).filter(function(x){return g.ids.indexOf(x.id)>=0&&(!kind||x.kind===kind);}).map(function(x){return x.id;}));
+    root.querySelectorAll('[data-m2-order]').forEach(function(x){x.checked=want.has(x.value);});state.selectedIds=ids();state.quantityScope=g.quantityScope?Object.fromEntries(Object.keys(g.quantityScope).filter(function(id){return want.has(id);}).map(function(id){return [id,g.quantityScope[id]];})):null;invalidateSelection(!!g.quantityScope);paintOrders();}
+  $('m2SelectAll').addEventListener('click',function(){selectWithinGroup(null);});
+  $('m2SelectM1').addEventListener('click',function(){selectWithinGroup('M1');});
+  $('m2SelectOrders').addEventListener('click',function(){selectWithinGroup('ORDER');});
+  $('m2AiIntent').addEventListener('input',function(){state.aiProposal=null;$('m2AiApply').disabled=true;$('m2AiProposed').hidden=true;});
+  $('m2AiRead').addEventListener('click',function(){
+    if(state.busy){return;}
+    var note=$('m2AiIntent').value.trim();if(note.length<5){$('m2AiIntentState').textContent='Nhập yêu cầu cụ thể trước.';return;}
+    var serial=++state.aiSerial;busy(true);$('m2AiIntentState').textContent='Đang trích xuất điều kiện…';
+    google.script.run.withSuccessHandler(function(res){
+      if(serial!==state.aiSerial)return;busy(false);state.aiProposal=res.proposal;
+      var pr=res.proposal,sc=names[pr.scenario],sel=pr.selection==='M1_ONLY'?'Chỉ M1':pr.selection==='ORDERS_ONLY'?'Chỉ đại lý':'Giữ nhóm đã tick';
+      $('m2AiProposed').textContent='Mục tiêu: '+sc+' · Phạm vi: '+sel+
+        ' · Ngân sách: '+(pr.budgetVnd?nf(pr.budgetVnd)+' đ':'Không giới hạn')+
+        (res.note?' · Ghi chú: '+res.note:'')+'. Kiểm tra trước khi áp dụng.';
+      $('m2AiProposed').hidden=false;$('m2AiApply').disabled=false;
+      $('m2AiIntentState').textContent=res.source==='GEMINI_VERIFIED_FIELDS'?'Gemini đã trích xuất · Chờ xác nhận':'Đề xuất quy tắc dự phòng · Chờ xác nhận';
+    }).withFailureHandler(function(err){if(serial!==state.aiSerial)return;busy(false);$('m2AiIntentState').textContent=err&&err.message||String(err);})
+      .VA_M2_AI_hieuYeuCau({text:note});
+  });
+  $('m2AiApply').addEventListener('click',function(){
+    var prop=state.aiProposal;
+    if(!prop||!state.data){message('Tải dữ liệu nguồn trước khi áp dụng yêu cầu AI.',true);return;}
+    $('m2Budget').value=prop.budgetVnd?String(prop.budgetVnd):'';
+    root.querySelectorAll('[data-m2-order]').forEach(function(x){
+      var order=state.data.orders.find(function(o){return o.id===x.value;});
+      x.checked=!!order&&(prop.selection==='ALL'?x.checked:(prop.selection==='M1_ONLY'?order.kind==='M1':order.kind==='ORDER'));
+    });
+    state.selectedIds=ids();state.preferredScenario=prop.scenario;
+    state.aiProposal=null;$('m2AiApply').disabled=true;
+    $('m2AiIntentState').textContent='Đã áp dụng tiêu chí. Kiểm tra nhóm tick rồi bấm Tạo phương án.';
+    invalidateSelection();
+  });
+  $('m2AiButton').addEventListener('click',function(){if(!state.data||state.busy||!current()){message('Hãy tính phương án trước.');return;}
+    if(ids().slice().sort().join('|')!==state.data.selectedIds.slice().sort().join('|')){message('Danh sách đơn đã đổi. Hãy tính lại.',true);return;}
+    var serial=++state.aiSerial,hash=state.data.sourceHash;
+    busy(true);$('m2AiStatus').textContent='Đang phân tích';$('m2AiText').textContent='Đang so sánh dữ liệu theo phương án hiện có…';
+    google.script.run.withSuccessHandler(function(r){if(serial!==state.aiSerial||!state.data||hash!==state.data.sourceHash)return;
+      busy(false);if(r.sourceHash!==hash){$('m2AiText').textContent='Nguồn dữ liệu đã thay đổi. Hãy tính lại.';return;}
+      $('m2AiStatus').textContent=r.status==='GEMINI'?'Gemini':'Phân tích hệ thống';$('m2AiText').textContent=r.text||'Không có nội dung.';state.aiRecommended=r.recommendedScenario||null;$('m2AiTry').hidden=!state.aiRecommended;
+    }).withFailureHandler(function(e){if(serial!==state.aiSerial)return;busy(false);$('m2AiStatus').textContent='Lỗi';$('m2AiText').textContent=e.message||String(e);})
+      .VA_M2_AI_soSanh({planningDate:state.data.planningDate,selectedIds:state.data.selectedIds,quantityScope:state.data.quantityScope,budgetVnd:budget(),allowOutsource:state.data.transportMode==='MIXED'});
+  });
+  $('m2AiTry').addEventListener('click',function(){if(!state.aiRecommended||!state.data)return;state.chosen=state.aiRecommended;state.tripIndex=0;$('m2Ack').checked=false;showPlan();});
+  $('m2Forward').addEventListener('click',function(){if(!state.data||state.busy||!current())return;
+    if(ids().slice().sort().join('|')!==state.data.selectedIds.slice().sort().join('|')){message('Danh sách đơn đã đổi. Tính lại trước khi chuyển.',true);return;}
+    if(current().summary.unservedCars>0){fetchPreview(true,true);return;}
+    if(!$('m2Ack').checked){message('Hãy đọc và đánh dấu xác nhận rằng tuyến chưa được M3 kiểm tra.',true);return;}
+    var s=current().summary;if(s.carsServed!==s.carsTotal||s.unservedCars>0){message('Phương án còn xe chưa xếp; không thể chuyển M3.',true);return;}
+    if(budget()!==null&&(!Number.isSafeInteger(budget())||budget()<=0||budget()>1e13)){message('Ngân sách phải là số nguyên dương, tối đa 10.000 tỷ đồng.',true);return;}
+    var note=$('m2Override').value.trim();if(budget()!==null&&s.costVnd>budget()&&note.length<10){message('Phương án vượt ngân sách. Hãy ghi lý do tối thiểu 10 ký tự.',true);return;}
+    if(!window.confirm('Chuyển '+names[state.chosen]+' ('+s.carsServed+' ô tô, '+s.trips+' chuyến) sang M3? Đây chưa phải lệnh điều xe.'))return;
+    var req='M2SAVE-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+    busy(true);message('Đang kiểm tra lại dữ liệu, chống trùng và lưu kế hoạch…');
+    google.script.run.withSuccessHandler(function(r){busy(false);$('m2SaveMessage').textContent=r.message+' Mã: '+r.planId;
+      message(r.message,false,true);$('m2Ack').checked=false;loadOrders();
+    }).withFailureHandler(function(e){busy(false);message('Không chuyển được: '+(e.message||String(e)),true);}).VA_M2_chuyenM3({
+      planningDate:state.data.planningDate,sourceHash:state.data.sourceHash,decisionHash:current().decisionHash,
+      selectedIds:state.data.selectedIds.slice(),quantityScope:state.data.quantityScope,scenario:state.chosen,requestId:req,
+      budgetVnd:budget(),overrideReason:note,confirmOutsource:state.data.transportMode==='MIXED'
+    });
+  });
+  // Load khi UIchung chuyển sang trang M2; không chạy lại khi quay về nếu chưa cần.
+  window.VAM2={load:function(force){if(!root)return;
+    var globalDate=document.getElementById('planningDate');
+    if(globalDate&&globalDate.value&&$('m2Date').value!==globalDate.value){$('m2Date').value=globalDate.value;reset();}
+    // Khi quay lại M2 sau khi M1 đã duyệt thêm yêu cầu, phải nạp lại nguồn.
+    // Giữ chiến lược đang xem nhưng không dùng dữ liệu cache để chuyển M3.
+    if(!state.busy){
+      state.preferredScenario=state.chosen||'BALANCED';
+      loadOrders();
+    }else{
+      setTimeout(function(){if(state.map)state.map.invalidateSize();},100);
+    }
+  },refresh:function(){reset();loadOrders();}};
+})();
+</script> 

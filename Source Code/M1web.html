@@ -1,0 +1,654 @@
+<!-- M1.html: operational Module 1 UI; reads live calculations from M1.gs, no mock KPI numbers. -->
+<section class="section" aria-label="Cấu hình lập kế hoạch">
+  <div class="card" style="padding:15px 21px">
+    <div class="settingsRow">
+      <label>Kỳ cần dự kiến
+        <select id="horizonDays" aria-label="Kỳ cần dự kiến"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30">30 ngày</option></select>
+      </label>
+      <label>Kịch bản nhu cầu
+        <select id="scenarioFactor" aria-label="Hệ số nhu cầu"><option value="0.8">Thấp hơn 20%</option><option value="1" selected>Cơ sở (100%)</option><option value="1.2">Cao hơn 20%</option></select>
+      </label>
+      <button class="btn" id="m1Run" type="button">Tính lại dự báo</button>
+    </div>
+    <div id="m1Status" class="status" role="status">Đang chuẩn bị đọc dữ liệu...</div>
+  </div>
+</section>
+<section class="section kpiGrid" aria-label="Chỉ số dự báo và tồn kho">
+  <div class="card kpiCard"><div class="kpiHead"><div class="kpiIcon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 17v-5"/><path d="M12 17V9"/><path d="M17 17V5"/></svg></div><div><div class="kpiLabel">Nhu cầu dự kiến trong kỳ</div><div class="kpiNum"><span id="m1Forecast">—</span><span class="kpiUnit">xe</span></div><div id="m1ForecastNote" class="kpiNote">Theo kỳ đã chọn</div></div></div></div>
+  <div class="card kpiCard"><div class="kpiHead"><div class="kpiIcon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5 9-5V7"/><path d="M12 12v10"/></svg></div><div><div class="kpiLabel">Tồn kho DC khả dụng</div><div class="kpiNum"><span id="m1Available">—</span><span class="kpiUnit">xe</span></div><div class="kpiNote">Đã trừ lượng giữ chỗ</div></div></div></div>
+  <div class="card kpiCard"><div class="kpiHead"><div class="kpiIcon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M10.3 3.6 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div><div><div class="kpiLabel">Thiếu hụt theo DC × dòng xe</div><div class="kpiNum"><span id="m1Shortage">—</span><span class="kpiUnit">xe</span></div><div class="kpiNote">Tính cả yêu cầu tồn kho an toàn</div></div></div></div>
+  <div class="card kpiCard"><div class="kpiHead"><div class="kpiIcon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></div><div><div class="kpiLabel">Tỷ lệ đáp ứng dự kiến</div><div class="kpiNum"><span id="m1Coverage">—</span><span class="kpiUnit">%</span></div><div class="kpiNote">Theo từng DC × dòng xe</div></div></div></div>
+</section>
+<style>
+/* Chỉ áp dụng cho khung dự báo M1, giữ nguyên biểu đồ SVG và API Gemini hiện có. */
+.m1-unified-forecast .m1-unified-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:21px;align-items:start}
+.m1-unified-forecast .m1-unified-chart,.m1-unified-forecast .m1-unified-aside{min-width:0}
+.m1-unified-forecast .chartBox{min-height:0;max-height:310px;overflow:visible}
+.m1-unified-forecast .chartBox svg{width:100%;max-height:305px;display:block}
+.m1-unified-forecast .m1-unified-aside{padding:16px;background:#f8fcfa;border:1px solid #e0eee6;border-radius:16px}
+.m1-unified-forecast .m1-data-heading{font-size:12px;font-weight:750;color:#21634d;margin:0 0 9px}
+.m1-unified-forecast .m1-data-insights{display:grid;gap:0;font-size:12px;line-height:1.6;color:#365c4c}
+.m1-unified-forecast .m1-insight-line{border-bottom:1px solid #e4eee8;padding:7px 0;overflow-wrap:anywhere}
+.m1-unified-forecast .m1-insight-line:last-child{border-bottom:0}
+.m1-unified-forecast .m1-ai-separator{height:1px;background:#dcebe3;margin:15px 0}
+.m1-unified-forecast .m1-ai-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#195b49;margin-bottom:9px}
+.m1-unified-forecast .m1-unified-aside .aiText{padding:0;margin:0;background:transparent;border:0;white-space:pre-wrap;font-size:12px;line-height:1.7;max-height:230px;overflow-y:auto}
+@media(max-width:1010px){.m1-unified-forecast .m1-unified-grid{grid-template-columns:1fr}.m1-unified-forecast .m1-unified-aside{padding:15px}}
+</style>
+<section class="section m1-unified-forecast" aria-label="Dự báo nhu cầu và phân tích trên cùng một khung">
+  <div class="card">
+    <div class="titleRow"><div><h2 class="sectionTitle">Dự báo nhu cầu &amp; phân tích</h2><div class="sub">Dữ liệu 12 tháng theo kịch bản đã chọn · Đơn vị: ô tô</div></div><span class="pill" id="m1Year">Năm dữ liệu</span></div>
+    <div class="m1-unified-grid">
+      <div class="m1-unified-chart">
+        <div id="m1ForecastChart" class="chartBox"><div class="chartEmpty">Đang nạp dữ liệu biểu đồ...</div></div>
+        <div id="m1ForecastAnnual" class="note">Dự báo thống kê theo mùa vụ</div>
+      </div>
+      <aside class="m1-unified-aside" aria-label="Nhận xét và AI diễn giải dự báo">
+        <div class="m1-data-heading">Điểm đáng chú ý từ số liệu</div>
+        <div id="m1DataInsights" class="m1-data-insights" aria-live="polite">Đang chờ kết quả dự báo để phân tích.</div>
+        <div class="m1-ai-separator"></div>
+<div class="m1-ai-heading">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <strong>✦ Phân tích AI – Gemini</strong>
+    <button class="btn btnSecondary" id="m1AI" type="button">✦ AI diễn giải</button>
+  </div>
+  <span id="m1AIState" class="pill">Chưa gọi AI</span>
+</div>        <div id="m1AIAnswer" class="aiText muted">Bấm “AI diễn giải” để Gemini phân tích từ kịch bản vừa tính.</div>
+      </aside>
+    </div>
+  </div>
+  <!-- Giữ điểm neo cho hàm paintDCs, không hiển thị khối trùng với cảnh báo tồn kho. -->
+  <div id="m1DCs" hidden aria-hidden="true" style="display:none!important"></div>
+</section>
+<section class="section bottomCol" aria-label="Cảnh báo và đề xuất">
+  <div class="card">
+    <div class="titleRow"><div class="panelHeader"><span class="panelIcon">⚠</span><h2 class="sectionTitle">Cảnh báo tồn kho</h2></div><span id="m1AlertCount" class="pill warn">—</span></div>
+    <div class="tableWrap"><table class="dataTable"><thead><tr><th>DC / Dòng xe</th><th>Tồn khả dụng</th><th>Nhu cầu</th><th>Thiếu</th></tr></thead><tbody id="m1ShortageRows"><tr><td colspan="4">Đang nạp dữ liệu...</td></tr></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="titleRow"><div class="panelHeader"><span class="panelIcon">⇄</span><h2 class="sectionTitle">Nguồn bổ sung có thể xem xét</h2></div><span id="m1CandidateCount" class="pill">—</span></div>
+    <div class="tableWrap"><table class="dataTable"><thead><tr><th>Nguồn ứng viên</th><th>DC cần bổ sung</th><th>Dòng xe</th><th>Số xe</th></tr></thead><tbody id="m1Candidates"><tr><td colspan="4">Đang nạp dữ liệu...</td></tr></tbody></table></div>
+  </div>
+</section>
+
+
+<!-- M1: bước xác nhận cân bằng tồn kho; chỉ thêm phần riêng, không đổi các card cũ. -->
+<style>
+#m1cbSection .m1cbGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#m1cbSection .m1cbField{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#52746b}
+#m1cbSection .m1cbField select,#m1cbSection .m1cbField input{width:100%;min-width:0}
+#m1cbSection .m1cbActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+#m1cbSection .m1cbReview{margin-top:16px;border:1px solid #b8e4d1;background:#f3fcf7;padding:16px;border-radius:14px}
+#m1cbSection .m1cbReview[hidden],#m1cbSection .m1cbHidden[hidden]{display:none!important}
+#m1cbSection .m1cbReview strong{color:#0b7159}
+#m1cbSection .m1cbItem{padding:11px 0;border-bottom:1px solid #e6efea;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#m1cbSection .m1cbItem:last-child{border-bottom:0}
+#m1cbSection .m1cbMeta{font-size:12px;color:#5d7c73;margin-top:5px}
+#m1cbSection .m1cbSmall{font-size:12px;padding:7px 10px;border-radius:9px}
+#m1cbSection .m1cbWarn{font-size:12px;color:#b05d35;margin:8px 0 0}
+#m1cbSection .m1cbRecommend{border:1px solid #f0d59b;border-radius:15px;background:linear-gradient(135deg,#fff9ed 0%,#fff3d8 100%);padding:14px 16px;margin-top:12px}
+#m1cbSection .m1cbRecommendTitle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:13px;color:#845719;font-weight:720}
+#m1cbSection .m1cbRecommendTitle .pill{font-size:10px;background:#ffebba;color:#915d05}
+#m1cbSection .m1cbRecommendDetails{font-size:12px;line-height:1.6;color:#755b30;margin-top:5px}
+#m1cbSection .m1cbAlternatives{font-size:12px;color:#846c43;line-height:1.6;margin-top:7px}
+/* Tooltip của biểu đồ chỉ hiện khi trỏ vào giai đoạn, không thay nhãn đỉnh cố định. */
+#m1ForecastChart{position:relative}
+#m1ForecastChart .m1ForecastTooltip{position:absolute;z-index:5;display:none;pointer-events:none;min-width:124px;padding:10px 13px;border-radius:11px;background:rgba(21,51,44,.96);color:#fff;box-shadow:0 9px 24px rgba(11,56,42,.18);font-size:12px;line-height:1.45}
+#m1ForecastChart .m1ForecastTooltipMonth{color:#d6e7dd;font-weight:550}
+#m1ForecastChart .m1ForecastTooltipValue{font-size:15px;font-weight:750;margin-top:3px;white-space:nowrap}
+@media(max-width:780px){#m1cbSection .m1cbGrid{grid-template-columns:1fr}#m1cbSection .m1cbItem{align-items:flex-start;flex-direction:column}}
+</style>
+<section class="section" id="m1cbSection" aria-label="Cân bằng tồn kho">
+  <div class="card">
+    <div class="titleRow">
+      <div><h2 class="sectionTitle">Cân bằng tồn kho</h2></div>
+      <span class="pill" id="m1cbCount">—</span>
+    </div>
+    <div id="m1cbMessage" class="status" role="status">Đang tải nguồn bổ sung...</div>
+    <div class="m1cbRecommend" id="m1cbRecommendation" aria-live="polite">
+      <div class="m1cbRecommendTitle"><span class="pill">Nguồn được đề xuất</span><span id="m1cbRecommendName">Đang tính toán...</span></div>
+      <div class="m1cbRecommendDetails" id="m1cbRecommendReason">—</div>
+      <div class="m1cbAlternatives" id="m1cbAlternatives"></div>
+    </div>
+    <div class="m1cbGrid" style="margin-top:12px">
+      <label class="m1cbField">DC và dòng xe cần bổ sung
+        <select id="m1cbDestination" class="field"><option value="">Đang tải...</option></select>
+      </label>
+      <label class="m1cbField">Nguồn cấp
+        <select id="m1cbSource" class="field"><option value="">Chọn DC cần bổ sung</option></select>
+      </label>
+      <label class="m1cbField">Số ô tô đề nghị
+        <input id="m1cbQty" class="field" type="number" min="1" step="1" value="1" aria-label="Số ô tô đề nghị">
+      </label>
+      <div class="m1cbField">
+        <span>Nhu cầu và nguồn còn lại</span>
+        <div id="m1cbCapacity" class="m1cbMeta" style="padding:12px 0">—</div>
+      </div>
+    </div>
+    <div class="m1cbActions">
+      <button class="btn" id="m1cbPrepare" type="button">Xem lại yêu cầu</button>
+      <button class="btn btnSecondary" id="m1cbRefresh" type="button">Làm mới</button>
+    </div>
+    <div class="m1cbReview" id="m1cbReview" hidden>
+      <strong>Xác nhận yêu cầu vận chuyển</strong>
+      <div id="m1cbReviewText" style="margin:9px 0 12px;line-height:1.65"></div>
+      <div class="m1cbActions">
+        <button class="btn" id="m1cbConfirm" type="button">Xác nhận chuyển M2</button>
+        <button class="btn btnSecondary" id="m1cbReviewBack" type="button">Quay lại</button>
+      </div>
+    </div>
+    <div style="margin-top:21px">
+      <div class="titleRow"><h3 class="sectionTitle" style="font-size:15px">Yêu cầu gần đây</h3><span class="pill" id="m1cbPending">—</span></div>
+      <div id="m1cbRequests"><div class="note">Chưa có yêu cầu.</div></div>
+      <div class="m1cbHidden" id="m1cbCancelBox" hidden style="margin-top:14px;border:1px solid #f2dfcb;border-radius:12px;padding:13px">
+        <div class="m1cbMeta" id="m1cbCancelTarget" style="margin-bottom:10px"></div>
+        <input class="field" id="m1cbCancelReason" maxlength="180" placeholder="Lý do hủy (5–180 ký tự)" style="width:100%">
+        <div class="m1cbActions">
+          <button class="btn" type="button" id="m1cbCancelConfirm">Xác nhận hủy</button>
+          <button class="btn btnSecondary" type="button" id="m1cbCancelBack">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.kpiIcon svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;display:block}
+
+.vaImportGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px}
+.vaImportForm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px}
+.vaImportFile{max-width:100%;padding:12px;border:1px dashed #a9d2c8;border-radius:12px;background:#f7fcf9;color:#124f44;font:inherit}
+.vaImportSupport{font-size:13px;line-height:1.7;color:#54766d}
+.vaImportLink{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#087d60;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.vaImportPreview{margin-top:12px;border:1px solid #cbe5da;background:#f7fdf9;border-radius:14px;padding:16px}
+.vaImportPreview[hidden]{display:none}
+.vaImportFeedback{margin-top:12px;padding:10px 13px;border-radius:10px;background:#eff8f3;color:#125d49;line-height:1.55;white-space:pre-wrap;font-size:13px}
+.vaImportFeedback.bad{background:#fff0ec;color:#a03d31}
+.vaImportStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#56786d}
+.vaImportSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.vaImportSummary>div{padding:12px;border:1px solid #e1eee7;background:#fff;border-radius:10px;font-size:12px;line-height:1.5}
+.vaImportSummary strong{display:block;font-size:18px;color:#126d52}
+.vaImportActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:780px){.vaImportGrid{grid-template-columns:1fr}.vaImportSummary{grid-template-columns:1fr}}
+</style>
+
+<section class="section" aria-label="Cập nhật dữ liệu">
+  <div class="card">
+    <div class="titleRow"><div>
+      <h2 class="sectionTitle">Cập nhật dữ liệu</h2>
+    </div><span class="pill" id="vaImportRevision">Dữ liệu nguồn</span></div>
+    <div class="vaImportGrid">
+      <div>
+        <form id="vaImportForm" class="vaImportForm">
+          <input id="vaImportFile" class="vaImportFile" type="file" name="uploadFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-label="Chọn file Excel chuẩn"/>
+          <button type="submit" class="btn" id="vaImportCheck">Upload &amp; kiểm tra</button>
+        </form>
+        <div class="vaImportSupport">Chỉ nhận <b>.xlsx</b> dưới 5 MB. Có thể nhập tháng nhu cầu mới, chốt tồn kho hoặc hàng đang về trong cùng file. Mọi dữ liệu phải đúng danh mục xe và điểm lưu trữ như file mẫu.</div>
+        <a class="vaImportLink" id="vaImportTemplate" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">⬇ Tải file Excel mẫu (.xlsx)</a>
+        <div id="vaImportMessage" class="vaImportFeedback" role="status">Đang tải trạng thái cập nhật và file Excel mẫu...</div>
+        <div id="vaImportPreview" class="vaImportPreview" hidden>
+          <strong>Xem trước thay đổi</strong>
+          <div id="vaImportCounts" class="vaImportSummary"></div>
+          <div class="vaImportSupport">Kiểm tra số liệu trước khi xác nhận. Các bảng kết quả M2–M4 cũ đánh dấu cần tính lại.</div>
+          <div class="vaImportActions" style="margin-top:12px">
+            <button type="button" class="btn" id="vaImportConfirm">Xác nhận cập nhật</button>
+            <button type="button" class="btn btnSecondary" id="vaImportCancel">Hủy xem trước</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="vaImportStatus"><span class="pill">Quy trình cập nhật an toàn</span></div>
+        <div class="vaImportSupport" style="margin-top:12px">
+          <p><b>1.</b> Điền số liệu vào mẫu Excel hoặc xuất từ hệ thống WMS/ERP theo đúng mẫu.</p>
+          <p><b>2.</b> Upload và xem trước: kiểm tra mã, ngày tháng, số lượng, trùng lặp.</p>
+          <p><b>3.</b> Xác nhận: hệ thống sao lưu rồi cập nhật nguồn dữ liệu.</p>
+          <p><b>4.</b> M1 tính lại theo ngày/kỳ đang chọn. Module khác sẽ cần nạp lại dữ liệu và chạy bộ tính tương ứng.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fmt = value => value == null ? '—' : new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(Number(value));
+  let lastData = null, requestSerial=0, aiSerial=0;
+  let m1Loading=false,m1LastAttempt=0,m1SlowTimer=null;
+  const setStatus = (text,cls='') => { $('m1Status').textContent=text; $('m1Status').className='status '+cls; };
+  const setBusy = flag => { $('m1Run').disabled=flag; $('m1AI').disabled=flag; };
+  function options(){
+    return {planningDate:$('planningDate').value,horizonDays:Number($('horizonDays').value),scenarioFactor:Number($('scenarioFactor').value)};
+  }
+  function textCell(row,value){const td=document.createElement('td');td.textContent=value==null?'—':String(value);row.appendChild(td);return td;}
+  function clear(el){while(el.firstChild)el.removeChild(el.firstChild);}
+  function emptyRow(target,text,colspan){const tr=document.createElement('tr'),td=textCell(tr,text);td.colSpan=colspan;target.appendChild(tr);}
+  function paintChart(records){
+    const root=$('m1ForecastChart');clear(root);
+    if(!Array.isArray(records)||!records.length){root.textContent='Không có dữ liệu tháng.';return;}
+    const vals=records.map(r=>Number(r.forecastCars)||0);
+    const maxForecast=Math.max(...vals),peakIndex=vals.indexOf(maxForecast);
+    const upper=Math.max(500,Math.ceil(maxForecast/500)*500);
+    // Khoảng trống phía trên dành cho nhãn đỉnh, không để nhãn bị cắt.
+    const W=680,H=260,L=49,R=15,T=54,B=34,plotW=W-L-R,plotH=H-T-B;
+    const pts=vals.map((v,i)=>({x:L+i*plotW/Math.max(1,vals.length-1),y:T+(1-v/upper)*plotH}));
+    const svgNs='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(svgNs,'svg');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.setAttribute('role','img');
+    const peakMonth=Number(String(records[peakIndex].month||'').slice(5,7))||peakIndex+1;
+    svg.setAttribute('aria-label',`Biểu đồ dự báo nhu cầu, cao nhất tháng ${peakMonth}: ${fmt(maxForecast)} xe`);
+    const node=(tag,attrs,content)=>{const n=document.createElementNS(svgNs,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,String(v)));if(content!=null)n.textContent=content;svg.appendChild(n);return n;};
+    const defs=document.createElementNS(svgNs,'defs'),g=document.createElementNS(svgNs,'linearGradient');g.setAttribute('id','M1ChartFill');g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','0');g.setAttribute('y2','1');
+    [['0%','#10bc79','0.28'],['100%','#10bc79','0.015']].forEach(s=>{const a=document.createElementNS(svgNs,'stop');a.setAttribute('offset',s[0]);a.setAttribute('stop-color',s[1]);a.setAttribute('stop-opacity',s[2]);g.appendChild(a);});defs.appendChild(g);svg.appendChild(defs);
+    for(let j=0;j<=4;j++){const v=upper*j/4,y=T+(4-j)*plotH/4;node('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#e7f0eb','stroke-width':'1'});node('text',{x:L-10,y:y+4,'text-anchor':'end',fill:'#719189','font-size':'11'},fmt(Math.round(v)));}
+    const d=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+    const area=d+` L ${pts[pts.length-1].x.toFixed(1)} ${T+plotH} L ${pts[0].x.toFixed(1)} ${T+plotH} Z`;
+    node('path',{d:area,fill:'url(#M1ChartFill)'});
+    node('path',{d,fill:'none',stroke:'#0aaf73','stroke-width':'3','stroke-linecap':'round','stroke-linejoin':'round'});
+    pts.forEach((p,i)=>{
+      const isPeak=i===peakIndex;
+      const c=node('circle',{cx:p.x,cy:p.y,r:isPeak?7:4.4,fill:isPeak?'#0aaa6b':'#fff',stroke:'#0aaa6b','stroke-width':2.5});
+      c.setAttribute('aria-label',`${records[i].month}: ${fmt(vals[i])} xe`);
+      if(isPeak)node('circle',{cx:p.x,cy:p.y,r:2.4,fill:'#fff'});
+      const month=Number(String(records[i].month||'').slice(5,7))||i+1;
+      node('text',{x:p.x,y:H-10,'text-anchor':'middle',fill:'#69847b','font-size':'10'},'T'+month);
+    });
+    // Đường dò tháng và điểm được chọn, chỉ hiện khi di chuột trên biểu đồ.
+    const hoverLine=node('line',{x1:0,y1:T,x2:0,y2:T+plotH,stroke:'#527e70','stroke-width':1.2,'stroke-dasharray':'4 4',display:'none','pointer-events':'none'});
+    const hoverDot=node('circle',{cx:0,cy:0,r:6,fill:'#fff',stroke:'#079d69','stroke-width':2.5,display:'none','pointer-events':'none'});
+    // Tính đỉnh từ dữ liệu backend mỗi khi bấm "Tính lại dự báo".
+    const peak=pts[peakIndex];
+    const label=`T${peakMonth} · ${fmt(maxForecast)} xe`;
+    const bubbleW=Math.max(125,Math.min(200,label.length*8.1+26));
+    const bubbleH=32;
+    const bubbleX=Math.max(5,Math.min(W-bubbleW-5,peak.x-bubbleW/2));
+    const bubbleY=Math.max(5,peak.y-47);
+    node('line',{x1:peak.x,y1:peak.y-8,x2:bubbleX+bubbleW/2,y2:bubbleY+bubbleH,stroke:'#0aa46b','stroke-width':'1.7','stroke-linecap':'round'});
+    node('rect',{x:bubbleX,y:bubbleY,width:bubbleW,height:bubbleH,rx:14,fill:'#079d69',stroke:'#e9fff5','stroke-width':'1'});
+    node('text',{x:bubbleX+bubbleW/2,y:bubbleY+21,'text-anchor':'middle',fill:'#fff','font-size':'15','font-weight':'700'},label);
+    root.appendChild(svg);
+
+    const tip=document.createElement('div');
+    tip.className='m1ForecastTooltip';
+    tip.setAttribute('aria-hidden','true');
+    const tipMonth=document.createElement('div');
+    tipMonth.className='m1ForecastTooltipMonth';
+    const tipValue=document.createElement('div');
+    tipValue.className='m1ForecastTooltipValue';
+    tip.append(tipMonth,tipValue);
+    root.appendChild(tip);
+
+    function hideHover(){
+      tip.style.display='none';
+      hoverLine.setAttribute('display','none');
+      hoverDot.setAttribute('display','none');
+    }
+    svg.addEventListener('pointermove',function(event){
+      // Chuyển tọa độ màn hình về SVG: chính xác cả khi biểu đồ co giãn.
+      const matrix=svg.getScreenCTM();
+      if(!matrix){hideHover();return;}
+      const cursor=svg.createSVGPoint();
+      cursor.x=event.clientX;
+      cursor.y=event.clientY;
+      const p=cursor.matrixTransform(matrix.inverse());
+      if(p.x<L-10||p.x>W-R+10||p.y<T-10||p.y>T+plotH+10){hideHover();return;}
+      const index=Math.max(0,Math.min(pts.length-1,Math.round((p.x-L)/plotW*Math.max(1,pts.length-1))));
+      const selected=pts[index];
+      hoverLine.setAttribute('x1',selected.x);
+      hoverLine.setAttribute('x2',selected.x);
+      hoverLine.removeAttribute('display');
+      hoverDot.setAttribute('cx',selected.x);
+      hoverDot.setAttribute('cy',selected.y);
+      hoverDot.removeAttribute('display');
+
+      const rawMonth=String(records[index].month||'');
+      const match=rawMonth.match(/^(\d{4})-(\d{1,2})/);
+      tipMonth.textContent=match?'Tháng '+Number(match[2])+'/'+match[1]:'Tháng '+(index+1);
+      tipValue.textContent=fmt(vals[index])+' xe · '+(records[index].type==='ACTUAL'?'Thực tế':'Dự báo');
+      tip.style.display='block';
+      const bounds=root.getBoundingClientRect();
+      const mx=event.clientX-bounds.left;
+      const my=event.clientY-bounds.top;
+      tip.style.left=Math.max(6,Math.min(mx+14,root.clientWidth-tip.offsetWidth-6))+'px';
+      tip.style.top=Math.max(6,Math.min(my-tip.offsetHeight-12,root.clientHeight-tip.offsetHeight-6))+'px';
+    });
+    svg.addEventListener('pointerleave',hideHover);
+  }
+  function paintDCs(rows,plans,fresh){
+    const root=$('m1DCs');clear(root);root.className='';
+    if(!Array.isArray(rows)||!rows.length){root.textContent='Chưa có dữ liệu DC.';return;}
+    rows.forEach(dc=>{const div=document.createElement('div');div.className='dcRow';const top=document.createElement('div');top.className='dcTop';const title=document.createElement('div');title.className='dcTitle';title.textContent=(dc.dcId||'')+' · '+String(dc.dcName||'Trung tâm phân phối'); const chip=document.createElement('span');chip.className='pill '+(dc.shortageCars>0?'warn':'');chip.textContent=dc.shortageCars==null?'Cần làm mới tồn kho':dc.shortageCars>0?'Thiếu '+fmt(dc.shortageCars)+' xe':'Không thiếu';top.appendChild(title);top.appendChild(chip);
+      const meta=document.createElement('div');meta.className='dcMeta';meta.textContent=`Tồn khả dụng: ${fmt(dc.availableCars)} xe · Nhu cầu trong kỳ: ${fmt(dc.forecastHorizonCars)} xe`;
+      const matching=(plans||[]).filter(p=>p.dcId===dc.dcId);
+      const required=matching.reduce((sum,p)=>sum+Number(p.forecastHorizonCars||0)+Number(p.safetyCars||0),0);
+      const covered=matching.reduce((sum,p)=>sum+Math.min(Number(p.forecastHorizonCars||0)+Number(p.safetyCars||0),Number(p.availableCars||0)+Number(p.inboundCars||0)),0);
+      const coverage=fresh&&required>0?Math.min(100,Math.max(0,100*covered/required)):0;
+      const info=document.createElement('div');info.className='dcMeta';info.textContent=fresh?'Mức đáp ứng theo từng dòng xe: '+fmt(Math.round(coverage*10)/10)+'%':'Mức đáp ứng: chưa đủ dữ liệu tồn kho mới';
+      const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('div');fill.style.width=coverage+'%';bar.appendChild(fill);div.appendChild(top);div.appendChild(meta);div.appendChild(info);div.appendChild(bar);root.appendChild(div);
+    });
+  }
+  function paintShortages(rows,fresh){
+    const body=$('m1ShortageRows');clear(body);
+    if(!fresh){emptyRow(body,'Tồn kho đã cũ — chưa xác định thiếu hụt có căn cứ.',4);$('m1AlertCount').textContent='Cần cập nhật tồn kho';return;}
+    const arr=(rows||[]).filter(r=>Number(r.shortageCars)>0).sort((a,b)=>b.shortageCars-a.shortageCars);
+    $('m1AlertCount').textContent=fmt(arr.length)+' nhóm thiếu';
+    if(!arr.length){emptyRow(body,'Không phát hiện thiếu hụt theo kịch bản đang xét.',4);return;}
+    arr.slice(0,8).forEach(r=>{const tr=document.createElement('tr');textCell(tr,r.dcId+' / '+r.skuId);textCell(tr,fmt(r.availableCars));textCell(tr,fmt(r.forecastHorizonCars));const t=textCell(tr,fmt(r.shortageCars));t.style.color='#b85a45';t.style.fontWeight='700';body.appendChild(tr);});
+  }
+  function paintCandidates(rows,fresh){
+    const body=$('m1Candidates');clear(body);
+    if(!fresh){$('m1CandidateCount').textContent='Tạm dừng';emptyRow(body,'Không đề xuất nguồn khi tồn kho quá cũ.',4);return;}
+    const arr=(rows||[]);$('m1CandidateCount').textContent=fmt(arr.length)+' ứng viên';
+    if(!arr.length){emptyRow(body,'Chưa có ứng viên bổ sung từ dữ liệu hiện tại.',4);return;}
+    arr.slice(0,8).forEach(r=>{const tr=document.createElement('tr');textCell(tr,r.fromNodeId||'Chưa có nguồn');textCell(tr,r.toDcId);textCell(tr,r.skuId);textCell(tr,r.suggestedCars>0?fmt(r.suggestedCars)+' xe':'Chưa có');body.appendChild(tr);});
+  }
+  function paintM1DataInsights(data){
+    const root=$('m1DataInsights');
+    if(!root)return;
+    clear(root);
+    const records=Array.isArray(data.monthlyForecast)?data.monthlyForecast:[];
+    // Quy tắc mô tả dữ liệu, KHÔNG nhận đây là phản hồi của Gemini.
+    const predicted=records.filter(r=>r&&r.type!=='ACTUAL'&&Number.isFinite(Number(r.forecastCars)));
+    const pool=predicted.length?predicted:records.filter(r=>r&&Number.isFinite(Number(r.forecastCars)));
+    const addLine=(message)=>{const el=document.createElement('div');el.className='m1-insight-line';el.textContent=message;root.appendChild(el);};
+    const nameMonth=(record)=>{const match=String(record&&record.month||'').match(/^(\d{4})-(\d{1,2})/);return match?'T'+Number(match[2])+'/'+match[1]:'tháng đang xét';};
+    if(pool.length){
+      const max=pool.reduce((a,b)=>Number(a.forecastCars)>=Number(b.forecastCars)?a:b);
+      const min=pool.reduce((a,b)=>Number(a.forecastCars)<=Number(b.forecastCars)?a:b);
+      const label=predicted.length?'dự báo':'hiển thị';
+      addLine('Cao nhất trong các tháng '+label+': '+nameMonth(max)+' ('+fmt(max.forecastCars)+' ô tô).');
+      if(pool.length>1&&String(max.month)!==String(min.month))addLine('Thấp nhất: '+nameMonth(min)+' ('+fmt(min.forecastCars)+' ô tô). Chênh lệch đỉnh – đáy: '+fmt(Number(max.forecastCars)-Number(min.forecastCars))+' ô tô.');
+    }else addLine('Chưa có chuỗi dự báo theo tháng để đánh giá biến động.');
+    const k=data.kpis||{};
+    if(data.stockFresh===false){addLine('Tồn kho không cùng thời điểm hoặc đã cũ: chưa dùng số thiếu hụt để ra quyết định điều chuyển.');}
+    else if(Number.isFinite(Number(k.shortageCars)))addLine('Thiếu hụt theo DC × dòng xe trong kỳ: '+fmt(k.shortageCars)+' ô tô. Xem bảng Cảnh báo tồn kho để xác định đúng SKU và DC.');
+    addLine('Đây là nhận xét thống kê tự động. Gemini chỉ được gọi khi bạn bấm “AI diễn giải”.');
+  }
+  function paint(data){
+    if(!data || data.status!=='OK' || !data.kpis){throw new Error('M1 chưa trả dữ liệu hợp lệ.');}
+    lastData=data;const k=data.kpis;
+    $('m1Forecast').textContent=fmt(k.forecastHorizonCars);
+    $('m1Available').textContent=fmt(k.dcStockAvailableCars);
+    $('m1Shortage').textContent=fmt(k.shortageCars);
+    $('m1Coverage').textContent=fmt(k.horizonCoveragePercent);
+    $('m1ForecastNote').textContent='Kỳ '+fmt(data.horizonDays)+' ngày từ '+data.planningDate;
+    $('m1ForecastAnnual').textContent=((data.monthlyForecast||[]).some(x=>x.type==='ACTUAL')?'Ước tính cả năm (tháng thực tế đã chốt + dự báo): ':'Dự báo nhu cầu cả năm: ')+fmt(k.forecastYearCars)+' xe.';
+    $('m1Year').textContent='Năm '+String(data.planningDate||'').slice(0,4);
+    paintChart(data.monthlyForecast);paintM1DataInsights(data);paintDCs(data.byDc,data.stockPlans,data.stockFresh);paintShortages(data.stockPlans,data.stockFresh);paintCandidates(data.replenishmentCandidates,data.stockFresh);
+    setStatus(data.stockFresh?'Đã tính lại từ Google Sheets · Tồn kho phù hợp với ngày kế hoạch đã chọn.':'Cảnh báo: tồn kho đã cũ hoặc không cùng thời điểm; chỉ tham khảo dự báo, không đề xuất điều chuyển.',data.stockFresh?'good':'bad');
+  }
+  function m1ShowLoadError(message){
+    setBusy(false);m1Loading=false;
+    setStatus('M1 chưa tải được: '+message,'bad');
+    const insightRoot=$('m1DataInsights');if(insightRoot){insightRoot.textContent='Chưa có đủ dữ liệu hợp lệ để phân tích. '+message;}
+    // Không để biểu đồ đứng mãi ở chữ "Đang nạp dữ liệu" khi API đã lỗi.
+    const chart=$('m1ForecastChart');
+    if(chart){chart.replaceChildren();const note=document.createElement('div');note.className='chartEmpty';
+      note.textContent='Không thể tải biểu đồ từ Google Sheets. '+message;chart.appendChild(note);}
+  }
+  function runM1(){
+    if(!window.google||!google.script||!google.script.run){m1ShowLoadError('Hãy mở trang từ URL Web App của Google Apps Script.');return;}
+    const n=++requestSerial;aiSerial++;m1cbSerial++;m1cbView=null;lastData=null;
+    m1Loading=true;m1LastAttempt=Date.now();
+    $('m1cbPrepare').disabled=true;setBusy(true);setStatus('Đang đọc Google Sheets và tính toán...');
+    $('m1AIState').textContent='Chưa gọi AI';$('m1AIAnswer').textContent='Bấm “AI diễn giải” sau khi tính xong.';
+    m1cbClearReview();
+    if(m1SlowTimer)clearTimeout(m1SlowTimer);
+    m1SlowTimer=setTimeout(function(){if(n===requestSerial&&m1Loading)
+      setStatus('M1 đang tải lâu hơn dự kiến. Kiểm tra Execution log nếu quá trình không kết thúc.','bad');},45000);
+    google.script.run.withSuccessHandler(function(result){
+      if(n!==requestSerial)return;
+      clearTimeout(m1SlowTimer);m1Loading=false;setBusy(false);
+      try{paint(result);m1cbLoad();}catch(e){m1ShowLoadError(e&&e.message||String(e));}
+    }).withFailureHandler(function(err){
+      if(n!==requestSerial)return;
+      clearTimeout(m1SlowTimer);m1ShowLoadError(err&&err.message?err.message:String(err));
+    }).M1_xemTruoc(options());
+  }
+  // Nếu Web App mở ở Trang chủ trước khi google.script.run sẵn sàng,
+  // thử nạp lại M1 khi người dùng chuyển sang tab, không gọi lặp khi đang tải.
+  const m1Page=$('page-m1');
+  if(m1Page&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(m1Page.hidden||lastData||m1Loading||Date.now()-m1LastAttempt<30000)return;
+      runM1();
+    }).observe(m1Page,{attributes:true,attributeFilter:['hidden']});
+  }
+  function callAI(){
+    if(!window.google||!google.script||!google.script.run){$('m1AIAnswer').textContent='Hãy mở trang qua Apps Script Web App.';return;}
+    if(!lastData){$('m1AIAnswer').textContent='Hãy tính lại dự báo trước khi dùng AI.';return;}
+    const opt=options();
+    if(lastData.planningDate!==opt.planningDate||lastData.horizonDays!==opt.horizonDays||lastData.scenarioFactor!==opt.scenarioFactor){
+      $('m1AIAnswer').textContent='Thông số đã đổi. Hãy tính lại dự báo.';return;
+    }
+    const serial=++aiSerial, forecast=lastData.kpis.forecastHorizonCars, shortage=lastData.kpis.shortageCars;
+    setBusy(true);$('m1AIState').textContent='Đang gọi Gemini';$('m1AIAnswer').textContent='Đang phân tích kịch bản đang hiển thị...';
+    google.script.run.withSuccessHandler(function(result){
+      if(serial!==aiSerial)return;setBusy(false);
+      const b=result&&result.basis;
+      if(result&&result.status==='OK'&&(!b||b.planningDate!==opt.planningDate||b.horizonDays!==opt.horizonDays||b.scenarioFactor!==opt.scenarioFactor||b.forecastHorizonCars!==forecast||b.shortageCars!==shortage)){
+        $('m1AIState').textContent='Cần tính lại';$('m1AIAnswer').textContent='Dữ liệu đã thay đổi trong khi phân tích. Bấm “Tính lại dự báo”.';return;
+      }
+      $('m1AIState').textContent=result&&result.status?result.status:'Không rõ trạng thái';$('m1AIAnswer').textContent=result&&result.text?result.text:'Không có nội dung phản hồi.';
+    }).withFailureHandler(function(err){if(serial!==aiSerial)return;setBusy(false);$('m1AIState').textContent='Lỗi kết nối';$('m1AIAnswer').textContent=err&&err.message?err.message:String(err);}).M1_AI_dienGiai(opt);
+  }
+  $('m1Run').addEventListener('click',runM1);$('m1AI').addEventListener('click',callAI);
+  ['planningDate','horizonDays','scenarioFactor'].forEach(id=>$(id).addEventListener('change',()=>{aiSerial++;requestSerial++;lastData=null;m1Loading=false;m1LastAttempt=0;if(m1SlowTimer)clearTimeout(m1SlowTimer);setBusy(false);m1cbClearReview();m1cbSerial++;m1cbView=null;$('m1cbPrepare').disabled=true;$('m1cbCancelBox').hidden=true;setStatus('Thông số đã thay đổi. Bấm “Tính lại dự báo” để cập nhật KPI.');$('m1AIState').textContent='Chưa phân tích kịch bản mới';$('m1AIAnswer').textContent = 'Kịch bản đã thay đổi. Hãy tính lại dự báo trước khi xem phân tích AI.';
+    }));
+  // --- Cập nhật Excel 2 bước: upload/preview → người dùng xác nhận ---
+  let vaImportToken = '';
+  const importMsg = (text,bad=false)=>{const box=$('vaImportMessage'); box.textContent=text;box.className='vaImportFeedback'+(bad?' bad':'');};
+  const importBusy=(yes)=>{$('vaImportCheck').disabled=yes;$('vaImportConfirm').disabled=yes;};
+  let vaImportStatusTimer=null;
+  function loadImportStatus(){
+    if(!window.google||!google.script||!google.script.run){importMsg('Hãy mở từ link Web App để sử dụng upload Excel.',true);return;}
+    if(vaImportStatusTimer)clearTimeout(vaImportStatusTimer);
+    vaImportStatusTimer=setTimeout(function(){importMsg('Không nhận được phản hồi trạng thái nhập Excel. Kiểm tra API VA_Import_status trong Apps Script.',true);},15000);
+    google.script.run.withSuccessHandler(function(state){
+      clearTimeout(vaImportStatusTimer);
+      $('vaImportRevision').textContent='Phiên bản dữ liệu #'+state.revision;
+      const link=$('vaImportTemplate');
+      if(state.templateUrl){link.href=state.templateUrl;link.removeAttribute('aria-disabled');}
+      else {link.removeAttribute('href');link.setAttribute('aria-disabled','true');}
+      importMsg(state.templateUrl?'Sẵn sàng cập nhật. Hãy tải file mẫu và nhập số liệu.':'Chưa có link file mẫu. Chủ dự án cần chạy VA_Import_taoFileMau() một lần trong Apps Script.');
+    }).withFailureHandler(function(err){
+      clearTimeout(vaImportStatusTimer);
+      $('vaImportCheck').disabled=true;
+      importMsg('Không tải được chức năng cập nhật: '+(err&&err.message?err.message:String(err)),true);
+    }).VA_Import_status();
+  }
+  function clearPreview(){vaImportToken='';$('vaImportPreview').hidden=true;$('vaImportCounts').textContent='';}
+  $('vaImportForm').addEventListener('submit',function(ev){
+    ev.preventDefault();clearPreview();
+    if(!$('vaImportFile').files.length){importMsg('Chưa chọn file Excel.',true);return;}
+    importBusy(true);importMsg('Đang tải Excel, đối chiếu mã và kiểm tra các dòng...');
+    google.script.run.withSuccessHandler(function(res){
+      importBusy(false);vaImportToken=res.token;
+      const container=$('vaImportCounts');container.replaceChildren();
+      res.changes.forEach(function(ch){
+        const box=document.createElement('div');const title=document.createElement('b');title.textContent=ch.table;
+        const amount=document.createElement('strong');amount.textContent=ch.total+' dòng';
+        const detail=document.createElement('span');detail.textContent='Thêm mới: '+ch.append+' · Cập nhật: '+ch.update;
+        box.appendChild(title);box.appendChild(amount);box.appendChild(detail);container.appendChild(box);
+      });
+      $('vaImportPreview').hidden=false;
+      importMsg('Đã kiểm tra thành công: '+res.originalFile+'. Chưa ghi vào dữ liệu chính.');
+    }).withFailureHandler(function(err){
+      importBusy(false);importMsg('Không thể nhập file: '+(err&&err.message?err.message:String(err)),true);
+    }).VA_Import_preview(this);
+  });
+  $('vaImportCancel').addEventListener('click',function(){clearPreview();importMsg('Đã hủy xác nhận. Google Sheets gốc chưa thay đổi.');});
+  $('vaImportFile').addEventListener('change',function(){clearPreview();importMsg('Đã chọn file. Bấm “Upload & kiểm tra” để xem trước.');});
+  $('vaImportConfirm').addEventListener('click',function(){
+    if(!vaImportToken){importMsg('Chưa có bản xem trước hợp lệ.',true);return;}
+    importBusy(true);importMsg('Đang sao lưu Google Sheets và cập nhật dữ liệu đã xác nhận...');
+    google.script.run.withSuccessHandler(function(result){
+      importBusy(false);clearPreview();$('vaImportForm').reset();
+      importMsg('Cập nhật thành công! Phiên bản #'+result.revision+'. M1 sẽ tính lại ngay từ dữ liệu mới.');
+      // Ngày lập kế hoạch do người dùng chọn, không thay bằng ngày snapshot/lịch sử khi nhập dữ liệu.
+      loadImportStatus();runM1();
+      document.dispatchEvent(new CustomEvent('va:data-updated',{detail:result}));
+    }).withFailureHandler(function(err){
+      importBusy(false);importMsg('Không cập nhật được: '+(err&&err.message?err.message:String(err)),true);
+    }).VA_Import_commit(vaImportToken);
+  });
+
+  // M1: cân bằng tồn kho. Toàn bộ kiểm tra số lượng và quyền đều ở server.
+  let m1cbView=null,m1cbPrepareToken='',m1cbSerial=0,m1cbCancelRequestId='',m1cbCancelActionId='';
+  function m1cbMsg(t,bad=false){const e=$('m1cbMessage');e.textContent=t;e.className='status'+(bad?' bad':'');}
+  function m1cbClearReview(){m1cbPrepareToken='';$('m1cbReview').hidden=true;}
+  function m1cbSetBusy(on){
+    ['m1cbRefresh','m1cbConfirm','m1cbCancelConfirm'].forEach(id=>{$(id).disabled=on;});
+    $('m1cbPrepare').disabled=on||!m1cbView||!m1cbView.canApprove||
+      !m1cbRows().some(r=>r.sources&&r.sources.length);
+  }
+  function m1cbRows(){return m1cbView&&Array.isArray(m1cbView.rows)?m1cbView.rows:[];}
+  function m1cbChoice(){return m1cbRows()[Number($('m1cbDestination').value)];}
+  function m1cbSource(){const r=m1cbChoice();return r&&r.sources[Number($('m1cbSource').value)];}
+  function m1cbRenderSource(){
+    m1cbClearReview();const line=m1cbChoice(),sel=$('m1cbSource');sel.replaceChildren();
+    if(!line){
+      sel.add(new Option('Không có nhu cầu', ''));
+      $('m1cbCapacity').textContent='—';
+      $('m1cbRecommendName').textContent='Chưa có nhu cầu';
+      $('m1cbRecommendReason').textContent='—';
+      $('m1cbAlternatives').textContent='';
+      return;
+    }
+    if(!line.sources.length){
+      sel.add(new Option('Chưa có nguồn phù hợp',''));
+      $('m1cbCapacity').textContent='Còn thiếu '+fmt(line.remainingCars)+' xe · chưa đủ nguồn';
+      $('m1cbRecommendName').textContent='Chưa có nguồn cấp khả dụng';
+      $('m1cbRecommendReason').textContent='Cần bổ sung dữ liệu nguồn hoặc xem xét lại phương án.';
+      $('m1cbAlternatives').textContent='';
+      return;
+    }
+    line.sources.forEach((s,i)=>{
+      const prefix=i===0?'Ưu tiên · ':'Phương án '+(i+1)+' · ';
+      sel.add(new Option(prefix+s.fromName+' · tối đa '+fmt(s.maxCars)+' xe',String(i)));
+    });
+    sel.value='0';
+    m1cbRenderCapacity(true);
+  }
+  function m1cbRenderCapacity(useSuggestedQty){
+    m1cbClearReview();const r=m1cbChoice(),src=m1cbSource();
+    $('m1cbCapacity').textContent=r&&src?'Còn thiếu '+fmt(r.remainingCars)+' xe · Nguồn cấp tối đa '+fmt(src.maxCars)+' xe':'—';
+    if(!src)return;
+    $('m1cbQty').max=src.maxCars;
+    // Đặt số lượng có thể cấp phù hợp, KHÔNG mặc định là 1 xe như bản trước.
+    if(useSuggestedQty||!Number.isSafeInteger(Number($('m1cbQty').value))||
+      Number($('m1cbQty').value)<1||Number($('m1cbQty').value)>src.maxCars){
+      $('m1cbQty').value=String(src.recommendedCars||src.maxCars);
+    }
+    const best=r.sources[0],name=$('m1cbRecommendName'),note=$('m1cbRecommendReason');
+    name.textContent=best.fromName;
+    note.textContent=best.reason||('Có thể cấp tối đa '+fmt(best.maxCars)+' xe');
+    const alt=$('m1cbAlternatives');alt.replaceChildren();
+    if(r.sources.length===1){
+      alt.textContent='Đây là nguồn khả dụng duy nhất trong dữ liệu hiện tại.';
+    }else{
+      const other=document.createElement('span');
+      other.textContent='Nguồn khác: '+r.sources.slice(1).map(s=>s.fromName+' ('+fmt(s.maxCars)+' xe'+
+        (Number.isFinite(s.roadKm)?', '+s.roadKm+' km mô phỏng':'')+')').join(' · ');
+      alt.appendChild(other);
+    }
+    if(src.fromNodeId!==best.fromNodeId){
+      const chosen=document.createElement('div');
+      chosen.textContent='Đang chọn nguồn khác: '+(src.reason||src.fromName);
+      alt.appendChild(chosen);
+    }
+  }
+  function m1cbRenderRequests(){
+    const root=$('m1cbRequests');root.replaceChildren();
+    const arr=m1cbView&&m1cbView.requests||[];
+    if(!arr.length){const e=document.createElement('div');e.className='note';e.textContent='Chưa có yêu cầu.';root.appendChild(e);return;}
+    arr.forEach(r=>{
+      const line=document.createElement('div');line.className='m1cbItem';
+      const desc=document.createElement('div');
+      const label=document.createElement('b');label.textContent=r.fromNodeId+' → '+r.toDcId+' · '+r.skuId+' · '+fmt(r.qtyCars)+' xe';
+      const meta=document.createElement('div');meta.className='m1cbMeta';
+      meta.textContent=(r.status==='REQUESTED'?'Chờ M2':r.status==='CANCELLED'?'Đã hủy':r.status)+' · '+r.requestId;
+      desc.append(label,meta);line.appendChild(desc);
+      if(r.status==='REQUESTED'&&m1cbView.canApprove&&r.createdBy===m1cbView.actorId){
+        const b=document.createElement('button');b.type='button';b.className='btn btnSecondary m1cbSmall';b.textContent='Hủy yêu cầu';
+        b.addEventListener('click',()=>{m1cbCancelRequestId=r.requestId;m1cbCancelActionId='';$('m1cbCancelTarget').textContent='Hủy yêu cầu '+r.requestId;$('m1cbCancelReason').value='';$('m1cbCancelBox').hidden=false;});
+        line.appendChild(b);
+      }
+      root.appendChild(line);
+    });
+  }
+  function m1cbRender(){
+    m1cbClearReview();const d=$('m1cbDestination');d.replaceChildren();
+    const rows=m1cbRows().filter(r=>r.remainingCars>0);
+    const all=m1cbRows();
+    all.forEach((r,i)=>{if(r.remainingCars>0)d.add(new Option(r.dcName+' · '+r.skuId+' · thiếu '+fmt(r.remainingCars)+' xe',String(i)));});
+    if(!rows.length)d.add(new Option('Chưa có nhu cầu cần bổ sung',''));
+    else {const first=all.findIndex(r=>r.remainingCars>0&&r.sources&&r.sources.length);
+      if(first>=0)d.value=String(first);}
+    $('m1cbCount').textContent=fmt(rows.length)+' nhóm cần cân bằng';
+    $('m1cbPending').textContent=fmt(m1cbView.pendingRequests)+' yêu cầu đang xử lý';
+    $('m1cbCancelBox').hidden=true;
+    m1cbRenderSource();m1cbRenderRequests();
+    const fresh=m1cbView.stockFresh;
+    $('m1cbPrepare').disabled=!fresh||!m1cbView.canApprove||!rows.some(r=>r.sources&&r.sources.length);
+    if(!fresh)m1cbMsg('Tồn kho đã cũ. Cập nhật bản chốt trước khi xác nhận.',true);
+    else if(!m1cbView.canApprove)m1cbMsg('Bạn có thể xem đề xuất. Xác nhận cần quyền người phụ trách.');
+    else m1cbMsg('Chọn nguồn và số xe, sau đó xem lại trước khi xác nhận.');
+  }
+  function m1cbLoad(){
+    if(!window.google||!google.script||!google.script.run)return;
+    m1cbClearReview();const n=++m1cbSerial;m1cbView=null;
+    $('m1cbPrepare').disabled=true;m1cbMsg('Đang đối chiếu yêu cầu và nguồn hàng...');
+    google.script.run.withSuccessHandler(function(res){if(n!==m1cbSerial)return;m1cbView=res;try{m1cbRender();}catch(e){m1cbMsg(e.message,true);}})
+      .withFailureHandler(function(err){if(n!==m1cbSerial)return;m1cbMsg('Không tải được cân bằng tồn kho: '+(err&&err.message||String(err)),true);})
+      .M1_CB_layLuaChon(options());
+  }
+  $('m1cbDestination').addEventListener('change',m1cbRenderSource);
+  $('m1cbSource').addEventListener('change',function(){m1cbRenderCapacity(true);});
+  $('m1cbQty').addEventListener('input',m1cbClearReview);
+  $('m1cbRefresh').addEventListener('click',m1cbLoad);
+  $('m1cbReviewBack').addEventListener('click',m1cbClearReview);
+  $('m1cbPrepare').addEventListener('click',function(){
+    if(!m1cbView||!lastData){m1cbMsg('Hãy tính lại dự báo trước.',true);return;}
+    const row=m1cbChoice(),source=m1cbSource();
+    if(!row||!source){m1cbMsg('Chưa chọn nguồn phù hợp.',true);return;}
+    const q=Number($('m1cbQty').value);
+    if(!Number.isSafeInteger(q)||q<1||q>source.maxCars){m1cbMsg('Số xe phải là số nguyên, tối đa '+source.maxCars,true);return;}
+    const serial=m1cbSerial, opt=options();
+    m1cbSetBusy(true);m1cbMsg('Đang kiểm tra nguồn và chuẩn bị xác nhận...');
+    google.script.run.withSuccessHandler(function(r){
+      m1cbSetBusy(false);if(serial!==m1cbSerial||JSON.stringify(opt)!==JSON.stringify(options()))return;
+      m1cbPrepareToken=r.token;
+      $('m1cbReviewText').textContent=r.fromName+' → '+r.dcName+' · '+r.skuId+' · '+fmt(r.qtyCars)+' xe · Cần trước '+r.needBy;
+      $('m1cbReview').hidden=false;m1cbMsg('Kiểm tra thông tin, sau đó xác nhận để chuyển M2.');
+    }).withFailureHandler(function(err){m1cbSetBusy(false);m1cbMsg(err&&err.message||String(err),true);})
+      .M1_CB_chuanBi({options:opt,basisHash:m1cbView.basisHash,
+        ordersVersion:m1cbView.ordersVersion,fromNodeId:source.fromNodeId,
+        toDcId:row.toDcId,skuId:row.skuId,qtyCars:q});
+  });
+  $('m1cbConfirm').addEventListener('click',function(){
+    if(!m1cbPrepareToken){m1cbMsg('Hãy xem lại trước khi xác nhận.',true);return;}
+    m1cbSetBusy(true);m1cbMsg('Đang ghi yêu cầu đã xác nhận...');
+    google.script.run.withSuccessHandler(function(r){
+      m1cbSetBusy(false);m1cbMsg(r.message||'Đã xác nhận.');m1cbClearReview();m1cbLoad();
+    }).withFailureHandler(function(err){m1cbSetBusy(false);m1cbMsg(err&&err.message||String(err),true);})
+      .M1_CB_xacNhan(m1cbPrepareToken);
+  });
+  $('m1cbCancelBack').addEventListener('click',()=>{$('m1cbCancelBox').hidden=true;m1cbCancelRequestId='';});
+  $('m1cbCancelConfirm').addEventListener('click',function(){
+    if(!m1cbCancelRequestId||!m1cbView)return;
+    const reason=$('m1cbCancelReason').value.trim();
+    if(reason.length<5||reason.length>180){m1cbMsg('Nhập lý do hủy 5–180 ký tự.',true);return;}
+    if(!m1cbCancelActionId)m1cbCancelActionId='M1CANCEL-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+    m1cbSetBusy(true);m1cbMsg('Đang kiểm tra trạng thái yêu cầu...');
+    google.script.run.withSuccessHandler(function(r){
+      m1cbSetBusy(false);m1cbCancelActionId='';$('m1cbCancelBox').hidden=true;m1cbMsg(r.message||'Đã hủy.');m1cbLoad();
+    }).withFailureHandler(function(err){m1cbSetBusy(false);m1cbMsg(err&&err.message||String(err),true);})
+      .M1_CB_huy({requestId:m1cbCancelRequestId,actionId:m1cbCancelActionId,reason:reason,ordersVersion:m1cbView.ordersVersion});
+  });
+  // Sau khi nhập Excel và tính lại M1, m1cbLoad() được gọi từ runM1().
+  loadImportStatus();
+  runM1();
+})();
+</script> 

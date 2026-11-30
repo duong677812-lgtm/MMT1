@@ -1,0 +1,361 @@
+<style>
+#cdRoot *{ box-sizing: border-box; }#cdRoot {
+      margin: 0;
+      color: #173d35;
+      background: #f5f9f7;
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }#cdRoot .settings { max-width: 1100px; margin: auto; padding: 8px; }#cdRoot fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }#cdRoot .bar, #cdRoot .actions, #cdRoot .tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }#cdRoot .bar { justify-content: space-between; padding: 14px 0; }#cdRoot button, #cdRoot .back {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #cbded4;
+      border-radius: 9px;
+      background: white;
+      color: #145446;
+      padding: 7px 13px;
+      text-decoration: none;
+    }#cdRoot button:disabled, #cdRoot fieldset:disabled button { opacity: .5; cursor: default; }#cdRoot .tabs { gap: 6px; margin: 8px 0 16px; }#cdRoot .tabs [aria-pressed=true], #cdRoot .save {
+      background: #086e58;
+      color: white;
+      border-color: #086e58;
+    }#cdRoot .cardCD {
+      background: white;
+      border: 1px solid #dfebe4;
+      border-radius: 15px;
+      padding: 19px;
+      margin-bottom: 12px;
+    }#cdRoot .rowCD {
+      border-top: 1px solid #e1ebe6;
+      padding: 16px 0 4px;
+      margin-top: 12px;
+    }#cdRoot label { display: block; font-weight: 650; margin-bottom: 6px; }#cdRoot input, #cdRoot textarea, #cdRoot select {
+      font: inherit;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid #afc8bb;
+      max-width: 100%;
+      background: white;
+      color: #173d35;
+    }#cdRoot .actions > input, #cdRoot .actions > select, #cdRoot .actions > textarea {
+      flex: 1;
+      min-width: min(240px, 100%);
+    }#cdRoot textarea { min-height: 70px; resize: vertical; }#cdRoot h1, #cdRoot h2, #cdRoot p { margin: 0 0 8px; }#cdRoot h2 { font-size: 19px; }#cdRoot .hint, #cdRoot .msg { color: #506d61; font-size: 14px; }#cdRoot .msg { margin-top: 6px; }#cdRoot .bad { color: #a33828; }#cdRoot .ok { color: #086441; }#cdRoot .warn { background: #fff8e8; padding: 12px; border-radius: 9px; }#cdRoot .danger { color: #a33229; }#cdRoot .result { padding: 8px 0; border-bottom: 1px solid #e1ebe6; }#cdRoot [hidden] { display: none !important; }#cdRoot :focus-visible { outline: 3px solid #3a9b7b; outline-offset: 2px; }
+  
+#cdRoot{font:inherit;color:#173d35;background:transparent}
+</style>
+<div id="cdRoot" data-mode="embedded">">
+  <div class="settings">
+    <h1 id="cdHeading" hidden>Cài đặt hệ thống</h1>
+
+    <fieldset id="cdApp">
+      <div class="bar">
+        <span id="cdUser">Đang xác định tài khoản…</span>
+        <div class="actions">
+          <button type="button" id="cdReload">Tải lại</button>
+          <a id="cdHome" class="back" href="<?= webAppUrl ?>" hidden>Trang chủ</a>
+          <button type="button" id="cdClose" hidden>Đóng cửa sổ</button>
+        </div>
+      </div>
+
+      <p id="cdNotice" role="status"></p>
+      <nav id="cdTabs" class="tabs" aria-label="Nhóm cài đặt"></nav>
+      <div id="cdPanels"></div>
+    </fieldset>
+  </div>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+
+    const groups = [
+      'Kế hoạch', 'Trí tuệ nhân tạo', 'Bản đồ',
+      'Phân quyền', 'Kiểm tra dữ liệu'
+    ];
+
+    const hints = {
+      planning_date: 'Ngày tham chiếu kiểm thử mô phỏng; ngày lập kế hoạch trên web mặc định là ngày hiện tại theo giờ Việt Nam.',
+      horizon_days: 'Từ 1 đến 31 ngày.',
+      forecast_months: 'Từ 1 đến 12 tháng.',
+      M2_DECK_LAYOUT_JSON:
+        'Ví dụ {"TYPE01":{"lower_slots":4,"lower_payload_kg":8000}}. Dùng mã loại xe thật.',
+      M3_TRUCK_SPECS_JSON:
+        'Ví dụ {"TYPE01":{"heightM":4,"widthM":2.5,"weightT":15}}. Dùng thông số xe thật.',
+      M3_PROVINCES_GEOJSON_URL:
+        'URL HTTPS của bộ địa giới mà M3 sử dụng.',
+      M2_PLANNER_EMAILS:
+        'Để trống để M2 dùng danh sách người duyệt M1.',
+      M3_APPROVER_EMAILS:
+        'Để trống để M3 dùng danh sách M2, sau đó đến M1.'
+    };
+
+    const mode = document.getElementById('cdRoot').dataset.mode;
+    $('cdHeading').hidden = mode === 'embedded';
+    $('cdClose').hidden = mode !== 'sheet';
+    $('cdHome').hidden = mode !== 'web';
+
+    let selected = groups[0];
+    const dirty = new Set();
+
+    const mayDiscard = () =>
+      !dirty.size || confirm('Bỏ các chỉnh sửa chưa lưu?');
+
+    $('cdClose').onclick = () => {
+      if (mayDiscard()) google.script.host.close();
+    };
+
+    $('cdHome').onclick = event => {
+      if (!mayDiscard()) event.preventDefault();
+    };
+
+    function node(tag, text, cls) {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    }
+
+    function button(text, cls) {
+      const el = node('button', text, cls);
+      el.type = 'button';
+      return el;
+    }
+
+    function rpc(name, arg) {
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject);
+
+        if (arg === undefined) runner[name]();
+        else runner[name](arg);
+      });
+    }
+
+    async function run(action, output) {
+      if ($('cdApp').disabled) return;
+      $('cdApp').disabled = true;
+
+      try {
+        await action();
+      } catch (err) {
+        output.className = 'msg bad';
+        output.textContent = err.message || String(err);
+      } finally {
+        $('cdApp').disabled = false;
+      }
+    }
+
+    function field(f) {
+      const box = node('div', '', 'rowCD');
+      const label = node('label', f.label);
+      const controls = node('div', '', 'actions');
+      const msg = node('div', '', 'msg');
+      msg.setAttribute('role', 'status');
+
+      let input;
+
+      if (f.type === 'flag') {
+        input = node('select');
+        input.add(new Option('Chọn trạng thái', ''));
+        input.add(new Option('Bật', '1'));
+        input.add(new Option('Tắt', '0'));
+      } else if (['layout', 'truck', 'emails'].includes(f.type)) {
+        input = node('textarea');
+        input.spellcheck = false;
+      } else {
+        input = node('input');
+        input.type = ({
+          days: 'number', months: 'number', date: 'date',
+          secret: 'password', url: 'url'
+        })[f.type] || 'text';
+
+        if (['days', 'months'].includes(f.type)) {
+          input.min = '1';
+          input.max = f.type === 'days' ? '31' : '12';
+          input.step = '1';
+        }
+      }
+
+      input.id = 'cd_' + f.key;
+      label.htmlFor = input.id;
+      input.value = f.value;
+      input.disabled = f.disabled;
+      input.required = ['date', 'days', 'months', 'flag'].includes(f.type);
+
+      if (f.type === 'secret') {
+        input.autocomplete = 'new-password';
+        input.placeholder = f.configured
+          ? 'Đã thiết lập · nhập khóa mới để thay'
+          : 'Chưa thiết lập khóa';
+      }
+
+      const original = input.value;
+      const save = button('Lưu', 'save');
+      save.disabled = true;
+
+      function changed() {
+        const edit = input.value !== original;
+        if (edit) dirty.add(f.key);
+        else dirty.delete(f.key);
+
+        save.disabled = !edit || f.disabled;
+        msg.textContent = '';
+      }
+
+      input.oninput = input.onchange = changed;
+
+      function commit(value) {
+        if (f.disabled || (value && !input.reportValidity())) return;
+
+        if (!value && input.required) {
+          input.reportValidity();
+          return;
+        }
+
+        if (!value && f.configured &&
+            !confirm('Xóa giá trị đã lưu của “' + f.label + '”?')) return;
+
+        run(async () => {
+          msg.className = 'msg';
+          msg.textContent = 'Đang lưu…';
+
+          const updated = await rpc('VA_CD_luu', {
+            key: f.key,
+            value: value,
+            version: f.version
+          });
+
+          dirty.delete(f.key);
+          const replacement = field(updated);
+          box.replaceWith(replacement);
+
+          const status = replacement.querySelector('[role="status"]');
+          status.className = 'msg ok';
+          status.textContent = 'Đã lưu.';
+        }, msg);
+      }
+
+      save.onclick = () => commit(input.value);
+      controls.append(input, save);
+
+      if (f.type === 'secret' && f.configured) {
+        const del = button('Xóa khóa', 'danger');
+        del.onclick = () => commit('');
+        controls.append(del);
+      }
+
+      box.append(label, controls);
+
+      const hint = hints[f.key] ||
+        (f.type === 'emails' ? 'Phân cách các email bằng dấu phẩy.' : '');
+
+      if (hint) box.append(node('div', hint, 'hint'));
+      box.append(msg);
+
+      return box;
+    }
+
+    function checkPanel(panel) {
+      const check = button('Kiểm tra 7 bảng');
+      const result = node('div');
+      result.setAttribute('role', 'status');
+
+      check.onclick = () => run(async () => {
+        result.className = '';
+        result.textContent = 'Đang đọc các bảng…';
+
+        const rows = await rpc('VA_CD_kiemTraBang');
+
+        result.replaceChildren(...rows.map(r =>
+          node('div',
+            (r.ok ? 'Đọc được · ' : 'Lỗi · ') + r.id + ' · ' + r.text,
+            'result ' + (r.ok ? 'ok' : 'bad')
+          )
+        ));
+      }, result);
+
+      panel.append(check, result);
+    }
+
+    function render(data) {
+      $('cdUser').textContent = data.email
+        ? 'Tài khoản · ' + data.email
+        : 'Chưa xác định được email Google';
+
+      $('cdReload').textContent = data.canEdit
+        ? 'Tải lại'
+        : 'Kiểm tra lại quyền';
+
+      $('cdNotice').textContent = data.warning || '';
+      $('cdNotice').className = data.warning ? 'warn' : '';
+
+      if (!data.canEdit) {
+        const box = node('section', '', 'cardCD');
+        box.append(
+          node('h2', 'Quyền quản trị cài đặt'),
+          node('p', data.message)
+        );
+        $('cdPanels').append(box);
+        return;
+      }
+
+      const tabs = [];
+      const panels = [];
+
+      function select(group) {
+        selected = group;
+        groups.forEach((g, i) => {
+          tabs[i].setAttribute('aria-pressed', String(g === group));
+          panels[i].hidden = g !== group;
+        });
+      }
+
+      groups.forEach(group => {
+        const tab = button(group);
+        tab.onclick = () => select(group);
+
+        const panel = node('section', '', 'cardCD');
+        panel.append(node('h2', group));
+
+        if (group === 'Kiểm tra dữ liệu') {
+          checkPanel(panel);
+        } else {
+          data.fields
+            .filter(f => f.group === group)
+            .forEach(f => panel.append(field(f)));
+        }
+
+        tabs.push(tab);
+        panels.push(panel);
+        $('cdTabs').append(tab);
+        $('cdPanels').append(panel);
+      });
+
+      select(selected);
+    }
+
+    function load() {
+      if (!mayDiscard()) return;
+
+      run(async () => {
+        dirty.clear();
+        $('cdTabs').replaceChildren();
+        $('cdPanels').replaceChildren();
+        $('cdNotice').className = '';
+        $('cdNotice').textContent = 'Đang đọc cài đặt…';
+        $('cdUser').textContent = 'Đang xác định tài khoản…';
+
+        render(await rpc('VA_CD_doc'));
+      }, $('cdNotice'));
+    }
+
+    $('cdReload').onclick = load;
+    // Chỉ tải khi người dùng mở trang Cài đặt (khung UIchung gọi VACD.load).
+    window.VACD = {load: load};
+  })();
+  </script>
+</div>

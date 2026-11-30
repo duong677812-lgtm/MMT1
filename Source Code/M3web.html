@@ -1,0 +1,1660 @@
+<!-- VA Logistics M3 — embedded fragment. All styling isolated under #m3App. -->
+<style>
+#m3App{--green:#098365;--ink:#174338;--muted:#6e8980;--line:#e1eee7;color:var(--ink);font-family:inherit}
+#m3App *{box-sizing:border-box}#m3App [hidden]{display:none!important}
+#m3App button,#m3App select,#m3App input,#m3App textarea{font:inherit}
+#m3App button{cursor:pointer}#m3App button:disabled{opacity:.45;cursor:not-allowed}
+#m3App .m3-head,#m3App .m3-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+#m3App .m3-head{justify-content:space-between;margin:0 0 16px}
+#m3App .m3-field{display:grid;gap:6px;font-size:12px;color:#507368;font-weight:650}
+#m3App .m3-field select,#m3App .m3-field input,#m3App textarea{border:1px solid #d4e9dd;border-radius:12px;padding:11px 13px;background:#fff;color:#1b4939;outline:none;min-width:150px}
+#m3App .m3-field select:focus,#m3App .m3-field input:focus,#m3App textarea:focus{border-color:#30b58d;box-shadow:0 0 0 3px #0da57618}
+#m3App .m3-btn{background:var(--green);border:1px solid var(--green);color:white;border-radius:12px;padding:11px 15px;font-size:12px;font-weight:740;box-shadow:0 6px 18px #0a80641b;transition:transform .18s ease}
+#m3App .m3-btn:hover:not(:disabled){transform:translateY(-1px)}
+#m3App .m3-btn.soft{background:#e7f7ed;border-color:#e7f7ed;color:#087456;box-shadow:none}
+#m3App .m3-btn.outline{background:#fff;color:#078464;border-color:#baddcf;box-shadow:none}
+#m3App .m3-status{font-size:12px;white-space:pre-wrap;color:#55796d;min-height:20px;margin:10px 0}
+#m3App .m3-status.bad{color:#b54c3d}#m3App .m3-status.good{color:#087858}
+#m3App .m3-card{background:linear-gradient(140deg,#fff,#fafffc);border:1px solid #e2efe8;border-radius:21px;padding:20px;box-shadow:0 7px 27px #1674540b;min-width:0}
+#m3App .m3-title{font-size:16px;font-weight:760;letter-spacing:-.3px;margin:0 0 11px}
+#m3App .m3-sub{font-size:12px;line-height:1.6;color:#6c857a}
+#m3App .m3-pill{border-radius:100px;padding:5px 10px;background:#e7f7ec;color:#087456;font-size:10px;font-weight:760;display:inline-flex;align-items:center;gap:5px}
+#m3App .m3-pill.warn{background:#fff3dc;color:#a86a0e}
+#m3App .m3-top{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin-bottom:15px}
+#m3App .m3-copilot{background:linear-gradient(120deg,#f4fff9,#fff 80%);border-color:#d1eadd}
+#m3App textarea{width:100%;min-height:76px;max-height:170px;resize:vertical;font-size:13px;line-height:1.6}
+#m3App .m3-copilotResult{font-size:12px;color:#5d5937;background:#fffaec;border:1px solid #f4e0b0;border-radius:13px;padding:11px 14px;margin-top:11px;line-height:1.6}
+#m3App .m3-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}
+#m3App .m3-kpi{padding:17px 18px;border:1px solid #dfede5;border-radius:18px;background:#fff;box-shadow:0 7px 21px #0863440a}
+#m3App .m3-kpi small{color:#638578;font-size:12px}#m3App .m3-kpi b{display:block;margin-top:8px;font-size:24px;letter-spacing:-.7px;color:#1a4537}
+#m3App .m3-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:16px;margin:0 0 16px}
+#m3App .m3-route-layout{grid-template-columns:minmax(330px,.74fr) minmax(0,1.46fr);align-items:stretch}
+#m3App .m3-route-layout>.m3-card{display:flex;flex-direction:column;min-width:0}
+#m3App .m3-route-layout .m3-compare{grid-template-columns:1fr;gap:9px}
+#m3App .m3-route-layout .m3-option{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:11px 13px;min-height:0}
+#m3App .m3-route-layout .m3-option b{grid-column:1}
+#m3App .m3-route-layout .m3-option strong{grid-column:2;grid-row:1/3;font-size:16px;margin:0;text-align:right;overflow-wrap:anywhere}
+#m3App .m3-route-layout .m3-option span{grid-column:1}
+#m3App .m3-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#m3App .m3-option{border:1px solid #e0eee5;background:#fff;border-radius:14px;padding:12px;cursor:pointer;text-align:left;min-height:107px;transition:all .18s ease}
+#m3App .m3-option:hover{border-color:#9ed3bc;transform:translateY(-1px)}
+#m3App .m3-option[aria-pressed="true"]{border-color:#18a47a;background:#ecfbf3;box-shadow:0 0 0 2px #0b986426}
+#m3App .m3-option b{display:block;font-size:12px;color:#1f5340}
+#m3App .m3-option strong{display:block;font-size:17px;margin:8px 0 3px}
+#m3App .m3-option span{display:block;font-size:10px;color:#688679;line-height:1.5}
+#m3App .m3-scroll{overflow-x:auto}
+#m3App .m3-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:13px}
+#m3App .m3-table th,#m3App .m3-table td{text-align:left;padding:11px 8px;border-bottom:1px solid #e8f0eb;vertical-align:top}
+#m3App .m3-table th{background:#f7fbf8;color:#617e72;font-weight:700}
+#m3App #m3Map{flex:1 1 auto;height:auto;min-height:640px;border-radius:15px;overflow:hidden;border:1px solid #dfede6;background:#f4faf7}
+#m3App .m3-mapTip{color:#608174;font-size:11px;margin-top:10px;line-height:1.55}
+#m3App .m3-tripList{display:grid;gap:10px;max-height:690px;overflow-y:auto}
+#m3App .m3-trip{background:#fff;border:1px solid #e1eee8;border-radius:15px;padding:13px 14px;animation:m3In .25s ease both}
+#m3App .m3-trip-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#m3App .m3-trip b{font-size:12px}
+#m3App .m3-trip p{font-size:11px;color:#627f72;line-height:1.65;margin:8px 0}
+#m3App .m3-trip select{width:100%;margin:5px 0;border:1px solid #dce9df;border-radius:10px;padding:9px;background:#fff;color:#285344;font-size:11px}
+#m3App .m3-itinerary{display:grid;gap:7px;margin-top:10px}
+#m3App .m3-stop{display:flex;gap:9px;align-items:center;color:#51776a;font-size:11px}
+#m3App .m3-stop i{width:8px;height:8px;border-radius:100%;background:#10a97e;flex:none}
+#m3App .m3-ai{background:#f5fbf7;border:1px solid #e1efe4;border-radius:13px;padding:14px;color:#2b5846;white-space:pre-wrap;font-size:12px;line-height:1.8;margin-top:10px}
+#m3App .m3-alert{background:#fff7e9;border:1px solid #f3e0b8;color:#8e672f;font-size:12px;line-height:1.6;border-radius:13px;padding:12px 14px;margin-top:12px;white-space:pre-wrap}
+#m3App .m3-footer{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#m3App .m3-line-ref{stroke-dasharray:3 9;stroke-linecap:round}#m3App .m3-legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:11px;color:#567a6c}#m3App .m3-legend i{display:inline-block;width:22px;height:0;border-top:4px solid;margin-right:6px;vertical-align:middle}#m3App .m3-num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0a9d73;color:#0a5c46;font:800 11px/1 "Segoe UI",Arial;box-shadow:0 2px 6px #0003}#m3App .m3-trip{cursor:pointer}#m3App .m3-trip.hot{border-color:#18a47a;box-shadow:0 0 0 2px #0b986426}
+@keyframes m3Dash{to{stroke-dashoffset:-42}}@keyframes m3In{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1150px){#m3App .m3-layout:not(.m3-route-layout){grid-template-columns:1fr}}
+@media(max-width:980px){#m3App .m3-route-layout{grid-template-columns:1fr}#m3App #m3Map{min-height:520px}}
+@media(max-width:650px){#m3App #m3Map{height:440px;min-height:440px}#m3App .m3-kpis{grid-template-columns:1fr}#m3App .m3-compare{grid-template-columns:1fr}#m3App .m3-card{padding:15px}#m3App .m3-field{width:100%}#m3App .m3-field select,#m3App .m3-field input{width:100%}}
+@media(prefers-reduced-motion:reduce){#m3App *,#m3App .m3-line-animated{animation:none!important;transition:none!important}}
+
+/* VA DEMO MAP-FIRST: lớp riêng M3; KHÔNG chỉnh CSS chung, M1 hay M2. */
+#m3App .m3-route-layout{display:block;position:relative;height:min(75vh,790px);min-height:660px;margin-bottom:20px;isolation:isolate}
+#m3App .m3-route-layout>.m3-card:nth-child(2){position:absolute;inset:0;padding:0;border:0;overflow:hidden;background:#eaf3ee;border-radius:23px}
+#m3App #m3Map{position:absolute;inset:0;width:100%;height:100%!important;min-height:0!important;border:0;border-radius:22px}
+#m3App .m3-route-layout>.m3-card:first-child{position:absolute;top:18px;left:18px;z-index:800;max-height:calc(100% - 36px);overflow:auto;width:min(340px,calc(100% - 40px));background:rgba(255,255,255,.94);backdrop-filter:blur(17px);padding:17px;border-radius:18px;box-shadow:0 15px 50px #204e4052}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{position:absolute;z-index:805;right:15px;top:15px;display:flex;align-items:center;gap:9px;max-width:280px;background:#ffffffed;padding:9px 13px;border:1px solid #e0efe5;border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 6px 18px #205b4023}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head h2{font-size:12px;margin:0}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{position:absolute;bottom:12px;left:367px;z-index:799;max-width:390px;background:#ffffffec;border-radius:10px;margin:0;padding:7px 10px;font-size:10px}
+#m3App .m3-route-layout>.m3-card:nth-child(2)> .m3-legend{position:absolute;bottom:57px;left:367px;z-index:800;margin:0;background:#ffffffed;border-radius:11px;padding:7px 10px;max-width:410px;font-size:10px}
+#m3App .m3-route-layout #m3Province{position:absolute;right:15px;top:70px;z-index:807;font-size:10px;padding:8px 10px}
+#m3App .m3-compare{display:grid!important;grid-template-columns:1fr!important;gap:9px}
+#m3App .m3-option{min-height:70px!important;padding:11px 13px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:1px}
+#m3App .m3-option b{grid-column:1}.m3-option strong{grid-column:2;grid-row:1/3;font-size:15px!important;margin:0!important;text-align:right}
+#m3App .m3-option span{grid-column:1}
+#m3App .m3-option .m3-saving{grid-column:1/3;font-size:11px;font-style:italic;color:#138563;margin:4px 0 0;line-height:1.35}
+#m3App .m3-option .m3-saving.bad{color:#a96d32}
+#m3App .m3-option[data-strategy="BASELINE"]{background:#f6f7f7;border-style:dashed}
+#m3App .m3-mapDetail{position:absolute;right:17px;bottom:103px;z-index:850;width:min(360px,calc(100% - 390px));max-height:53%;overflow:auto;background:#fffffff2;backdrop-filter:blur(19px);border:1px solid #d3e6df;border-radius:18px;padding:16px;box-shadow:0 15px 55px #183a3260}
+#m3App .m3-mapDetail strong{font-size:14px;color:#114838;display:block;margin-bottom:4px}
+#m3App .m3-mapDetail p{font-size:11px;color:#5a7970;line-height:1.55;margin:7px 0}
+#m3App .m3-mapDetail dl{margin:11px 0;display:grid;grid-template-columns:minmax(90px,1fr) 1.3fr;gap:6px;font-size:11px}
+#m3App .m3-mapDetail dt{color:#739084}#m3App .m3-mapDetail dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#m3App .m3-mapDetail .m3-micro{border-top:1px solid #e4eee8;padding-top:8px;margin-top:9px}
+#m3App .m3-tableDetails{font-size:11px;color:#55786b;margin-top:11px}#m3App .m3-tableDetails summary{cursor:pointer}
+#m3App .m3-top{display:block;margin-bottom:12px}#m3App .m3-top>summary{font-size:12px;color:#177959;padding:10px 13px;border:1px solid #e0ece5;border-radius:11px;background:#f4fbf7;cursor:pointer;list-style-position:inside}
+#m3App .m3-top>.m3-copilot{margin-top:10px}
+#m3App .m3-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}
+#m3App .m3-kpi{padding:10px 15px;border-radius:12px}#m3App .m3-kpi b{font-size:19px;margin-top:3px}
+#m3App .m3-head{margin-bottom:9px}
+@media(max-width:1150px){#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{right:10px;top:10px}}
+@media(max-width:980px){#m3App .m3-route-layout{height:auto;min-height:850px}#m3App .m3-route-layout>.m3-card:first-child{width:calc(100% - 24px);max-height:310px;top:12px;left:12px}#m3App .m3-route-layout>.m3-card:nth-child(2){inset:0}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{top:324px;left:12px;right:auto}#m3App .m3-mapDetail{bottom:55px;left:12px;right:12px;width:auto;max-height:215px}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{left:12px;bottom:6px;max-width:calc(100% - 24px)}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-legend{display:none}#m3App .m3-route-layout #m3Province{top:326px;right:12px}#m3App .m3-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){#m3App .m3-route-layout{min-height:940px}#m3App .m3-route-layout>.m3-card:first-child{max-height:352px}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{top:364px}#m3App .m3-route-layout #m3Province{top:421px}#m3App .m3-mapDetail{max-height:235px}#m3App .m3-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* M3 ONLY — một bản đồ, các tác vụ là lớp nổi; không thay đổi UIchung/M1/M2/M4. */
+#m3App{position:relative;min-width:0}
+#m3App .m3-route-layout{height:calc(100vh - 132px);min-height:660px;max-height:none;margin:0;isolation:isolate}
+#m3App .m3-route-layout>.m3-card:nth-child(2){z-index:1;inset:0;box-shadow:none}
+#m3App .m3-route-layout>.m3-card:first-child{z-index:850;width:min(350px,calc(100% - 24px));top:14px;left:14px;max-height:calc(100% - 28px);padding:13px;overflow:auto;transition:width .22s ease, max-height .22s ease,opacity .22s ease;background:rgba(255,255,255,.96);border:1px solid #e0eee6}
+#m3App .m3-route-layout>.m3-card:first-child .m3-head{margin:0 0 9px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-routeTitle{font-size:13px;font-weight:750;letter-spacing:-.2px;color:#164f3e}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{top:14px;right:13px;z-index:790}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head h2{display:none}
+#m3App .m3-mapDetail{width:min(340px,calc(100% - 380px));bottom:12px;right:14px;max-height:calc(100% - 110px);box-shadow:0 14px 45px #123e3040}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{bottom:9px;left:375px;max-width:min(350px,calc(100% - 380px));z-index:785}
+#m3App #m3Map{border-radius:18px}
+#m3App .m3-miniControls{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+#m3App .m3-miniControls .m3-btn{font-size:11px;padding:8px 11px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-actions{gap:7px;align-items:flex-end}
+#m3App .m3-route-layout>.m3-card:first-child .m3-field{font-size:11px;min-width:0;flex:1}
+#m3App .m3-route-layout>.m3-card:first-child .m3-field select,#m3App .m3-route-layout>.m3-card:first-child .m3-field input{width:100%;min-width:0;font-size:11px;padding:8px 9px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-actions .m3-btn{padding:8px 11px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option{min-height:62px!important;padding:9px 10px!important}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option b{font-size:11px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option strong{font-size:14px!important}
+#m3App .m3-route-layout>.m3-card:first-child .m3-saving{font-size:10px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-status{font-size:10px;max-height:48px;overflow:auto}
+#m3App .m3-onMapMore{margin:9px 0;font-size:11px;color:#296650}
+#m3App .m3-onMapMore>summary{cursor:pointer;padding:9px;border:1px solid #d8eee2;border-radius:10px;background:#f7fcf9;font-weight:700}
+#m3App .m3-onMapMore[open]>*:not(summary){margin-top:8px}
+#m3App .m3-onMapMore .m3-card{padding:10px;margin:6px 0;box-shadow:none}
+#m3App .m3-onMapMore .m3-tripList{max-height:250px}
+#m3App .m3-onMapMore .m3-layout{display:block;margin:0}
+#m3App .m3-onMapMore .m3-layout>.m3-card{margin-bottom:8px}
+#m3App .m3-onMapMore .m3-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#m3App .m3-onMapMore .m3-kpi{padding:8px}
+#m3App .m3-onMapMore .m3-kpi b{font-size:14px}
+#m3App .m3-readyOrders{min-width:0;padding:8px;border:1px solid #d8eae0;border-radius:11px;max-height:175px;overflow:auto;font-size:11px}
+#m3App .m3-readyOrders legend{padding:0 4px;color:#427b67;font-weight:700}
+#m3App .m3-orderRow{display:flex;gap:8px;align-items:center;padding:5px 1px;font-size:11px}
+#m3App .m3-orderRow input{accent-color:#079773}
+#m3App .m3-mapCollapse{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;border:1px solid #d8e8df;background:#fff;color:#356c58;cursor:pointer}
+#m3App.m3-panelCollapsed .m3-route-layout>.m3-card:first-child{max-height:52px;width:166px;overflow:hidden;opacity:.94}
+#m3App.m3-panelCollapsed .m3-route-layout>.m3-card:first-child>.m3-miniControls~*{display:none!important}
+#m3App.m3-panelCollapsed .m3-mapDetail{max-width:340px}
+#m3App .m3-stopAction{display:flex;justify-content:space-between;gap:9px;align-items:center;border-top:1px solid #e5f0e8;padding:7px 0}
+#m3App .m3-stopAction small{display:block;color:#759186;font-size:10px}
+#m3App .m3-stopAction button{border-radius:8px;background:#e8f7ef;border:1px solid #a8dcca;color:#147152;font-weight:700;font-size:10px;padding:6px 8px;cursor:pointer}
+#m3App .m3-stopAction button:disabled{opacity:.45;cursor:default}
+#m3App .m3-routeEvidence{font-size:11px;line-height:1.55;padding:9px 10px;border-radius:10px;background:#fff6e8;color:#8a5923;margin:10px 0}
+#m3App .m3-routeEvidence.ok{background:#edfaf2;color:#126b4f}
+#m3App .m3-mapDetail .m3-totalBreak{font-size:10px;line-height:1.65;border-top:1px solid #e6eee8;padding-top:7px}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-legend{display:none}
+#m3App #m3Province{display:block}
+@media(max-width:840px){#m3App .m3-route-layout{height:80vh;min-height:650px}#m3App .m3-route-layout>.m3-card:first-child{width:min(320px,calc(100% - 20px));top:10px;left:10px;max-height:48%}#m3App .m3-mapDetail{width:calc(100% - 20px);right:10px;bottom:10px;max-height:37%}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{display:none}#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{top:10px;right:10px;max-width:130px}}
+
+/* VÁ M3 27/11: chỉ tăng độ thoáng của panel bản đồ, giữ nguyên event và logic tuyến. */
+#m3App .m3-route-layout>.m3-card:first-child{
+  width:min(438px,calc(100% - 32px));padding:19px 20px;top:16px;left:16px;
+  max-height:calc(100% - 32px);border-radius:22px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(21px) saturate(125%);
+  -webkit-backdrop-filter:blur(21px) saturate(125%);
+  border:1px solid rgba(220,240,230,.94);box-shadow:0 14px 44px rgba(13,67,49,.22);
+  scrollbar-width:thin;scrollbar-color:#bdd6c8 transparent
+}
+#m3App .m3-miniControls{min-height:42px;margin:0 0 17px;align-items:center;gap:12px;flex-wrap:nowrap}
+#m3App .m3-routeTitle{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px!important;font-weight:800!important;letter-spacing:-.25px;line-height:1.35}
+#m3App .m3-mapCollapse{flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:rgba(243,251,247,.96);font-size:16px}
+#m3App .m3-route-layout>.m3-card:first-child>.m3-head{display:block;margin:0 0 14px}
+#m3App .m3-route-layout>.m3-card:first-child>.m3-head>.m3-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+#m3App .m3-route-layout>.m3-card:first-child>.m3-head>.m3-actions>.m3-field,
+#m3App .m3-route-layout>.m3-card:first-child>.m3-head>.m3-actions>#m3ReadyWrap{min-width:0;width:100%;grid-column:1/-1}
+#m3App .m3-route-layout>.m3-card:first-child .m3-field{font-size:12px;line-height:1.55;gap:7px;min-width:0}
+#m3App .m3-route-layout>.m3-card:first-child .m3-field select,
+#m3App .m3-route-layout>.m3-card:first-child .m3-field input{font-size:12px;min-height:43px;padding:10px 12px;border-radius:12px;line-height:1.4}
+#m3App .m3-route-layout>.m3-card:first-child .m3-actions .m3-btn{width:100%;min-height:43px;padding:10px 9px;line-height:1.35;font-size:11.5px}
+#m3App .m3-route-layout>.m3-card:first-child>.m3-head>.m3-pill{margin-top:12px;line-height:1.5}
+#m3App .m3-route-layout>.m3-card:first-child .m3-status{max-height:82px;overflow:auto;font-size:12px;line-height:1.65;margin:12px 0 18px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-head:has(#m3Options){margin-bottom:14px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option{min-height:79px!important;padding:12px 14px!important;gap:4px 10px;border-radius:14px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option b{font-size:12px}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option strong{font-size:16px!important;white-space:nowrap}
+#m3App .m3-route-layout>.m3-card:first-child .m3-option span{font-size:11px;line-height:1.55}
+#m3App .m3-route-layout>.m3-card:first-child .m3-saving{font-size:11px;line-height:1.55}
+#m3App .m3-onMapMore{margin:12px 0;font-size:12px}
+#m3App .m3-onMapMore>summary{padding:13px 14px;line-height:1.55;border-radius:13px;background:rgba(247,252,249,.94)}
+#m3App .m3-readyOrders{max-height:205px;padding:11px;border-radius:12px;font-size:12px}
+#m3App .m3-orderRow{padding:9px 0;line-height:1.55;font-size:12px;border-bottom:1px solid #eaf0ea}
+#m3App .m3-mapDetail{width:min(370px,calc(100% - 480px));max-height:calc(100% - 110px)}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{left:470px;max-width:min(330px,calc(100% - 480px))}
+#m3App.m3-panelCollapsed .m3-route-layout>.m3-card:first-child{width:238px;max-height:66px;overflow:hidden;padding:12px 14px;opacity:.98}
+#m3App.m3-panelCollapsed .m3-route-layout>.m3-card:first-child .m3-miniControls{margin:0;min-height:38px}
+@media(max-width:1060px){
+ #m3App .m3-route-layout>.m3-card:first-child{width:min(398px,calc(100% - 24px));top:12px;left:12px}
+ #m3App .m3-mapDetail{width:min(335px,calc(100% - 430px));right:10px}
+ #m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{display:none}
+}
+@media(max-width:840px){
+ #m3App .m3-route-layout>.m3-card:first-child{width:min(374px,calc(100% - 20px));max-height:58%;padding:15px}
+ #m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-head{display:none}
+ #m3App .m3-mapDetail{width:calc(100% - 20px);bottom:10px;max-height:28%;right:10px}
+ #m3App.m3-panelCollapsed .m3-route-layout>.m3-card:first-child{width:238px;max-height:65px}
+}
+@media(max-width:480px){#m3App .m3-route-layout>.m3-card:first-child{max-height:55%}#m3App .m3-routeTitle{font-size:14px!important}}
+
+/* M3 / nền không nhãn + địa danh tiếng Việt. Không thay layout hay lớp tuyến. */
+#m3App #m3Map{background:#d9eaf0}
+#m3App .m3-vn-place-label{border:0;background:none;white-space:nowrap;pointer-events:none}
+#m3App .m3-vn-place-label span{display:inline-block;background:rgba(255,255,255,.88);color:#1c5143;border:1px solid rgba(20,93,77,.12);padding:3px 7px;border-radius:7px;font:600 11px/1.3 inherit;box-shadow:0 2px 8px rgba(30,61,55,.09)}
+#m3App .m3-vn-island-label span{background:rgba(240,250,246,.96);color:#075d51;border-color:rgba(19,110,89,.24);font-weight:750}
+#m3App .m3-base-map-notice{position:absolute;z-index:790;left:50%;top:60px;transform:translateX(-50%);max-width:310px;pointer-events:none;background:rgba(255,251,239,.95);color:#815d2f;padding:8px 11px;border:1px solid #edd9b2;border-radius:10px;box-shadow:0 6px 20px #2b504122;font-size:11px;line-height:1.5;text-align:center}
+
+/* M3 ONLY: đối chứng trước/sau trong panel hiện có, không tạo cửa sổ khác. */
+#m3App .m3-beforeAfter{margin-top:10px;padding:11px 12px;border:1px solid #cfe8df;border-radius:13px;background:rgba(237,249,244,.9);color:#174b3b;font-size:11px;line-height:1.55}
+#m3App .m3-beforeAfter[hidden]{display:none!important}
+#m3App .m3-beforeAfter strong{display:block;font-size:12px;margin-bottom:7px}
+#m3App .m3-beforeAfter .m3-baGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#m3App .m3-beforeAfter .m3-baCol{background:#ffffffcb;border:1px solid #e2ede8;border-radius:10px;padding:8px;min-width:0}
+#m3App .m3-beforeAfter .m3-baCol small{display:block;color:#607d72;margin-bottom:4px}
+#m3App .m3-beforeAfter .m3-baCol b{font-size:14px;display:block;overflow-wrap:anywhere}
+#m3App .m3-beforeAfter .m3-baDelta{display:block;margin-top:8px;font-style:italic;font-weight:650;color:#067857}
+#m3App .m3-beforeAfter .m3-baDelta.bad{color:#a3632d}
+#m3App .m3-beforeAfter .m3-baNote{display:block;color:#6a7e73;font-size:10.5px;margin-top:5px}
+/* M3 ONLY: điều khiển phát sinh trong panel hiện có, không thay bố cục map. */
+#m3App .m3-replanControls{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;border-top:1px solid #e4eee8;padding-top:11px}
+#m3App .m3-replanControls .m3-btn{flex:1 1 145px;padding:9px!important;font-size:11px!important;white-space:normal;line-height:1.4}
+#m3App .m3-replanControls .m3-sub{width:100%;color:#80613e;font-size:11px;line-height:1.45}
+
+#m3App #m3ResultDock .m3-tripReview{display:block;width:100%;margin-top:9px;border-radius:10px;border:1px solid #abdcc6;
+ background:#e8f7ef;color:#126b50;padding:10px 9px;font-size:11px;font-weight:750;cursor:pointer}
+/* VA / M3: kết quả nổi riêng sau tính; chỉ lớp hiển thị, không đổi thuật toán. */
+#m3App .m3-route-layout{overflow:hidden}
+#m3App #m3ResultDock{position:absolute;z-index:880;right:17px;top:72px;bottom:87px;
+ width:min(410px,calc(100% - 505px));min-width:290px;display:flex;flex-direction:column;
+ border:1px solid rgba(220,237,229,.95);border-radius:20px;background:rgba(255,255,255,.96);
+ -webkit-backdrop-filter:blur(17px) saturate(120%);backdrop-filter:blur(17px) saturate(120%);
+ box-shadow:0 12px 43px rgba(10,52,40,.22);overflow:hidden}
+#m3App #m3ResultDock[hidden]{display:none!important}
+#m3App .m3-dockHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 17px 9px}
+#m3App .m3-dockHead strong{font-size:14px;color:#164d3c;letter-spacing:-.2px}
+#m3App .m3-dockHead .m3-dockClose{border:1px solid #d5e8de;background:#f4faf7;color:#266f54;border-radius:9px;min-width:30px;height:30px;cursor:pointer}
+#m3App .m3-dockNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 10px 10px;border-bottom:1px solid #e6f0e9}
+#m3App .m3-dockNav button{min-width:0;border:0;border-radius:9px;padding:9px 4px;color:#4e7265;background:transparent;cursor:pointer;font-size:11px;font-weight:740;line-height:1.3}
+#m3App .m3-dockNav button[aria-selected="true"]{background:#def4e9;color:#067b58}
+#m3App .m3-dockView{min-height:0;flex:1;overflow-y:auto;padding:12px 16px 17px;scrollbar-width:thin;scrollbar-color:#bdd7ca transparent}
+#m3App .m3-dockView[hidden]{display:none!important}
+#m3App .m3-dockView h3{font-size:12px;color:#205842;margin:0 0 12px}
+#m3App #m3ResultDock .m3-compare{grid-template-columns:1fr!important;display:grid!important;gap:9px}
+#m3App #m3ResultDock .m3-option{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;padding:12px!important;min-height:72px!important}
+#m3App #m3ResultDock .m3-option strong{grid-row:1/3;grid-column:2;text-align:right;margin:0!important}
+#m3App #m3ResultDock .m3-saving{grid-column:1/-1;font-size:11px}
+#m3App #m3ResultDock .m3-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#m3App #m3ResultDock .m3-kpi{padding:9px 11px;border-radius:12px}
+#m3App #m3ResultDock .m3-kpi b{font-size:17px;margin-top:3px}
+#m3App #m3ResultDock #m3MapDetail{position:static!important;inset:auto!important;display:block;width:100%!important;
+ max-width:none;max-height:none!important;overflow:visible;padding:12px;margin:0 0 14px;
+ box-shadow:none;background:#f8fcfa;border:1px solid #e0eee6;border-radius:13px}
+#m3App #m3ResultDock #m3MapDetail[hidden]{display:none!important}
+#m3App #m3ResultDock #m3Trips{max-height:none;overflow:visible;gap:10px}
+#m3App #m3ResultDock #m3Trips .m3-trip{padding:12px}
+#m3App #m3ResultDock .m3-card{padding:12px;border-radius:12px;box-shadow:none;margin:0 0 8px}
+#m3App #m3ResultDock .m3-layout{display:block!important;margin:0}
+#m3App #m3ResultDock .m3-tableDetails{margin:10px 0}
+#m3App #m3ResultDock .m3-footer{display:flex;padding:12px!important}
+#m3App #m3ResultDock #m3Review{margin:10px 0!important}
+#m3App .m3-timeline{margin:13px 0;padding:10px 11px;background:#fff;border:1px solid #e1eee7;border-radius:11px}
+#m3App .m3-timeline strong{display:block;font-size:11px!important;margin:0 0 8px}
+#m3App .m3-timelineRow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #eef4ef;color:#456f5f;font-size:11px;line-height:1.5}
+#m3App .m3-timelineRow b{font-size:11px;color:#0f674e}
+#m3App #m3DecisionDock{position:absolute;z-index:910;bottom:17px;right:17px;width:min(330px,calc(100% - 34px));
+ border:1px solid #d9ebdf;border-radius:16px;padding:10px 12px;display:grid;gap:5px;
+ background:rgba(255,255,255,.96);box-shadow:0 9px 28px rgba(11,60,45,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#m3App #m3DecisionDock[hidden]{display:none!important}
+#m3App #m3DecisionDock button{width:100%;border:0;border-radius:11px;padding:12px 14px;cursor:pointer;
+ background:#078a63;color:#fff;font-size:13px;font-weight:780}
+#m3App #m3DecisionDock button:disabled{cursor:not-allowed;background:#dceae3;color:#6c8a7a;box-shadow:none}
+#m3App #m3DecisionHint{font-size:10px;color:#58786b;line-height:1.45;text-align:center}
+#m3App .m3-dockReopen{position:absolute;z-index:890;top:75px;right:15px;padding:10px 12px;
+ background:rgba(255,255,255,.94);border:1px solid #cae8da;color:#075d46;border-radius:12px;font-weight:740;cursor:pointer;box-shadow:0 5px 19px #0a453325}
+#m3App .m3-dockReopen[hidden]{display:none!important}
+#m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{left:17px!important;bottom:18px!important;max-width:290px!important}
+@media(max-width:1150px){#m3App #m3ResultDock{right:10px;top:65px;width:min(360px,calc(100% - 420px));bottom:90px}#m3App .m3-dockNav button{font-size:10.5px}}
+@media(max-width:950px){#m3App .m3-route-layout{min-height:800px;height:calc(100vh - 105px)}
+ #m3App #m3ResultDock{top:auto;left:10px;right:10px;bottom:91px;width:auto;min-width:0;height:min(48%,420px)}
+ #m3App .m3-route-layout>.m3-card:first-child{max-height:42%;width:min(370px,calc(100% - 20px))}
+ #m3App .m3-route-layout>.m3-card:nth-child(2)>.m3-mapTip{display:none}
+ #m3App #m3DecisionDock{right:10px;bottom:10px;width:calc(100% - 20px)}
+ #m3App .m3-dockReopen{top:auto;bottom:92px;right:10px}}
+@media(max-width:600px){#m3App .m3-route-layout{height:calc(100dvh - 105px);min-height:720px}
+ #m3App #m3ResultDock{height:47%;bottom:89px}#m3App .m3-dockView{padding:10px 12px 12px}
+ #m3App .m3-dockNav button{font-size:10px;padding:8px 2px}
+ #m3App .m3-route-layout>.m3-card:first-child{max-height:37%}}
+
+
+/* V10: focused trip cards (desktop); existing M3 palette and right-side dock unchanged. */
+#m3App #m3TripRail{display:none;position:absolute;z-index:805;top:90px;left:16px;width:230px;max-height:calc(100% - 158px);overflow:auto;padding:9px;background:#ffffffed;border:1px solid #d9ebe2;border-radius:16px;box-shadow:0 6px 22px #154c3820;backdrop-filter:blur(12px)}
+#m3App.m3-panelCollapsed #m3TripRail:not([hidden]){display:block}
+#m3App #m3TripRail button{display:block;width:100%;padding:10px 9px;margin:5px 0;text-align:left;background:#fff;border:1px solid #e0ebe5;border-radius:10px;color:#204d40;cursor:pointer;font:inherit}
+#m3App #m3TripRail button[aria-pressed=true]{background:#e7f5ed;border-color:#32a482}
+#m3App #m3TripRail b,#m3App #m3TripRail small{display:block;overflow-wrap:anywhere}
+#m3App #m3TripRail small{font-size:11px;color:#58776c;margin-top:4px}
+#m3App #m3TripRail header{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:3px 5px}
+#m3App #m3TripRail header button{width:auto;margin:0;padding:4px 7px;font-size:10px}
+#m3App #m3MapApiStatus{margin:0 0 9px;padding:9px 10px;border:1px solid #dce9e2;border-radius:10px;background:#f7faf8;color:#315b4d;font-size:11px;line-height:1.5}
+#m3App #m3MapApiStatus button{margin-top:5px;padding:6px 8px!important;font-size:11px!important}
+@media(max-width:950px){#m3App.m3-panelCollapsed #m3TripRail:not([hidden]){display:none}}
+
+</style>
+<section id="m3App" aria-label="Module 3 — Tối ưu vận tải">
+  <div class="m3-head">
+    <div class="m3-actions">
+      <label class="m3-field">Nguồn vận tải<select id="m3SourceMode"><option value="M2">Kế hoạch từ M2</option><option value="READY">Xe đã xếp, sẵn giao</option><option value="MM">Vận tải liên vùng / liên DC</option></select></label>
+      <label id="m3M2SelectWrap" class="m3-field">Kế hoạch vận tải<select id="m3PlanSelect"><option value="">Đang nạp kế hoạch…</option></select></label>
+      <div id="m3ReadyWrap" class="m3-readyWrap" hidden>
+        <label class="m3-field">Ngày kế hoạch<input id="m3ReadyDate" type="date" value="<?= Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') ?>"></label>
+        <label class="m3-field">Xe tại bãi<select id="m3ReadyVehicle"><option value="">Đang đọc xe READY…</option></select></label>
+        <fieldset class="m3-readyOrders"><legend>Đơn đã xếp trên xe (chọn thủ công)</legend><div id="m3ReadyOrders">Chọn xe để xem đơn cùng điểm xuất phát.</div></fieldset>
+        <div id="m3ReadyLoad" class="m3-sub">Chưa có xác nhận xếp tải vật lý.</div>
+      </div>
+      <div id="m3MMWrap" class="m3-field" hidden><label class="m3-field">Kịch bản liên vùng<select id="m3MMSelect"></select></label><label class="m3-field">Loại xe khảo sát đường bộ<select id="m3MMType"><option>C8</option><option>C6</option><option>C5</option><option>C3</option><option>RB</option><option>RC</option></select></label><button id="m3MMRoad" class="m3-btn soft" type="button">Khảo sát đường bộ API</button><small>So sánh cước/lịch mô phỏng riêng với đường bộ API.</small></div>
+      <label class="m3-field">Ngân sách (VNĐ)<input id="m3Budget" type="number" min="1" step="100000" placeholder="Không giới hạn"></label>
+      <button id="m3Run" class="m3-btn" type="button">Tạo phương án tuyến</button>
+      <button id="m3RouteCheck" class="m3-btn soft" type="button">Làm mới tuyến (API)</button>
+    </div>
+    <span class="m3-pill warn">Dữ liệu mô phỏng · chưa điều xe</span>
+  </div>
+  <div id="m3Status" class="m3-status" role="status">Chọn kế hoạch M2 đã xác nhận để lập tuyến.</div>
+  <details class="m3-top"><summary>✦ AI hỗ trợ chọn tiêu chí / ưu tiên giao (mở khi cần)</summary>
+    <section class="m3-card m3-copilot">
+      <div class="m3-head" style="margin-bottom:9px"><h2 class="m3-title" style="margin:0">✦ AI Copilot — Tối ưu vận tải</h2><span class="m3-pill">Có kiểm chứng</span></div>
+      <textarea id="m3AiText" maxlength="550" placeholder="Ví dụ: So sánh phương án giao nhanh với phương án tiết kiệm, ngân sách không quá 40 triệu đồng. Chỉ dùng lịch tàu đã xác nhận."></textarea>
+      <div class="m3-actions" style="margin-top:9px">
+        <button id="m3AiRead" class="m3-btn soft" type="button">✦ Hiểu yêu cầu</button>
+        <button id="m3AiApply" class="m3-btn" type="button" disabled>Áp dụng và tính lại</button>
+        <span id="m3AiHint" class="m3-sub">AI đề xuất tiêu chí, bạn xem lại trước khi tính.</span>
+      </div>
+      <div id="m3AiProposal" class="m3-copilotResult" hidden></div>
+    </section>
+  </details>
+  <div class="m3-kpis">
+    <div class="m3-kpi"><small>Chi phí phương án</small><b id="m3Cost">—</b><small>VNĐ, mức dự kiến</small></div>
+    <div class="m3-kpi"><small>Chuyến có phương án</small><b id="m3Covered">—</b><small>Trên tổng chuyến M2</small></div>
+    <div class="m3-kpi"><small>Thời gian kế hoạch</small><b id="m3Transit">—</b><small>Tổng thời lượng các chuyến</small></div>
+    <div class="m3-kpi"><small>Quãng đường ước tính</small><b id="m3Km">—</b><small>Chỉ tính chặng có dữ liệu đường bộ</small></div>
+  </div>
+  <div class="m3-layout m3-route-layout">
+    <section class="m3-card">
+      <div class="m3-head"><h2 class="m3-title">Phương án trên bản đồ</h2><span class="m3-pill warn">Theo cùng kế hoạch M2</span></div>
+      <div id="m3Options" class="m3-compare"></div>
+      <div id="m3BeforeAfter" class="m3-beforeAfter" role="status" aria-live="polite" hidden></div>
+      <details class="m3-tableDetails"><summary>Bảng so sánh chỉ tiêu</summary><div class="m3-scroll"><table class="m3-table"><thead><tr><th>Chỉ tiêu</th><th>Cân bằng</th><th>Tiết kiệm</th><th>Giao nhanh</th></tr></thead><tbody id="m3Compare"><tr><td colspan="4">Chưa tính.</td></tr></tbody></table></div></details>
+      <section id="m3AlgorithmReport" class="m3-alert" hidden></section>
+      <div id="m3Alerts" class="m3-alert" hidden></div>
+    </section>
+    <section class="m3-card">
+      <div class="m3-head"><h2 class="m3-title">Bản đồ hành trình Việt Nam</h2><span id="m3MapBadge" class="m3-pill warn">Chưa có tuyến xác minh</span></div>
+      <div id="m3Map" role="region" aria-label="Bản đồ điểm nhận giao và tuyến đường bộ"></div>
+      <aside id="m3MapDetail" class="m3-mapDetail" aria-live="polite" hidden></aside>
+      <div class="m3-mapTip" id="m3MapNote">Bấm một phương án ở bên trái — hành trình sẽ tự được hiển thị.</div>
+      <div class="m3-legend" id="m3Legend"><span><i style="border-color:#0a9d73"></i>Đường bộ (gồm chiều về)</span><span><i style="border-color:#d9486a;border-top-style:dashed"></i>Chiều về khi tách chặng</span><span><i style="border-color:#8a99a8;border-top-style:dotted"></i>Sắt/biển hoặc đường tham chiếu (không phải đường xe chạy)</span></div>
+      <button id="m3Province" class="m3-btn outline" type="button" style="margin-top:10px">Toàn cảnh Việt Nam</button>
+    </section>
+  </div>
+  <div class="m3-layout">
+    <section class="m3-card">
+      <div class="m3-head"><h2 class="m3-title">Chi tiết tuyến & phương thức</h2><span class="m3-pill" id="m3TripsTag">—</span></div>
+      <div id="m3Trips" class="m3-tripList"><div class="m3-sub">Chưa có kết quả.</div></div>
+    </section>
+    <section class="m3-card">
+      <div class="m3-head"><h2 class="m3-title">AI so sánh và hỗ trợ quyết định</h2><button id="m3AiCompare" type="button" class="m3-btn soft">✦ AI đánh giá</button></div>
+      <div id="m3AiResult" class="m3-ai">Chọn phương án và bấm “AI đánh giá” để xem sự đánh đổi.</div>
+      <div class="m3-micro">Các lịch tàu và giá vận chuyển trong dữ liệu mô phỏng không phải lịch chạy/booking thật. Phương án chỉ được lưu dạng bản nháp chờ xác minh.</div>
+    </section>
+  </div>
+  <div class="m3-card m3-footer">
+    <div><b>Chọn phạm vi chuyển M4</b><div class="m3-sub">Xác nhận kế hoạch mô phỏng sau khi lưu.</div></div>
+    <button id="m3Save" type="button" class="m3-btn" disabled>Lưu toàn bộ kế hoạch</button>
+    <button id="m3SaveTrip" type="button" class="m3-btn soft" disabled>Lưu riêng chuyến đang chọn</button>
+    <div id="m3SaveStatus" class="m3-status" role="status" style="width:100%" hidden></div>
+  </div>
+  <details id="m3Review" class="m3-card" style="margin-top:15px" hidden>
+    <summary style="font-size:14px;font-weight:740;cursor:pointer">Xác nhận mô phỏng &amp; chuyển M4</summary>
+    <div class="m3-sub" id="m3SavedInfo" style="margin:12px 0"></div>
+    <div id="m3ReviewSummary" class="m3-copilotResult" style="margin-bottom:13px" aria-live="polite">
+      Phương án được kiểm tra tự động trước khi chuyển sang M4.
+    </div>
+    <label style="display:flex;gap:10px;font-size:12px;color:#476f62;align-items:start;margin:14px 0">
+      <input id="m3SimulationAck" type="checkbox" style="margin-top:3px">
+      Tôi đã xem lại phương án và đồng ý chuyển kết quả mô phỏng sang M4. Đây không phải xác nhận tuyến đường, xếp tải, điều xe hay booking thật.
+    </label>
+    <details id="m3ExtraDocs" style="margin:12px 0">
+      <summary style="cursor:pointer;color:#507368;font-size:12px;font-weight:700">Thông tin bổ sung (chỉ khi cần)</summary>
+      <div class="m3-layout" style="margin:12px 0 8px">
+        <label class="m3-field">Mã kiểm tra tuyến (nếu có)<input id="m3EvidenceRoute" placeholder="Để trống nếu chưa có xác minh thực tế"></label>
+        <label class="m3-field">Mã kiểm tra xếp tải (nếu có)<input id="m3EvidenceLoad" placeholder="Để trống nếu chưa có xác minh thực tế"></label>
+        <label class="m3-field">Mã kiểm tra tài xế (nếu có)<input id="m3EvidenceDriver" placeholder="Để trống nếu chưa có xác minh thực tế"></label>
+        <label id="m3CarrierWrap" class="m3-field" hidden>Mã xác nhận vận tải 3PL / lịch tàu (nếu có)<input id="m3EvidenceCarrier" placeholder="Nhập mã xác nhận có thật từ đơn vị vận tải"></label>
+      </div>
+      <label id="m3BudgetReasonWrap" class="m3-field" hidden>Lý do chấp thuận vượt ngân sách<input id="m3BudgetReason" placeholder="Ghi rõ lý do (ít nhất 20 ký tự)"></label>
+      <div class="m3-sub" style="margin-top:8px">Không cần nhập mã biên bản khi duyệt kế hoạch mô phỏng. Không dùng mã tự tạo thay cho hồ sơ thực tế.</div>
+    </details>
+    <div class="m3-actions">
+      <button id="m3Approve" class="m3-btn" type="button">Xác nhận mô phỏng &amp; chuyển M4</button>
+      <button id="m3Cancel" class="m3-btn outline" type="button">Hủy bản nháp</button>
+    </div>
+    <div id="m3ReviewStatus" class="m3-status"></div>
+  </details>
+</section>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id), fmt=v=>Number(v||0).toLocaleString('vi-VN'),money=v=>v==null?'—':fmt(v)+' đ';
+  // Nền bản đồ đơn giản, không nhãn nước ngoài: Leaflet + ArcGIS World Light Gray Base.
+  // Định tuyến xe lồng và hình học HGV vẫn lấy từ M3.gs, hoàn toàn độc lập với nền.
+  const M3_VN_BASE_TILES='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+  const M3_VN_FALLBACK_TILES='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  let list=[],result=null,strategy='BALANCED',overrides={},proposal=null,serial=0,map=null,routeLayer=null,provinceLayer=null,markerLayer=null,placeLabelLayer=null,savingId='',savedId='',approveId='';
+  const routeCache=new Map(),routeAttempted=new Set(),routeErrors=new Map();
+  let geometryBatchSerial=0;
+  let readyData={vehicles:[],orders:[]}, selectedTripId='',disruption=null,aiOffsets=[];
+  const labels={BASELINE:'Điều phối thông thường (mô phỏng)',BALANCED:'Cân bằng',COST:'Tiết kiệm',TIME:'Ưu tiên giao nhanh',AI_DISPATCH:'Tái lập lịch',GUIDED_DISPATCH:'AI gợi ý lịch'};
+  function status(s,bad=false){$('m3Status').textContent=s;$('m3Status').className='m3-status'+(bad?' bad':'');}
+  function busy(b){['m3Run','m3RouteCheck','m3AiCompare','m3Save','m3SaveTrip'].forEach(id=>$(id).disabled=b||id==='m3Save'&&!result);if(!b&&result)m3UpdateDecision();}
+  const balanceBox=document.createElement('label');balanceBox.className='m3-sub';
+  balanceBox.textContent='Cân bằng — ưu tiên chi phí (%) ';
+  balanceBox.title='Tchebycheff: cân đối chi phí, thời điểm giao và km rỗng (khi đủ dữ liệu).';
+  const balanceInput=document.createElement('input');balanceInput.id='m3BalanceWeight';balanceInput.type='number';balanceInput.min='0';balanceInput.max='100';balanceInput.placeholder='50';balanceInput.style.width='100px';
+  balanceBox.appendChild(balanceInput);$('m3Budget').parentElement.insertAdjacentElement('afterend',balanceBox);
+  balanceInput.addEventListener('change',()=>{++serial;overrides={};result=null;busy(false);m3UpdateDecision();status('Đã đổi tiêu chí. Bấm tạo phương án để tính lại.');});
+  function params(verifyRoad=false){
+    const p={planId:$('m3PlanSelect').value,strategy:strategy,
+      balanceCostWeight:$('m3BalanceWeight')&&$('m3BalanceWeight').value!==''?Number($('m3BalanceWeight').value)/100:null,
+      budgetVnd:$('m3Budget').value||null,overrides:Object.assign({},overrides),verifyRoad:!!verifyRoad};
+    if($('m3SourceMode').value==='READY'){
+      p.readyDispatch={vehicleId:$('m3ReadyVehicle').value,
+        orderIds:[...document.querySelectorAll('#m3ReadyOrders input[type=checkbox]:checked')].map(x=>x.value),
+        planningDate:$('m3ReadyDate').value,departureMin:480};
+      p.planId='';
+    }
+    if(result?.sessionId&&!disruption&&!aiOffsets.length)p.sessionId=result.sessionId;
+    if(disruption)p.disruption=Object.assign({},disruption);if(aiOffsets.length)p.aiOffsets=aiOffsets.slice();
+    return p;
+  }
+  // Chỉ lưu hình học trả về từ API đường bộ, không tự nối thẳng các điểm.
+  function routeKey(hash,id){return String(hash||'')+'|'+String(id||'');}
+  function autoRouteCheck(){
+    if(!result)return true;
+    if(!result.configured||!result.configured.ors)return false;
+    const variant=(result.variants||[]).find(v=>v.strategy===strategy);
+    if(!variant)return false;
+    // M3.gs hiện chỉ kiểm chứng tối đa 6 chuyến trong một lượt.
+    return variant.trips.slice(0,6).some(t=>{
+      const id=overrides[t.tripId]||(t.chosen&&t.chosen.optionId);
+      const alt=(t.alternatives||[]).find(a=>a.optionId===id);
+      if(!alt||alt.status==='SCHEDULE_UNVERIFIED')return false;
+      const key=routeKey(result.sourceHash,id);
+      return !routeCache.has(key)&&!routeAttempted.has(key);
+    });
+  }
+  function hydrateRoutes(data,attempted){
+    const hash=data.sourceHash;
+    (data.selected&&data.selected.trips||[]).forEach((t,i)=>{
+      const c=t.chosen;if(!c||c.kind!=='ROAD')return;
+      const key=routeKey(hash,c.optionId);
+      const valid=Array.isArray(c.roadGeometry)&&c.roadGeometry.length>=2;
+      if(valid){
+        routeCache.set(key,{geometry:c.roadGeometry,km:c.apiRoadKm,driveMin:c.apiDriveMin});
+      }else if(routeCache.has(key)){
+        const saved=routeCache.get(key);
+        c.roadGeometry=saved.geometry;c.apiRoadKm=saved.km;c.apiDriveMin=saved.driveMin;
+        c.roadChecked=true;c.status='ROAD_GEOMETRY_CHECKED';
+      }
+      if(attempted&&i<6&&data.configured&&data.configured.ors)routeAttempted.add(key);
+    });
+  }
+  // Tên địa danh tiếng Việt là một lớp phủ riêng, KHÔNG làm thay đổi dữ liệu đường bộ.
+  // Đặt nhãn tại vị trí tham chiếu gần trung tâm quần đảo; không dùng điểm này để định tuyến.
+  const M3_VN_REFERENCE_LABELS=[
+    {name:'Hà Nội',lat:21.0285,lng:105.8542},
+    {name:'Hải Phòng',lat:20.8449,lng:106.6881},
+    {name:'Đà Nẵng',lat:16.0544,lng:108.2022},
+    {name:'TP. Hồ Chí Minh',lat:10.8231,lng:106.6297},
+    {name:'Cần Thơ',lat:10.0452,lng:105.7469},
+    {name:'Quần đảo Hoàng Sa',lat:16.5,lng:112.2,island:true},
+    {name:'Quần đảo Trường Sa',lat:10.2,lng:114.5,island:true}
+  ];
+  function m3MakeLabel(text,lat,lng,island){
+    const el=document.createElement('span');el.textContent=text;
+    return L.marker([lat,lng],{interactive:false,keyboard:false,zIndexOffset:0,
+      icon:L.divIcon({className:'m3-vn-place-label'+(island?' m3-vn-island-label':''),
+        html:el.outerHTML,iconSize:[0,0],iconAnchor:[0,0]})});
+  }
+  function m3DrawVnLabels(){
+    if(!map||!placeLabelLayer)return;
+    placeLabelLayer.clearLayers();
+    M3_VN_REFERENCE_LABELS.forEach(p=>{
+      // GIS vector tự hiện tên địa danh theo mức zoom. Chỉ giữ 2 nhãn quần đảo ở lớp tham chiếu.
+      if(p.island||map.getZoom()>=6)m3MakeLabel(p.name,p.lat,p.lng,!!p.island).addTo(placeLabelLayer);
+    });
+  }
+  function m3TileNotice(msg){
+    let div=$('m3BaseMapNotice');
+    if(!div){div=document.createElement('div');div.id='m3BaseMapNotice';
+      div.className='m3-base-map-notice';$('m3Map').appendChild(div);}
+    div.textContent=msg;div.hidden=!msg;
+  }
+  // Không tải thêm MapLibre / GeoJSON / style vector trong trang Apps Script.
+  // Bản đồ nền KHÔNG có quyền quyết định tuyến nào hợp lệ cho xe tải.
+  function initMap(){
+    if(map){setTimeout(()=>map.invalidateSize(),60);return;}
+    if(!window.L){$('m3Map').textContent='Leaflet chưa được tải; không thể hiển thị bản đồ.';return;}
+    map=L.map('m3Map',{zoomControl:true,preferCanvas:true}).setView([16.5,106.7],6);
+    map.getPane('tilePane').style.filter='grayscale(1) saturate(0)';
+    map.createPane('vnBoundary');map.getPane('vnBoundary').style.zIndex=350;
+    let fallback=false,errors=0,loaded=false;
+    const tiles=L.tileLayer(M3_VN_BASE_TILES,{
+      attribution:'Map tiles &copy; Esri; data: Esri, HERE, Garmin, OpenStreetMap contributors',
+      maxNativeZoom:16,maxZoom:19,updateWhenIdle:true
+    });
+    tiles.on('tileload',()=>{loaded=true;m3TileNotice('');});
+    tiles.on('tileerror',()=>{
+      // Bản đồ có thể lỗi một ô lẻ: chỉ chuyển nền sau nhiều lỗi liên tiếp.
+      if(loaded||fallback||++errors<3)return;
+      fallback=true;map.removeLayer(tiles);
+      const satellite=L.tileLayer(M3_VN_FALLBACK_TILES,{
+        attribution:'Imagery &copy; Esri; data: Esri, Maxar, Earthstar Geographics',
+        maxNativeZoom:19,maxZoom:19,updateWhenIdle:true
+      });
+      satellite.on('tileload',()=>m3TileNotice(''));
+      let errorsSatellite=0;
+      satellite.on('tileerror',()=>{
+        if(++errorsSatellite>=3)m3TileNotice('Không tải được nền bản đồ. Kiểm tra kết nối tới ArcGIS. Dữ liệu phương án M3 vẫn giữ nguyên.');
+      });
+      satellite.addTo(map);m3TileNotice('Nền bản đồ đang chuyển sang ảnh vệ tinh dự phòng…');
+    });
+    tiles.addTo(map);
+    routeLayer=L.layerGroup().addTo(map);
+    markerLayer=L.layerGroup().addTo(map);
+    placeLabelLayer=L.layerGroup().addTo(map);
+    m3DrawVnLabels();map.on('zoomend',m3DrawVnLabels);m3LoadProvince();
+    setTimeout(()=>map.invalidateSize(),100);
+  }
+  // Chỉ vẽ geometry do backend trả từ dịch vụ định tuyến HGV.
+  const PALETTE=['#0a9d73','#2463eb','#e8890c','#8b5cf6','#0ea5c6','#c2410c'];
+  const tripLines={};
+  let drawSerial=0;
+  function decimate(g){return g;}
+  // Vẽ dần đường (hiệu ứng "đang vẽ") rồi giữ nguyên.
+  function growLine(latlngs,opts,layer,ms){
+    const line=L.polyline([],opts).addTo(layer);const n=latlngs.length,t0=performance.now();
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){line.setLatLngs(latlngs);return line;}
+    (function step(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3),c=Math.max(2,Math.floor(n*e));
+      line.setLatLngs(latlngs.slice(0,c));if(k<1&&layer.hasLayer(line))requestAnimationFrame(step);else line.setLatLngs(latlngs);})(t0);
+    return line;
+  }
+  function tripPoints(t,places){
+    const legs=t.chosen.transportLegs||t.chosen.legs||[];
+    const ids=legs.length?[legs[0].fromId,...legs.map(l=>l.toId)]:[t.originId,...(t.chosen.sequence||[]).map(x=>x.id)];
+    const pts=ids.map(id=>places[id]);return {ids,pts:pts.every(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))?pts.map(p=>[p.lat,p.lng]):[]};
+  }
+  function requestTruckRoute(t,force=false){
+    if(!t||!t.chosen||t.chosen.kind!=='ROAD'||!result)return;
+    if(result.roadBasis==='VIETMAP')return;
+    const option=String(t.chosen.optionId), key=routeKey(result.sourceHash,option);
+    if(!force&&Array.isArray(t.chosen.roadGeometry)&&t.chosen.roadGeometry.length>=2){
+      routeCache.set(key,{geometry:t.chosen.roadGeometry,km:t.chosen.apiRoadKm,driveMin:t.chosen.apiDriveMin});
+      return;
+    }
+    if(!force&&routeCache.has(key)){
+      const r=routeCache.get(key);t.chosen.roadGeometry=r.geometry;t.chosen.roadChecked=true;
+      t.chosen.apiRoadKm=r.km;t.chosen.apiDriveMin=r.driveMin;
+      renderMap();saveSelectedForDashboard();m3FitActiveTrip(t.tripId);return;
+    }
+    if(!result.configured||!result.configured.ors){status('Chưa có dịch vụ định tuyến xe tải.');return;}
+    if(!force&&routeAttempted.has(key))return;
+    routeAttempted.add(key);status('Đang kiểm tra hình học tuyến xe tải qua API HGV…');
+    const request=Object.assign(params(false),{tripId:t.tripId});
+    google.script.run.withSuccessHandler(r=>{
+      if(!result||r.optionId&&String(r.optionId)!==String(t.chosen.optionId))return;
+      const active=(result.selected&&result.selected.trips||[]).find(x=>x.tripId===t.tripId);
+      if(!active||!active.chosen||active.chosen.optionId!==t.chosen.optionId)return;
+      if(r.status==='OK'&&Array.isArray(r.geometry)&&r.geometry.length>1){
+        t.chosen.roadGeometry=r.geometry;t.chosen.roadChecked=true;
+        t.chosen.apiRoadKm=r.km;t.chosen.apiDriveMin=r.driveMin;
+        routeCache.set(key,{geometry:r.geometry,km:r.km,driveMin:r.driveMin});
+        renderMap();saveSelectedForDashboard();
+        if(selectedTripId===String(t.tripId)){m3FitActiveTrip(t.tripId);}
+        status('Đã vẽ tuyến đường bộ HGV dự kiến. '+(r.note||'Chưa xác minh điều kiện đường tại thực địa.'));
+      }else{
+        routeErrors.set(key,r.message||'Chưa lấy được tuyến HGV');renderMap();status(r.message||'Chưa lấy được tuyến HGV.',true);
+        openTripDetail(t);
+      }
+    }).withFailureHandler(e=>{
+      routeErrors.set(key,'Không tải được dịch vụ HGV');renderMap();status('Lỗi kiểm tra đường xe tải: '+(e&&e.message||String(e)),true);
+    }).VA_M3_layTuyenXeTai(request);
+  }
+  // Fetch all selected road shapes in batches, once per plan selection; ignore stale responses.
+  function loadSelectedGeometries(){
+    const token=++geometryBatchSerial;
+    if(!result||!result.configured||!result.configured.ors)return;
+    const hash=result.sourceHash, selectedStrategy=strategy;
+    const trips=(result.selected.trips||[]).filter(t=>t.chosen&&t.chosen.kind==='ROAD'&&
+      !(Array.isArray(t.chosen.roadGeometry)&&t.chosen.roadGeometry.length>=2)&&!routeAttempted.has(routeKey(hash,t.chosen.optionId)));
+    const queue=trips.slice();
+    // Mark only sent batches as attempted, so switching plans cannot lose queued requests.
+    function next(){
+      if(token!==geometryBatchSerial||!result||result.sourceHash!==hash||strategy!==selectedStrategy||!queue.length)return;
+      const batch=queue.splice(0,6);batch.forEach(t=>routeAttempted.add(routeKey(hash,t.chosen.optionId)));
+      const request=Object.assign(params(false),{sourceHash:hash,tripIds:batch.map(t=>t.tripId)});
+      google.script.run.withSuccessHandler(res=>{
+        const active=token===geometryBatchSerial&&result&&result.sourceHash===hash&&strategy===selectedStrategy;
+        const seen=new Set();
+        (res.routes||[]).forEach(r=>{
+          const key=routeKey(hash,r.optionId);seen.add(key);
+          if(Array.isArray(r.geometry)&&r.geometry.length>=2){
+            routeCache.set(key,{geometry:r.geometry,km:r.km,driveMin:r.driveMin});routeErrors.delete(key);
+            if(result&&result.sourceHash===hash){const t=result.selected.trips.find(x=>String(x.tripId)===String(r.tripId)&&x.chosen&&x.chosen.optionId===r.optionId);if(t){t.chosen.roadGeometry=r.geometry;t.chosen.roadChecked=true;t.chosen.apiRoadKm=r.km;t.chosen.apiDriveMin=r.driveMin;}}
+          }else routeErrors.set(key,r.error||'Chưa có hình học HGV');
+        });
+        batch.forEach(t=>{const key=routeKey(hash,t.chosen.optionId);if(!seen.has(key))routeAttempted.delete(key);});
+        if(!active){if(result&&result.sourceHash===hash){renderMap();saveSelectedForDashboard();m3UpdateDecision();}return;}
+        renderMap();saveSelectedForDashboard();m3UpdateDecision();
+        next();
+      }).withFailureHandler(e=>{
+        batch.forEach(t=>{const key=routeKey(hash,t.chosen.optionId);routeAttempted.delete(key);routeErrors.set(key,'Không tải được dịch vụ HGV');});
+        if(token!==geometryBatchSerial||!result||result.sourceHash!==hash||strategy!==selectedStrategy)return;
+        renderMap();status('Không tải được tuyến HGV. Có thể thử lại từng chuyến.',true);
+      }).VA_M3_layTuyenPhuongAn(request);
+    }
+    next();
+  }
+  function firstTripRoute(){
+    if(!result)return;
+    const trips=(result.selected&&result.selected.trips)||[];
+    const t=trips.find(x=>String(x.tripId)===String(selectedTripId))||trips.find(x=>x.chosen);
+    if(t&&!t.chosen){openTripDetail(t);return;}
+    if(t){selectedTripId=t.tripId;openTripDetail(t);if(Array.isArray(t.chosen.roadGeometry)&&t.chosen.roadGeometry.length>=2)requestTruckRoute(t);loadSelectedGeometries();m3FitActiveTrip(t.tripId);}
+  }
+  function openTripDetail(t){
+    const el=$('m3MapDetail');el.replaceChildren();
+    if(!t||!t.chosen){el.hidden=true;return;}
+    el.hidden=false;
+    const heading=document.createElement('strong');heading.textContent='Chuyến '+t.tripId+' · '+t.carCount+' ô tô';el.appendChild(heading);
+    if(t.scheduledDepartureMin!=null){const dep=document.createElement('p');
+      const minutes=Number(t.scheduledDepartureMin);const h=String(Math.floor(minutes/60)%24).padStart(2,'0');
+      const m=String(Math.floor(minutes%60)).padStart(2,'0');
+      dep.textContent='Lịch khởi hành đề xuất: '+h+':'+m+' · chỉ là lịch mô phỏng';el.appendChild(dep);}
+
+    const note=document.createElement('p');note.textContent='Bấm tuyến hoặc một điểm trên bản đồ để xem chuyến. Dữ liệu là dự toán, chưa phải vận hành thực tế.';el.appendChild(note);
+    const dl=document.createElement('dl');
+    const row=(k,v)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);};
+    row('Phương tiện',t.vehicleId||'Đối tác / chưa xác định');
+    row('Chi phí',money(t.chosen.costVnd));
+    row('Hành trình',t.chosen.roadKm==null?'Chưa có km đường bộ':fmt(t.chosen.roadKm)+' km '+(result.roadBasis==='VIETMAP'?'(API)':'(OD mô phỏng)'));
+    row('Thời gian',t.chosen.transitMin==null?'—':fmt(t.chosen.transitMin)+' phút');
+    row('Phương thức',t.chosen.modeLabel||t.chosen.kind||'—');dl.dataset.kind='trip';el.appendChild(dl);
+    const seq=t.chosen.sequence||[];
+    const orders=[...new Set(seq.map(s=>String(s.orderId||s.requestId||'').trim()).filter(Boolean))];
+    const l=document.createElement('p');l.className='m3-micro';l.textContent='Đơn liên quan: '+(orders.join(', ')||'Chưa có mã đơn chi tiết trong kế hoạch M2');el.appendChild(l);
+    const stops=document.createElement('p');stops.textContent='Lộ trình: '+[t.originId,...seq.map(s=>s.label||s.id)].join(' → ');el.appendChild(stops);
+    if(t.backhaul){const back=document.createElement('p');back.textContent='Thu gom chiều về từ M2: '+(t.backhaul.returnId||'mã chưa rõ')+' · '+(t.backhaul.qtyCars||'?')+' ô tô';el.appendChild(back);}
+    const flags=t.chosen.warnings||[];if(flags.length)appendTechnicalDetails(el,flags,'Thông tin dữ liệu chuyến');
+    const costs=t.chosen.costBreakdown||{},labelsCost={fixedVnd:'Chi phí cố định',distanceVnd:'Chi phí chạy xe',
+      handlingVnd:'Bốc/dỡ ô tô',tollsVnd:'Phí đường dự toán',waitingVnd:'Chờ',quotedVnd:'Báo giá 3PL'};
+    const breakdown=document.createElement('div');breakdown.className='m3-totalBreak';
+    const items=Object.keys(labelsCost).filter(k=>costs[k]!=null);
+    breakdown.textContent=items.length?'Cơ cấu chi phí: '+items.map(k=>labelsCost[k]+' '+money(costs[k])).join(' · '):
+      'Chưa có bảng tách chi phí cho lựa chọn này.';el.appendChild(breakdown);
+    const mapCandidates=(result.mapChoices||{})[t.tripId]||[];
+    if(mapCandidates.length>1&&strategy!=='BASELINE'&&strategy!=='AI_DISPATCH'&&strategy!=='GUIDED_DISPATCH'&&!disruption){
+      const chooser=document.createElement('div');chooser.className='m3-actions';
+      mapCandidates.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='m3-btn '+(a.optionId===t.chosen.optionId?'':'soft');b.textContent='Tuyến '+(i+1)+' · '+money(a.costVnd);b.disabled=a.optionId===t.chosen.optionId;b.onclick=()=>m3PickMapAlternative(t,a);chooser.appendChild(b);});el.appendChild(chooser);
+    }
+    const alternatives=t.alternatives||[];const blocked=alternatives.filter(x=>!x.feasible);
+    const risk=document.createElement('div');risk.className='m3-routeEvidence';
+    risk.textContent=(blocked.length?'Có '+blocked.length+' lựa chọn của chuyến bị loại do ràng buộc. ':'')+
+      (t.chosen.lateStops?'Cảnh báo '+t.chosen.lateStops+' điểm trễ. ':'')+
+      (result.roadBasis==='VIETMAP'?'Km, thời gian lái và phí đường theo API; chi phí nội bộ là dự toán.':'Chi phí và thời gian theo road_arcs mô phỏng.');
+    el.appendChild(risk);
+    const evidence=document.createElement('div');evidence.className='m3-routeEvidence'+
+      (t.chosen.roadChecked?' ok':'');evidence.id='m3SelectedRoadEvidence';
+    evidence.textContent=t.chosen.roadChecked?'Đã nạp đường từ dịch vụ định tuyến HGV; chưa phải xác nhận pháp lý cho xe lồng.':
+      'Chưa có tuyến HGV từ dịch vụ định tuyến.';
+    el.appendChild(evidence);
+    const trackingNote=document.createElement('p');trackingNote.className='m3-micro';trackingNote.textContent='Đây là lịch trình đề xuất. Sau khi duyệt M3, xác nhận tiến độ từng điểm tại M4.';el.appendChild(trackingNote);
+    if(m3DockActive==='trips')m3RenderTimeline(t);
+    m3UpdateDecision();
+  }
+  function saveSelectedForDashboard(){
+    // Không đưa bản nháp vào màn hình theo dõi M4.
+    try{delete window.VA_DEMO_M3_LAST;sessionStorage.removeItem('VA_M3_ROUTE_FOR_M4_DEMO');}catch(e){}
+  }
+  function m3FitActiveTrip(tripId){
+    if(!map||!tripLines[tripId]||!tripLines[tripId].length)return;
+    const bounds=L.latLngBounds([]);
+    tripLines[tripId].forEach(line=>{try{bounds.extend(line.getBounds());}catch(e){}});
+    if(result&&!m3ShowAllTrips){((result.mapChoices||{})[tripId]||[]).forEach(a=>(a.segments||[]).forEach(s=>m3DecodeChoice(s).forEach(p=>bounds.extend(p))));}
+    if(bounds.isValid())map.fitBounds(bounds,{padding:[55,55],maxZoom:12});
+  }
+  function m3DecodeChoice(s){
+    let i=0,lat=0,lng=0,out=[];if(typeof s!=='string')return [];
+    function part(){let v=0,shift=0,b;do{if(i>=s.length||shift>30)throw Error('Polyline không hợp lệ');b=s.charCodeAt(i++)-63;if(b<0||b>63)throw Error('Polyline không hợp lệ');v|=(b&31)<<shift;shift+=5;}while(b>=32);return v&1?~(v>>1):v>>1;}
+    try{while(i<s.length){lat+=part();lng+=part();if(Math.abs(lat)>9000000||Math.abs(lng)>18000000)return [];out.push([lat/1e5,lng/1e5]);}}catch(e){return [];}
+    return out.length>=2?out:[];
+  }
+  let m3ShowAllTrips=false;
+  function m3HasGeometry(c){return !!(c&&((Array.isArray(c.roadGeometry)&&c.roadGeometry.length>=2)||(c.legs||[]).some(l=>Array.isArray(l.geometry)&&l.geometry.length>=2)));}
+  function m3ShapeSignature(c){return (c.legs||[]).filter(l=>Array.isArray(l.geometry)&&l.geometry.length>=2).map(l=>JSON.stringify(l.geometry.map(p=>[Math.round(p[1]*1e5),Math.round(p[0]*1e5)]))).join('|');}
+  function m3AltSignature(a){return (a.segments||[]).map(s=>JSON.stringify(m3DecodeChoice(s).map(p=>[Math.round(p[0]*1e5),Math.round(p[1]*1e5)]))).join('|');}
+  function m3RenderTripRail(trips){
+    const rail=$('m3TripRail');if(!rail)return;rail.replaceChildren();rail.hidden=!trips.length;
+    const head=document.createElement('header'),title=document.createElement('b'),toggle=document.createElement('button');title.textContent='Chuyến vận tải';toggle.type='button';toggle.textContent=m3ShowAllTrips?'Từng chuyến':'Tất cả';toggle.onclick=()=>{m3ShowAllTrips=!m3ShowAllTrips;renderMap();};head.append(title,toggle);rail.appendChild(head);
+    trips.forEach(t=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(String(t.tripId)===String(selectedTripId)));const name=document.createElement('b');name.textContent=(t.vehicleId||t.chosen?.carrierName||t.tripId)+' · '+t.carCount+' ô tô';const sub=document.createElement('small');const limited=(result.diagnostics?.routeErrors?.[t.tripId]||[]).some(x=>/HTTP 429/.test(x));sub.textContent=t.chosen?[t.originId,...(t.chosen.sequence||[]).map(x=>x.id)].filter((id,i,all)=>!i||id!==all[i-1]).join(' → '):limited?'Chờ giới hạn API':recoveryRunning||autoPendingTimer!==null?'Đang chờ tự lập tuyến':'Chưa xác minh tuyến';const meta=document.createElement('small');meta.textContent=t.chosen?money(t.chosen.costVnd)+' · '+(t.chosen.kind==='3PL_QUOTE'?'Lịch 3PL mô phỏng':m3HasGeometry(t.chosen)?'Có đường API':'Chưa có đường API'):recoveryRunning||autoPendingTimer!==null?'Hệ thống đang khảo sát':'Xem nguyên nhân';const saved=(result.alreadySaved||[]).find(x=>x.status!=='CANCELLED'&&(x.tripIds||[]).includes(String(t.tripId)));if(saved){meta.textContent=saved.status==='APPROVED_SIMULATION_FOR_M4'?'Đã duyệt · xem tuyến đã lưu tại M4':'Đang chờ duyệt';}b.append(name,sub,meta);b.onclick=()=>{if(t.chosen)m3FocusMapTrip(t);else{selectedTripId=String(t.tripId);renderMap();renderOptions();m3ShowResults('options');m3RenderApiStatus();$('m3MapApiStatus')?.scrollIntoView({block:'nearest',behavior:'smooth'});}};rail.appendChild(b);});
+  }
+  let m3InspectionLayer=null;
+  function m3InspectSegment(t,paths){
+    initMap();if(!map)return;
+    if(m3InspectionLayer)m3InspectionLayer.remove();m3InspectionLayer=L.layerGroup().addTo(map);
+    const b=L.latLngBounds([]);paths.forEach((p,i)=>{const shape=m3DecodeChoice(p.encoded);if(shape.length<2)return;
+      const line=L.polyline(shape,{color:'#798a97',weight:9,opacity:.86,dashArray:'8 5',interactive:true}).addTo(m3InspectionLayer);
+      const msg=p.fromId+' → '+p.toId+' · '+fmt(p.km)+' km · '+fmt(p.driveMin)+' phút lái · phí '+(p.tollVnd==null?'chưa có':money(p.tollVnd))+' · '+fmt(p.grossKg)+' kg · chỉ khảo sát chặng';
+      line.bindTooltip(msg);line.on('click',()=>{status(msg);line.openTooltip();});b.extend(line.getBounds());});
+    if(b.isValid())map.fitBounds(b,{padding:[50,50],maxZoom:12});status('Đường xám nét đứt chỉ là ứng viên chặng API; chưa đủ căn cứ chọn cả hành trình.');
+  }
+  // Recovery is a preview only; existing save/approval validation remains authoritative.
+  let recoveryRunning=false,autoPendingTimer=null,autoCooldownRetries=0;
+  function m3AutoCancel(){if(autoPendingTimer!==null){clearTimeout(autoPendingTimer);autoPendingTimer=null;}}
+  function m3AutoEligible(data){return !!(data?.sessionId&&data.sourceType==='M2'&&data.configured?.vietmap&&['BALANCED','COST','TIME'].includes(strategy)&&!disruption&&!aiOffsets.length&&!Object.keys(overrides).length&&data.diagnostics?.autoPending?.eligible>0&&!data.diagnostics.autoPending.fatal&&!(data.alreadySaved||[]).some(x=>x.status==='NEEDS_VERIFICATION'));}
+  function m3QueueAuto(data){
+    m3AutoCancel();if(!m3AutoEligible(data))return;const token=serial,session=data.sessionId,cool=Number(data.diagnostics.apiCooldownUntil)||0,delay=Math.max(250,cool-Date.now()+250);
+    if(delay>120000||(delay>1000&&autoCooldownRetries>=1)){status('VIETMAP đang giới hạn; tự lập tuyến tạm dừng. Kiểm tra lại sau khi hết thời gian chờ.',true);return;}
+    status(delay>1000?'VIETMAP đang giới hạn; tự thử lại sau thời gian chờ.':'Đang tự lập tuyến · còn '+data.diagnostics.autoPending.remaining+' chuyến…');
+    if(delay>1000)autoCooldownRetries++;
+    autoPendingTimer=setTimeout(()=>{autoPendingTimer=null;if(token!==serial||result?.sessionId!==session||!m3AutoEligible(result)||!$('m3App').getClientRects().length){m3UpdateDecision();return;}m3ContinuePending(true);},delay);renderOptions();renderMap();m3UpdateDecision();
+  }
+  function m3RecoveryReason(diag,tripId){
+    const why=(diag.routeErrors||{})[tripId]||[],joined=why.join(' | '),last=diag.lastApiError||'';
+    if(/HTTP 429|cooldown|giới hạn tần suất/i.test(joined)||Number(diag.apiCooldownUntil)>Date.now())return {label:'API đang giới hạn lượt gọi',advice:'Chờ hết giới hạn rồi khảo sát lại. Chưa thể kết luận tuyến không khả thi.'};
+    if(/HTTP (401|403|5[0-9][0-9])|timeout|quá thời gian|lỗi kết nối|thiếu phí|thiếu km|hình học lỗi|ngân sách API|ngân sách tìm kiếm|giới hạn/i.test(joined)||(!joined&&diag.apiLimited))return {label:'Chưa xác minh đầy đủ dữ liệu/API',advice:'Kiểm tra API hoặc mở rộng khảo sát trong giới hạn. Không coi đây là đường cấm.'};
+    if(/POINT_IN_RESTRICTED_ZONE|cung bị cấm/i.test(joined))return {label:'Điểm/cung bị hạn chế',advice:'Thử đường và giờ xuất phát khác trong ca đã khai báo; xác minh cổng giao nếu vẫn bị chặn.'};
+    if(/chiều về|thu hồi/i.test(joined))return {label:'Ràng buộc hàng thu hồi',advice:'Kiểm tra khung nhận/trả hàng; nếu không phù hợp, điều phối viên cần phân bổ lại tại M2. Không tự bỏ đơn đã giữ.'};
+    if(/quá hạn|hạn bàn giao|khung giao nhận/i.test(joined))return {label:'Hạn giao hoặc khung nhận hàng',advice:'Thử thứ tự giao/giờ xuất phát khác; nếu vẫn trễ, lập lại phương tiện hoặc lịch giao tại M2.'};
+    if(/ca tài xế|giờ lái|ngoài ca|ca nhiều ngày|bảo dưỡng/i.test(joined))return {label:'Lịch xe hoặc tài xế',advice:'Khảo sát trong ca hợp lệ; không tăng giờ lái hoặc bỏ qua bảo dưỡng.'};
+    if(/sức chứa|tải trọng|khối lượng|3PL/i.test(joined))return {label:'Năng lực phương tiện hoặc 3PL',advice:'Kiểm tra lại loại xe, tải và báo giá ở M2.'};
+    if(/thiếu|không khớp|không hợp lệ/i.test(joined))return {label:'Dữ liệu cần xác minh',advice:'Bổ sung trường bị thiếu trước khi phê duyệt.'};
+    const stats=(diag.feasibleOptionsByTrip||[]).find(x=>String(x.tripId)===String(tripId));if(stats?.feasible>0)return {label:'Có tuyến ứng viên nhưng chưa thể chọn',advice:'Kiểm tra ngân sách hoặc xung đột lịch nguồn lực.'};
+    return {label:'Chưa xác minh được tuyến',advice:'Tiếp tục khảo sát; chưa kết luận không có đường.'};
+  }
+  function m3Recover(t,ai){
+    if(recoveryRunning||autoPendingTimer!==null||!result||!result.sessionId||t.chosen||!['BALANCED','COST','TIME'].includes(strategy))return;
+    if((result.alreadySaved||[]).some(x=>x.status!=='CANCELLED'&&(x.tripIds||[]).includes(String(t.tripId))))return;
+    const old=result.selected.summary,oldCovered=result.selected.trips.filter(x=>x.chosen?.feasible).length,trip=String(t.tripId),req=params(false),id=++serial;
+    req.overrides={};if(ai){req.aiBoostTripId=trip;req.recoverBlocked=true;}else req.focusTripId=trip;
+    recoveryRunning=true;busy(true);status(ai?'Đang khảo sát ứng viên có AI hỗ trợ…':'Đang mở rộng tìm tuyến và lịch hợp lệ…');
+    document.querySelectorAll('[data-m3-recovery]').forEach(b=>b.disabled=true);
+    google.script.run.withSuccessHandler(data=>{if(id!==serial)return;recoveryRunning=false;busy(false);
+      try{overrides={};selectedTripId=trip;hydrateRoutes(data,false);applyResult(data);const next=data.selected.trips.find(x=>String(x.tripId)===trip),r=ai?data.diagnostics?.aiBoost:null;
+        const covered=data.selected.trips.filter(x=>x.chosen?.feasible).length;let msg=(next?.chosen?.feasible?'Đã tìm được ứng viên khả thi cho chuyến.':'Chưa tìm được ứng viên khả thi; giữ nguyên ràng buộc.')+' Phạm vi phục vụ: '+oldCovered+' → '+covered+' chuyến.';
+        if(r)msg+=' Gemini: '+(r.aiStatus||r.status)+'; thử '+(r.aiAttempted||0)+' ứng viên AI, '+(r.ruleAttempted||0)+' ứng viên theo quy tắc.';
+        if(oldCovered===covered&&oldCovered===data.selected.trips.length&&!old.overBudget&&!data.selected.summary.overBudget)msg+=' Chi phí: '+money(old.costVnd)+' → '+money(data.selected.summary.costVnd)+'.';
+        else msg+=' Không so sánh tiết kiệm trên hai phạm vi phục vụ khác nhau.';
+        if(next?.chosen){m3FocusMapTrip(next);m3ShowResults('options');}else m3ShowResults('options');
+        m3RenderApiStatus();$('m3MapApiStatus').prepend(document.createTextNode(msg+' '));status(msg,!next?.chosen?.feasible);
+      }catch(e){status('Không hiển thị được kết quả khảo sát: '+e.message,true);}
+    }).withFailureHandler(e=>{if(id!==serial)return;recoveryRunning=false;busy(false);m3RenderApiStatus();status('Chưa thể khảo sát lại: '+(e.message||String(e)),true);}).VA_M3_xemTruoc(req);
+  }
+  function m3RecoveryControls(el,t){
+    if(!result||!t||t.chosen)return;
+    const diag=result.diagnostics||{},why=m3RecoveryReason(diag,t.tripId),note=document.createElement('p');note.className='m3-sub';note.textContent=why.advice;el.appendChild(note);
+    if((result.alreadySaved||[]).some(x=>x.status!=='CANCELLED'&&(x.tripIds||[]).includes(String(t.tripId))))return;
+    const ordinary=result.sourceType==='M2'&&['BALANCED','COST','TIME'].includes(strategy)&&!disruption;
+    if(!ordinary)return;
+    if(!t.vehicleId){const p=document.createElement('p');p.textContent='Chuyến thuê ngoài: kiểm tra lại báo giá và lịch tại M2.';el.appendChild(p);return;}
+    const cool=Number(diag.apiCooldownUntil)>Date.now(),valid=!!result.sessionId;
+    function button(label,fn,disabled){const b=document.createElement('button');b.type='button';b.className='m3-btn outline';b.dataset.m3Recovery='1';b.textContent=label;b.disabled=!!disabled||recoveryRunning||autoPendingTimer!==null;b.onclick=fn;el.appendChild(b);return b;}
+    if(valid){button('AI đề xuất khắc phục',()=>m3Recover(t,true),cool||(result.boostedTripIds||[]).includes(String(t.tripId)));
+      if(result.configured?.vietmap)button('Mở rộng tìm tuyến',()=>m3Recover(t,false),cool||(result.expandedTripIds||[]).includes(String(t.tripId)));}
+    else{const p=document.createElement('p');p.textContent='Tạo phương án mới để có phiên tuyến còn hiệu lực.';el.appendChild(p);}
+    button('Sàng lọc xe thay thế từ M2',ev=>{const btn=ev.currentTarget;btn.disabled=true;const id=serial,plan=result.planId,out=document.createElement('div');out.textContent='Đang kiểm tra nguồn lực M2…';el.appendChild(out);
+      google.script.run.withSuccessHandler(r=>{if(id!==serial||result?.planId!==plan)return;btn.disabled=false;out.replaceChildren();const p=document.createElement('p');p.textContent=r.message||'Kết quả sơ bộ';out.appendChild(p);(r.items||[]).forEach(v=>{const row=document.createElement('p');row.textContent=v.vehicleId+' · '+v.typeId+' · '+v.driverId+' · '+v.slots+' chỗ · '+fmt(v.payloadKg)+' kg';out.appendChild(row);});const hint=document.createElement('p');hint.textContent='Chưa đổi xe hay giải phóng giữ chỗ. Nếu cần đổi nguồn lực, xử lý kế hoạch tại M2 rồi tính lại M3.';out.appendChild(hint);}).withFailureHandler(e=>{if(id===serial){btn.disabled=false;out.textContent=e.message||String(e);}}).VA_M2_khaoSatXeThayThe({planId:plan,tripId:t.tripId});},false);
+  }
+  function m3RenderApiStatus(){
+    const el=$('m3MapApiStatus');if(!el||!result)return;el.replaceChildren();
+    const t=(result.selected?.trips||[]).find(x=>String(x.tripId)===String(selectedTripId))||result.selected?.trips?.[0];
+    const cfg=result.configured||{},diag=result.diagnostics||{};
+    if(t?.chosen?.kind==='3PL_QUOTE'){const note=document.createElement('div');note.textContent=(t.chosen.carrierName||t.chosen.carrierId||'3PL')+' · lịch/cước mô phỏng; hành trình xe đối tác chưa được chia sẻ.';el.appendChild(note);return;}
+    let message=!cfg.vietmap&&!cfg.ors?'Chưa cấu hình API định tuyến xe tải.':cfg.vietmap&&diag.missingTruckTypes?.length?'Thiếu tổng khối lượng xe: '+diag.missingTruckTypes.join(', ')+'.':t&&m3HasGeometry(t.chosen)?'Có đường từ API.':(diag.routeErrors?.[t?.tripId]||[]).find(x=>/VIETMAP|API|tọa độ|khối lượng/i.test(x))||(t?.chosen&&routeErrors.get(routeKey(result.sourceHash,t.chosen.optionId)))||diag.lastApiError||'Chưa nhận được hình học đường bộ.';
+    if(result.roadBasis==='OD')message+=' Chi phí/ETA đang dùng OD mô phỏng.';
+    const span=document.createElement('div');span.textContent=t&&!t.chosen?m3RecoveryReason(diag,t.tripId).label:message;el.appendChild(span);
+    if(t&&!t.chosen&&message!==span.textContent){appendTechnicalDetails(el,[message],'Chi tiết kiểm tra');}
+    if(t&&cfg.vietmap){
+      const tech=document.createElement('details');const caption=document.createElement('summary');caption.textContent='Chi tiết đường và dữ liệu API';tech.appendChild(caption);el.appendChild(tech);
+      const choices=(result.mapChoices||{})[t.tripId]||[], stat=(diag.feasibleOptionsByTrip||[]).find(x=>String(x.tripId)===String(t.tripId));
+      const info=document.createElement('div');const q=(diag.routeSearchAudit||[]).find(x=>String(x.tripId)===String(t.tripId));const observed=(q?.queries||[]).map(x=>x.result.audit).filter(Boolean);const maxReturned=observed.length?Math.max(...observed.map(x=>x.returned)):null;info.textContent=choices.length>1?(choices.length-1)+' tuyến thay thế · bấm đường xám':diag.apiLimited?'Khảo sát bị giới hạn.':maxReturned===1?'API trả tối đa 1 đường/chặng.':maxReturned>1?'API có đường khác; chưa có hành trình thay thế đủ điều kiện.':'Chưa có tuyến thay thế khả thi.';tech.appendChild(info);
+      const traffic=Array.from(new Set((t.chosen?.legs||[]).flatMap(l=>l.trafficLevels||[])));
+      if(traffic.includes('heavy')||traffic.includes('severe')){const d=document.createElement('div');d.textContent='API có đoạn ùn tắc cao; chưa xác nhận theo ngày kế hoạch.';tech.appendChild(d);}
+      const segmentGroups=(result.segmentChoices||{})[t.tripId]||{};
+      const legs=t.chosen?.legs||[];if(legs.some(l=>l.weightBasis)){const v=document.createElement('div');v.textContent=legs.some(l=>l.weightBasis==='FIXED_SCENARIO_NOT_ACTUAL_WEIGHT')?'Khối lượng API: cố định theo kịch bản, chưa có tareKg/auxKg.':'Khối lượng API: tính theo hàng từng chặng.';tech.appendChild(v);}
+      Object.keys(segmentGroups).forEach(k=>{const paths=segmentGroups[k];if(!paths.length||paths.length===1&&paths[0].tollVnd!=null&&t.chosen)return;
+        const b=document.createElement('button');b.type='button';b.className='m3-btn outline';b.textContent='Xem đường theo chặng '+k.replace('>',' → ')+' ('+paths.length+' đường API)';b.onclick=()=>m3InspectSegment(t,paths);tech.appendChild(b);});
+      const rateLimited=[...(diag.routeErrors?.[t.tripId]||[]),diag.lastApiError||''].some(x=>/HTTP 429/.test(x));
+      if(rateLimited&&!t.chosen){const msg=document.createElement('p');msg.textContent='API giới hạn tần suất. Không kết luận đường không khả thi. Có thể tạo lại phương án sau thời gian chờ.';tech.appendChild(msg);}
+
+      if(t.chosen&&['BALANCED','COST','TIME'].includes(strategy)&&!disruption){
+        const active=m3ShapeSignature(t.chosen);
+        choices.forEach((a,i)=>{const same=a.optionId===t.chosen.optionId||!!active&&m3AltSignature(a)===active;
+          const b=document.createElement('button');b.type='button';b.className='m3-btn soft';b.style.display='block';b.style.width='100%';b.style.textAlign='left';b.disabled=same;
+          b.textContent=(same?'Đang chọn':'Tuyến '+(i+1))+' · '+money(a.costVnd)+' · '+fmt(a.roadKm)+' km · '+fmt(a.transitMin)+' phút';b.onclick=()=>m3PickMapAlternative(t,a);tech.appendChild(b);});
+      }
+      if(!t.chosen){const why=(diag.routeErrors||{})[t.tripId]||[];
+        if(why.some(x=>/POINT_IN_RESTRICTED_ZONE/.test(x))){const text=document.createElement('p');text.className='m3-sub';text.textContent='API báo điểm trong vùng hạn chế; chưa xác định do giờ, tải hay tọa độ. Đã xét trong phạm vi ca và ngân sách tìm kiếm; xác minh cổng giao nếu vẫn bị từ chối.';tech.appendChild(text);
+        }
+        appendTechnicalDetails(tech,why.length?why:['Không tìm được ứng viên hoàn chỉnh trong phạm vi khảo sát.'],rateLimited?'Lý do chưa xác minh tuyến':'Lý do chưa tìm được tuyến');const det=tech.querySelector('details');if(det)det.open=false;}
+    }
+    if(t&&!t.chosen)m3RecoveryControls(el,t);
+    if(!cfg.vietmap||!t||!m3HasGeometry(t.chosen)){
+      const b=document.createElement('button');b.type='button';b.className='m3-btn soft';b.textContent=cfg.ors&&!cfg.vietmap?'Tải đường HGV':'Kiểm tra API';
+      b.onclick=()=>{if(cfg.ors&&!cfg.vietmap&&t?.chosen){requestTruckRoute(t,true);return;}if(result.sourceType==='READY_DISPATCH'){status('Kiểm tra cấu hình API trong Cài đặt hệ thống; phép thử trực tiếp yêu cầu kế hoạch M2.',true);return;}b.disabled=true;b.textContent='Đang kiểm tra…';google.script.run.withSuccessHandler(r=>{b.disabled=false;b.textContent='Kiểm tra API';const msg=r.status==='OK'?'API trả '+r.paths.length+' tuyến có đủ hình học và phí. Bấm Tạo phương án để tính lại.':r.status==='MISSING_VIETMAP_KEY'?'Chưa cấu hình M3_VIETMAP_API_KEY.':(r.error||r.status);span.textContent=msg+' · '+(r.calls??0)+' request mới'+(r.httpStatus?' · HTTP '+r.httpStatus:'')+(r.cacheHits?' · kết quả cache':'')+(r.status==='API_RATE_LIMITED'&&!r.calls?' · chưa gửi request do cooldown':'');}).withFailureHandler(e=>{b.disabled=false;b.textContent='Kiểm tra API';span.textContent='Không kiểm tra được: '+(e.message||String(e));}).VA_M3_kiemTraAPIThuc(result.planId,t?.tripId||'');};el.appendChild(b);
+    }
+  }
+  function m3MapIssue(){
+    if(!result)return '';
+    if(!result.configured?.vietmap&&!result.configured?.ors)return 'Chưa cấu hình API định tuyến xe tải.';
+    if(result.configured?.vietmap&&result.diagnostics?.missingTruckTypes?.length)return 'Thiếu tổng khối lượng xe: '+result.diagnostics.missingTruckTypes.join(', ')+'.';
+    return (result.diagnostics?.routeErrors?.[selectedTripId]||[]).find(x=>/VIETMAP|API|tọa độ|khối lượng/i.test(x))||result.diagnostics?.lastApiError||'Chưa nhận được hình học tuyến từ API.';
+  }
+  function m3FocusMapTrip(t){
+    if(!t.chosen){selectedTripId=String(t.tripId);renderMap(false);renderOptions();m3ShowResults('options');m3RenderApiStatus();return;}
+    selectedTripId=String(t.tripId);renderMap(false);openTripDetail(t);requestTruckRoute(t);m3FitActiveTrip(t.tripId);m3AfterTripClick(t);
+  }
+  function m3PickMapAlternative(t,a){
+    if(!result||!a||strategy==='BASELINE'||strategy==='AI_DISPATCH'||strategy==='GUIDED_DISPATCH'||disruption)return;
+    if(t.chosen?.optionId===a.optionId){m3FocusMapTrip(t);return;}
+    if(result.roadBasis==='VIETMAP'&&!result.sessionId){status('Phiên tuyến không còn; tạo lại phương án.',true);return;}
+    selectedTripId=String(t.tripId);overrides[t.tripId]=a.optionId;fetchPreview(false,true);
+  }
+  function renderMap(refit=true){
+    initMap();if(!map||!result)return;
+    ++drawSerial;
+    if(m3InspectionLayer){m3InspectionLayer.remove();m3InspectionLayer=null;}
+    
+    markerLayer.clearLayers();routeLayer.clearLayers();Object.keys(tripLines).forEach(k=>delete tripLines[k]);
+    const places={};(result.locations||[]).forEach(p=>{places[p.id]=p;});
+    const allTrips=(result.selected&&result.selected.trips)||[],fit=[];
+    const activeTrip=allTrips.find(t=>String(t.tripId)===String(selectedTripId))||allTrips.find(t=>t.chosen)||allTrips[0];
+    if(activeTrip)selectedTripId=String(activeTrip.tripId);
+    const trips=m3ShowAllTrips?allTrips:(activeTrip?[activeTrip]:allTrips);
+    m3RenderTripRail(allTrips);m3RenderApiStatus();
+    let drawn=0,pending=0,failed=0,reference=0,roads=0;
+    function badge(){
+      $('m3MapBadge').textContent=roads?drawn+'/'+roads+' tuyến HGV':'Chưa xác minh tuyến đường bộ';
+      $('m3MapBadge').className='m3-pill';
+      const note=$('m3MapNote');note.textContent=failed||reference?m3MapIssue():result.roadBasis==='VIETMAP'?'':'Chi phí theo OD mô phỏng.';note.hidden=!note.textContent;
+    }
+    function fitMap(){const b=L.latLngBounds(fit);Object.values(tripLines).forEach(a=>a.forEach(l=>{try{b.extend(l.getBounds());}catch(e){}}));if(b.isValid())map.fitBounds(b,{padding:[34,34],maxZoom:11});}
+    // Alternative geometry belongs to the selected trip only. Draw behind the active route.
+    const active=trips.find(t=>t.chosen&&String(t.tripId)===String(selectedTripId));
+    if(active&&strategy!=='BASELINE'&&strategy!=='AI_DISPATCH'&&strategy!=='GUIDED_DISPATCH'&&!disruption){
+      const choices=(result.mapChoices||{})[active.tripId]||[];
+      const activeSignature=m3ShapeSignature(active.chosen);
+      choices.filter(a=>a.optionId!==active.chosen.optionId&&(!activeSignature||m3AltSignature(a)!==activeSignature)).forEach(a=>{
+        (a.segments||[]).forEach(encoded=>{const shape=m3DecodeChoice(encoded);if(shape.length<2)return;
+          const line=L.polyline(shape,{color:'#8899A1',weight:12,opacity:.75,interactive:true,bubblingMouseEvents:false}).addTo(routeLayer);
+          line.bindTooltip('Tuyến thay thế · '+money(a.costVnd)+' · '+fmt(a.roadKm)+' km · hoàn tất TB '+m3ArrivalLabel(a.deliveryMeanMin)+((a.trafficLevels||[]).some(x=>x==='heavy'||x==='severe')?' · API có đoạn ùn tắc cao':''));
+          line.on('mouseover',()=>line.setStyle({color:'#628AAB',weight:9,opacity:1}));
+          line.on('mouseout',()=>line.setStyle({color:'#8899A1',weight:12,opacity:.75}));
+          line.on('click',()=>m3PickMapAlternative(active,a));
+          line.getLatLngs().forEach(p=>fit.push(p));
+        });
+      });
+    }
+    if(active&&strategy!=='BASELINE'&&strategy!=='AI_DISPATCH'&&strategy!=='GUIDED_DISPATCH'&&!disruption){
+      const full=(result.mapChoices||{})[active.tripId]||[],known=new Set(full.flatMap(a=>a.segments||[]));
+      const currentShapes=new Set((active.chosen.legs||[]).map(l=>l.shapeHash).filter(Boolean));
+      const candidates=(result.segmentChoices||{})[active.tripId]||{};
+      Object.values(candidates).flat().forEach(p=>{
+        if(!p.encoded||known.has(p.encoded)||currentShapes.has(p.shapeHash))return;
+        known.add(p.encoded);const shape=m3DecodeChoice(p.encoded);if(shape.length<2)return;
+        const line=L.polyline(shape,{color:'#9aa6aa',weight:8,opacity:.65,dashArray:'5 7',interactive:true,bubblingMouseEvents:false}).addTo(routeLayer);
+        const msg=p.fromId+' → '+p.toId+' · '+fmt(p.km)+' km · '+fmt(p.driveMin)+' phút · chưa xác minh cả chuyến';
+        line.bindTooltip(msg);line.on('click',()=>{line.openTooltip();status(msg);});shape.forEach(pt=>fit.push(pt));
+      });
+    }
+    trips.forEach((t,ti)=>{
+      if(!t.chosen){const groups=(result.segmentChoices||{})[t.tripId]||{};const ids=new Set([t.originId]);Object.values(groups).forEach(a=>a.forEach(p=>{ids.add(p.fromId);ids.add(p.toId);}));ids.forEach(id=>{const p=places[id];if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)){fit.push([p.lat,p.lng]);L.circleMarker([p.lat,p.lng],{radius:7,color:'#6b7f79',fillOpacity:.6}).bindTooltip(p.name||id).addTo(markerLayer);}});return;}
+      const color=String(t.tripId)===String(selectedTripId)?'#078a63':PALETTE[ti%PALETTE.length],tp=tripPoints(t,places),lines=tripLines[t.tripId]=[];
+      fit.push(...tp.pts);
+      const markerIds=[t.originId,...(t.chosen.sequence||[]).map(x=>x.id),...tp.ids];
+      [...new Set(markerIds)].forEach((id,i)=>{const p=places[id];if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lng))return;
+        if(i===0)L.circleMarker([p.lat,p.lng],{radius:9,color:'#fff',weight:3,fillColor:color,fillOpacity:1}).bindTooltip('Xuất phát · '+(p.name||id)).on('click',()=>m3FocusMapTrip(t)).addTo(markerLayer);
+        else L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="m3-num" style="border-color:'+color+'">'+i+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(i+'. '+(p.name||id)).on('click',()=>m3FocusMapTrip(t)).addTo(markerLayer);
+      });
+      function drawRoad(pts,geometry){
+        roads++;
+        if(Array.isArray(geometry)&&geometry.length>=2){
+          const latlngs=geometry.map(x=>[Number(x[1]),Number(x[0])]);
+          const ln=L.polyline(latlngs,{color,weight:7,opacity:.95,interactive:true,bubblingMouseEvents:false}).addTo(routeLayer);
+          ln.on('click',()=>m3FocusMapTrip(t));
+          ln.bindTooltip('Đường HGV từ dịch vụ định tuyến · cần đối chiếu giới hạn xe');
+          lines.push(ln);drawn++;
+        }else{
+          failed++;
+          // No synthetic line; only known markers remain clickable.
+          const key=routeKey(result.sourceHash,t.chosen.optionId);
+          if(routeErrors.has(key)&&String(t.tripId)===String(selectedTripId))status(routeErrors.get(key),true);
+        }
+      }
+      if(t.chosen.kind==='ROAD'){
+        if(result.roadBasis==='VIETMAP'&&!(Array.isArray(t.chosen.roadGeometry)&&t.chosen.roadGeometry.length>=2)){(t.chosen.legs||[]).forEach(l=>{const pts=[l.fromId,l.toId].map(id=>places[id]).filter(Boolean).map(p=>[p.lat,p.lng]);drawRoad(pts,l.geometry);});}
+        else drawRoad(tp.pts,t.chosen.roadGeometry);return;}
+      (t.chosen.transportLegs||t.chosen.legs||[]).forEach(l=>{
+        const pts=[l.fromId,l.toId].map(id=>places[id]).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map(p=>[p.lat,p.lng]);if(pts.length!==2)return;
+        if(l.mode==='ROAD')drawRoad(pts,l.geometry);
+        else{reference++; /* no geometry: no synthetic rail/sea line */ }
+      });
+    });
+    badge();if(refit)fitMap();openTripDetail(trips.find(t=>String(t.tripId)===String(selectedTripId)));setTimeout(()=>map.invalidateSize(),90);
+  }
+  // Bấm vào thẻ chuyến -> zoom tới tuyến của chuyến đó.
+  document.addEventListener('click',e=>{const box=e.target.closest&&e.target.closest('#m3App .m3-trip[data-trip]');if(!box||e.target.closest('select,button'))return;
+    const tid=box.getAttribute('data-trip');selectedTripId=tid;const target=(result&&result.selected&&result.selected.trips||[]).find(t=>t.tripId===tid);openTripDetail(target);requestTruckRoute(target);m3AfterTripClick(target);
+    const arr=tripLines[tid];if(!arr||!arr.length||!map)return;
+    const b=L.latLngBounds([]);arr.forEach(l=>{try{b.extend(l.getBounds());}catch(x){}});if(b.isValid())map.fitBounds(b,{padding:[40,40],maxZoom:12});
+    document.querySelectorAll('#m3App .m3-trip').forEach(x=>x.classList.toggle('hot',x===box));});
+  function updateReviewSummary(){
+    if(!result)return;
+    const draft=(result.alreadySaved||[]).find(x=>x.status==='NEEDS_VERIFICATION');
+    if(draft?.scope==='TRIP'){$('m3CarrierWrap').hidden=true;$('m3BudgetReasonWrap').hidden=true;$('m3ReviewSummary').textContent='Duyệt riêng chuyến '+draft.tripIds.join(', ')+' · '+money(draft.costVnd)+' · các chuyến khác không chuyển M4. Kết quả chỉ là mô phỏng.';return;}
+    const s=result.selected.summary;
+    const special=result.selected.trips.some(t=>t.chosen&&(
+      t.chosen.kind!=='ROAD'||!t.vehicleId));
+    const over=!!s.overBudget;
+    $('m3CarrierWrap').hidden=!special;
+    $('m3BudgetReasonWrap').hidden=!over;
+    if(special||over)$('m3ExtraDocs').open=true;
+    $('m3ReviewSummary').textContent=
+      'Phương án '+(labels[strategy]||strategy)+' · '+
+      s.coveredTrips+'/'+s.tripCount+' chuyến · '+money(s.costVnd)+'. '+
+      (s.unroutable||s.lateStops?
+        'Chưa đủ điều kiện duyệt toàn bộ; có thể xét riêng chuyến đủ điều kiện. ':
+        'Đã qua kiểm tra logic mô phỏng. ')+
+      (special?'3PL/đa phương thức đang ở chế độ mô phỏng. ':'')+
+      (over?'Vượt ngân sách: cần chọn lại phương án. ':'')+
+      'Chưa xác minh điều kiện vận hành thực tế.';
+  }
+  function appendTechnicalDetails(parent,notes,label){
+    if(!notes.length)return;
+    const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
+    details.className='m3-tableDetails';summary.textContent=label;body.className='m3-micro';body.style.whiteSpace='pre-wrap';body.textContent=notes.join('\n');details.append(summary,body);parent.appendChild(details);
+  }
+  function renderDataNotes(){
+    const el=$('m3Alerts');el.replaceChildren();el.classList.remove('m3-alert');
+    const notes=(result.warnings||[]).filter(x=>!/^M2-[^:]+:/.test(x));
+    if(result.selected.summary.costComplete===false){const costNote=document.createElement('p');costNote.textContent='Các số tiền hiện là chi phí đã biết; thiếu phụ phí nhiều ngày. Chưa thể kết luận tiết kiệm tổng chi phí.';el.appendChild(costNote);}
+    if(result.etaModel){const eta=document.createElement('p');eta.className='m3-micro';eta.textContent=result.etaModel.message+(result.etaModel.modelId?' Mô hình: '+result.etaModel.modelId:'');el.appendChild(eta);}
+    const f=result.diagnostics?.fleetPareto;if(f&&f.searchTruncated)notes.unshift('Tìm kiếm có giới hạn.');
+    const blocked=(result.selected.trips||[]).filter(t=>!t.chosen);
+    if(blocked.length){const msg=document.createElement('p');msg.className='m3-micro';msg.textContent=blocked.length+' chuyến chưa xác minh được tuyến; chưa thể duyệt.';el.appendChild(msg);}
+    blocked.forEach(t=>{const reasons=result.diagnostics?.routeErrors?.[t.tripId]||[];notes.push(t.tripId+': '+(reasons.join('; ')||'Không có ứng viên khả thi'));});
+    appendTechnicalDetails(el,notes,'Thông tin dữ liệu ('+notes.length+')');el.hidden=!notes.length&&!blocked.length&&!result.etaModel;
+  }
+  function applyResult(data){
+    if(!data||data.status!=='OK')throw Error('Dữ liệu M3 không hợp lệ');
+    const table=$('m3Compare').closest('details');if(table)table.hidden=false;const nav=$('m3ResultDock')?.querySelector('.m3-dockNav');if(nav)nav.hidden=false;
+    result=data;$('m3SaveStatus').hidden=true;$('m3SaveStatus').textContent='';if(data.baseline&&!(data.variants||[]).some(x=>x.strategy==='BASELINE'))data.variants.unshift(data.baseline);
+    const report=$('m3AlgorithmReport');report.replaceChildren();report.hidden=!data.algorithmBenchmark;
+    if(data.algorithmBenchmark){const title=document.createElement('h3');title.textContent='So sánh thuật toán — cùng mục tiêu chi phí';report.appendChild(title);data.algorithmBenchmark.rows.forEach(r=>{const line=document.createElement('p');line.textContent=r.algorithm+': '+(r.complete?money(r.costVnd):'Chưa có lời giải đầy đủ')+' · '+r.certificate;report.appendChild(line);});const note=document.createElement('p');note.textContent=data.algorithmBenchmark.note;report.appendChild(note);}
+    strategy=data.selectedStrategy;$('m3RouteCheck').disabled=false;$('m3RouteCheck').hidden=data.roadBasis==='VIETMAP';$('m3RouteCheck').textContent='Làm mới tuyến (API)';renderOptions();renderBeforeAfter();renderTable();renderTrips();renderSummary();renderMap();renderOptions();saveSelectedForDashboard();
+    m3UpdateDecision();
+    $('m3Save').disabled=!!(data.roadBasis==='VIETMAP'&&!data.sessionId||data.sourceType==='READY_DISPATCH'||(strategy==='AI_DISPATCH'||strategy==='GUIDED_DISPATCH'||!!disruption)||data.selected.summary.unroutable||data.selected.summary.overBudget);
+    const active=(data.alreadySaved||[]).find(x=>x.status==='NEEDS_VERIFICATION');
+    savedId=active?active.id:'';
+    $('m3Review').hidden=!(active&&active.status==='NEEDS_VERIFICATION');
+    $('m3SavedInfo').textContent=active?'Bản M3 '+active.id+' · '+(active.scope==='TRIP'?'Riêng chuyến '+active.tripIds.join(', '):'Toàn kế hoạch')+' · chờ duyệt':'';
+    if(active)$('m3Save').disabled=true;
+    $('m3SimulationAck').checked=false;
+    updateReviewSummary();
+    m3AfterPreviewUI();
+    $('m3TripsTag').textContent=data.selected.trips.length+' chuyến';
+    renderDataNotes();
+    status(data.roadBasis==='VIETMAP'?'VIETMAP · '+(data.diagnostics.apiCalls||0)+' lượt'+(data.diagnostics.apiLimited?' · tìm kiếm giới hạn':'')+(data.diagnostics.distinctPlans===1?' · cùng lời giải':''):'OD mô phỏng · '+(data.configured?.ors?'ORS chỉ cung cấp hình học':'chưa có API xe tải'));
+    if(data.selected.summary.unroutable&&data.roadBasis==='VIETMAP')status(m3MapIssue(),true);m3UpdateDecision();
+  }
+  // Đổi thẻ phương án: cập nhật lập tức bảng và bản đồ từ dữ liệu đã tính.
+  // Nếu thiếu hình học API, gửi yêu cầu định tuyến đúng phương án mới ở nền.
+  function selectStrategy(next){
+    if(!result)return;
+    const picked=(result.variants||[]).find(v=>v.strategy===next);
+    if(!picked)return;
+    ++serial;busy(false);strategy=next;overrides={};savingId='';
+    result.selected=picked;
+    result.selectedStrategy=next;
+    // Trả lại hình học của tuyến đã xác minh trước đó, tránh gọi API lặp.
+    (picked.trips||[]).forEach(t=>{
+      const c=t.chosen;
+      if(!c||c.kind!=='ROAD')return;
+      const cached=routeCache.get(routeKey(result.sourceHash,c.optionId));
+      if(cached){
+        c.roadGeometry=cached.geometry;
+        c.apiRoadKm=cached.km;
+        c.apiDriveMin=cached.driveMin;
+        c.roadChecked=true;
+      }
+    });
+    renderOptions();renderBeforeAfter();renderTable();renderTrips();renderSummary();renderMap();renderOptions();saveSelectedForDashboard();renderDataNotes();
+    $('m3Save').disabled=(next==='BASELINE'||(next==='AI_DISPATCH'||next==='GUIDED_DISPATCH'||!!disruption)||result.sourceType==='READY_DISPATCH'||!!(picked.summary.unroutable||picked.summary.overBudget||savedId));
+    $('m3RouteCheck').disabled=false;
+    updateReviewSummary();
+    if(next==='BASELINE'){status('Đối chứng mô phỏng theo thứ tự dòng yêu cầu gốc, giữ tổ hợp hàng và xe của M2.');firstTripRoute();return;}
+    status('Đã chọn '+labels[next]+'. Kiểm tra tuyến xe tải theo chuyến đang chọn.');
+    firstTripRoute();
+  }
+  // So sánh mốc điều phối thủ công mô phỏng với lựa chọn đang xem.
+  // Không dùng số liệu này làm bằng chứng tiết kiệm thực tế; không so sánh khi
+  // phát sinh đã thay đổi điều kiện bài toán hoặc một vế có đơn/chuyến trễ, thiếu tuyến.
+  function renderBeforeAfter(){
+    const box=$('m3BeforeAfter');if(!box)return;
+    box.replaceChildren();box.hidden=true;
+    if(!result||!Array.isArray(result.variants))return;
+    const base=result.variants.find(v=>v.strategy==='BASELINE');
+    const picked=result.variants.find(v=>v.strategy===strategy);
+    if(!base||!picked||!base.summary||!picked.summary)return;
+    const b=base.summary,p=picked.summary;
+    const finite=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x));
+    const baselineOK=b.complete===true&&b.unroutable===0&&b.lateStops===0&&finite(b.costVnd);
+    const selectedOK=p.unroutable===0&&p.lateStops===0&&p.coveredTrips===b.tripCount&&finite(p.costVnd);
+    // Khi mô phỏng sự cố, đối chứng chịu cùng độ trễ xuất phát.
+    const comparable=baselineOK&&selectedOK&&b.costComplete===true&&p.costComplete===true&&Number(b.costVnd)>0;
+    const heading=document.createElement('strong');heading.textContent='So sánh trước / sau tối ưu';
+    const grid=document.createElement('div');grid.className='m3-baGrid';
+    [["Thông thường (mô phỏng)",b],[labels[strategy]||strategy,p]].forEach(([name,s])=>{
+      const col=document.createElement('div');col.className='m3-baCol';
+      const title=document.createElement('small');title.textContent=name;
+      const cost=document.createElement('b');cost.textContent=(s.unroutable||!finite(s.costVnd))?'Chưa đủ dữ liệu':money(s.costVnd);
+      const meta=document.createElement('small');meta.textContent=(s.coveredTrips||0)+'/'+(s.tripCount||0)+' chuyến · '+
+        (finite(s.travelMinutes)?fmt(s.travelMinutes)+' phút cộng dồn':'chưa rõ thời gian');
+      col.append(title,cost,meta);grid.appendChild(col);
+    });
+    const delta=document.createElement('em');delta.className='m3-baDelta';
+    let note='Đối chứng: giữ thứ tự giao đầu vào, '+(result.roadBasis==='VIETMAP'?'dùng tuyến đầu tiên API trả về.':'chi phí theo OD giả lập.')+(disruption?' Cả hai vế cùng chịu độ trễ mô phỏng.':'');
+    if(strategy==='BASELINE')delta.textContent='Đây là mốc đối chứng trước tối ưu.';
+    else if(!comparable){
+      delta.textContent='Chưa đủ điều kiện so sánh tiết kiệm (thiếu chi phí, tuyến hoặc chuyến).';
+      delta.classList.add('bad');
+    }else{
+      const diff=Number(b.costVnd)-Number(p.costVnd);
+      if(diff>0)delta.textContent='Giảm chi phí dự toán: '+money(diff)+' ('+(diff/Number(b.costVnd)*100).toFixed(1)+'%)';
+      else if(diff<0){delta.textContent='Tăng chi phí dự toán: '+money(Math.abs(diff));delta.classList.add('bad');}
+      else delta.textContent='Chi phí dự toán bằng phương án thông thường; chưa có khoản tiết kiệm.';
+      if(finite(b.travelMinutes)&&finite(p.travelMinutes)){
+        const timeDiff=Number(b.travelMinutes)-Number(p.travelMinutes);
+        note+=' Chênh lệch thời gian cộng dồn: '+(timeDiff>0?'giảm ':timeDiff<0?'tăng ':'không đổi ')+
+          (timeDiff===0?'':fmt(Math.abs(timeDiff))+' phút')+'.';
+      }
+    }
+    const foot=document.createElement('small');foot.className='m3-baNote';foot.textContent=note;
+    box.append(heading,grid,delta,foot);box.hidden=false;
+  }
+  function m3CommonTrips(variants){
+    if(!variants.length)return [];
+    const valid=t=>t.chosen&&t.chosen.feasible!==false&&Number(t.chosen.lateStops||0)===0&&t.chosen.costVnd!=null&&Number.isFinite(Number(t.chosen.costVnd))&&t.chosen.transitMin!=null&&Number.isFinite(Number(t.chosen.transitMin));
+    return variants[0].trips.filter(valid).map(t=>String(t.tripId)).filter(id=>variants.every(v=>v.trips.some(t=>String(t.tripId)===id&&valid(t))));
+  }
+  function m3ScopedTotals(v,ids){
+    const trips=v.trips.filter(t=>ids.includes(String(t.tripId))&&t.chosen);
+    if(!ids.length||trips.length!==ids.length)return null;
+    let cars=0,arrival=0,finish=0,valid=true;
+    trips.forEach(t=>{const c=t.chosen;let count=0;if(c.kind!=='ROAD')valid=false;(c.sequence||[]).forEach(s=>{const q=Number(s.qtyCars),m=s.completionMin==null?(s.arrivalMin==null||s.serviceMin==null?NaN:Number(s.arrivalMin)+Number(s.serviceMin)):Number(s.completionMin);if(!(q>0)||!Number.isFinite(m)){valid=false;return;}count+=q;cars+=q;arrival+=q*m;finish=Math.max(finish,m);});if(count!==Number(t.carCount))valid=false;});
+    return {cost:trips.reduce((s,t)=>s+Number(t.chosen.costVnd),0),minutes:trips.reduce((s,t)=>s+Number(t.chosen.transitMin),0),deliveryMakespan:valid&&cars?finish:null,deliveryMean:valid&&cars?arrival/cars:null};
+  }
+  function m3ArrivalLabel(v){if(v==null||!Number.isFinite(v))return '—';const m=Math.round(v),day=Math.floor(m/1440);return String(Math.floor(m%1440/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+(day?' · ngày +'+day:'');
+  }
+  function m3CommonComparison(el){
+    const variants=(result.variants||[]).filter(v=>disruption?['BASELINE','AI_DISPATCH','GUIDED_DISPATCH'].includes(v.strategy):['BASELINE','BALANCED','COST','TIME'].includes(v.strategy));
+    if(!variants.some(v=>v.summary.unroutable))return;
+    const ids=m3CommonTrips(variants), wrap=document.createElement('div');wrap.className='m3-routeEvidence';
+    const heading=document.createElement('b');heading.textContent='Đối chiếu cùng '+ids.length+'/'+(variants[0]?.summary.tripCount||0)+' chuyến';wrap.appendChild(heading);
+    const p=document.createElement('div');p.textContent=ids.length?'Chỉ tính những chuyến có tuyến ở tất cả các phương án; chưa phải tổng kế hoạch.':'Không có chuyến chung đủ điều kiện so sánh.';wrap.appendChild(p);
+    if(ids.length){variants.forEach(v=>{const x=m3ScopedTotals(v,ids),row=document.createElement('div');row.textContent=(labels[v.strategy]||v.strategy)+': '+money(x.cost)+' · '+fmt(x.minutes)+' phút vận hành'+(x.deliveryMean==null?'':' · hoàn tất TB '+m3ArrivalLabel(x.deliveryMean));wrap.appendChild(row);});}
+    el.appendChild(wrap);
+  }
+  function m3ContinuePending(automatic=false){
+    automatic=automatic===true;m3AutoCancel();
+    if(recoveryRunning||!result?.sessionId)return;
+    if(automatic&&!m3AutoEligible(result))return;
+    const req=params(false);req.overrides={};req.recoverPending=true;req.autoRecover=automatic;const id=++serial;recoveryRunning=true;busy(true);renderOptions();renderMap();m3UpdateDecision();status('Đang tự kiểm tra chuyến chưa có tuyến…');
+    google.script.run.withSuccessHandler(data=>{if(id!==serial)return;recoveryRunning=false;busy(false);try{
+      overrides={};m3ChoiceConfirmed=false;m3TripConfirmed=false;hydrateRoutes(data,false);applyResult(data);const r=data.diagnostics?.pendingRecovery;
+      if(r){status((r.status==='API_RATE_LIMITED'?'API đang giới hạn. ':r.status==='API_UNAVAILABLE'?'API chưa sẵn sàng. ':'')+'Đã thêm '+r.added+' tuyến; còn '+r.remaining+' chuyến cần xử lý.',r.status!=='OK');}
+      m3ShowResults('options');renderOptions();m3RenderApiStatus();
+      if(r?.status!=='API_RATE_LIMITED')autoCooldownRetries=0;
+      if(r?.status!=='API_UNAVAILABLE'&&(r?.attempted||r?.status==='API_RATE_LIMITED'))m3QueueAuto(data);
+      if(!m3AutoEligible(data)&&data.diagnostics?.autoPending?.remaining>0&&!data.diagnostics.autoPending.fatal)status('Đã kết thúc lượt tự lập tuyến. Còn '+data.diagnostics.autoPending.remaining+' chuyến cần xem nguyên nhân.',true);else if(!data.selected.summary.unroutable)status('Đã lập tuyến cho toàn bộ '+data.selected.trips.length+' chuyến.');
+    }catch(e){status(e.message,true);}}).withFailureHandler(e=>{if(id!==serial)return;recoveryRunning=false;busy(false);renderOptions();m3UpdateDecision();status('Chưa thể kiểm tra tiếp: '+(e.message||e),true);}).VA_M3_xemTruoc(req);
+  }
+  function renderOptions(){const el=$('m3Options');el.replaceChildren();if(!result)return;
+    const variants=result.variants||[],main=variants.filter(v=>['BALANCED','COST','TIME'].includes(v.strategy));
+    const selected=result.selected||main[0],diag=result.diagnostics||{},blocked=(selected?.trips||[]).filter(t=>!t.chosen);
+    const savedIds=new Set((result.alreadySaved||[]).filter(x=>x.status!=='CANCELLED').flatMap(x=>x.tripIds||[]).map(String));
+    const missing=(diag.feasibleOptionsByTrip||[]).filter(x=>x.feasible===0&&!savedIds.has(String(x.tripId))&&blocked.some(t=>String(t.tripId)===String(x.tripId)&&t.vehicleId)).length;
+    const ordinary=result.sourceType==='M2'&&['BALANCED','COST','TIME'].includes(strategy)&&!disruption;
+    if(blocked.length){const note=document.createElement('div');note.className='m3-routeEvidence';const title=document.createElement('b');title.textContent=(selected.trips.length-blocked.length)+'/'+selected.trips.length+' chuyến có phương án';note.appendChild(title);
+      const desc=document.createElement('div');desc.textContent=missing?missing+' chuyến chưa có ứng viên được kiểm chứng.':'Kiểm tra ràng buộc chung hoặc ngân sách.';note.appendChild(desc);
+      if(ordinary&&result.configured?.vietmap&&result.sessionId&&missing){const btn=document.createElement('button');btn.type='button';btn.className='m3-btn soft';btn.textContent=recoveryRunning||autoPendingTimer!==null?'Đang tự kiểm tra…':'Kiểm tra lại chuyến còn thiếu';btn.disabled=recoveryRunning||autoPendingTimer!==null||Number(diag.apiCooldownUntil)>Date.now();btn.onclick=()=>m3ContinuePending(false);note.appendChild(btn);}
+      if(diag.pendingRecovery){const r=diag.pendingRecovery,info=document.createElement('div');info.textContent='Lượt vừa rồi: thêm '+r.added+' tuyến · '+r.apiCalls+' lượt API.';note.appendChild(info);}
+      el.appendChild(note);
+    }
+    const signature=v=>JSON.stringify(v.trips.map(t=>[t.tripId,t.chosen?.optionId||null]));
+    const equal=main.length===3&&new Set(main.map(signature)).size===1;
+    const cards=main.concat(variants.filter(v=>['AI_DISPATCH','GUIDED_DISPATCH'].includes(v.strategy)));
+    function card(v,host){const b=document.createElement('button');b.type='button';b.className='m3-option';b.dataset.strategy=v.strategy;b.setAttribute('aria-pressed',String(v.strategy===strategy));
+      const title=document.createElement('b');title.textContent=labels[v.strategy]||v.strategy;const val=document.createElement('strong');
+      const ids=v.trips.filter(t=>t.chosen&&t.chosen.costVnd!=null&&Number.isFinite(Number(t.chosen.costVnd))&&t.chosen.transitMin!=null&&Number.isFinite(Number(t.chosen.transitMin))).map(t=>String(t.tripId)),partial=m3ScopedTotals(v,ids);
+      val.textContent=v.summary.unroutable?(partial?money(partial.cost)+' (tạm tính)':'—'):money(v.summary.costVnd);
+      const sub=document.createElement('span');sub.textContent=v.summary.coveredTrips+'/'+v.summary.tripCount+' chuyến'+(v.summary.overBudget?' · vượt ngân sách':'')+(v.summary.unroutable?' · chưa đủ tuyến':v.summary.costComplete!==true?' · thiếu khoản phí':'');b.append(title,val,sub);
+      const eta=v.summary.unroutable?partial?.deliveryMakespan:v.summary.deliveryMakespanMin;if(eta!=null){const x=document.createElement('span');x.textContent='Hoàn tất '+m3ArrivalLabel(eta);b.appendChild(x);}
+      if(!v.summary.unroutable&&v.summary.optimizationEmptyKm!=null){const x=document.createElement('span');x.textContent=fmt(v.summary.optimizationEmptyKm)+' km rỗng';b.appendChild(x);}
+      b.onclick=()=>m3OnOptionClick(v.strategy);host.appendChild(b);}
+    cards.forEach(v=>card(v,el));
+    if(equal){const p=document.createElement('p');p.className='m3-micro';p.textContent='Ba mục tiêu cùng chọn một nghiệm trong tập ứng viên hiện có.';el.appendChild(p);}
+    const extra=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Đối chứng & tái lập lịch';extra.appendChild(sum);const base=variants.find(v=>v.strategy==='BASELINE');if(base)card(base,extra);m3CommonComparison(extra);
+    const wrap=document.createElement('div');wrap.className='m3-replanControls';const delay=document.createElement('button');delay.type='button';delay.className='m3-btn soft';delay.textContent='Mô phỏng trễ 30 phút';delay.onclick=()=>{const t=(result.selected.trips||[]).find(t=>String(t.tripId)===String(selectedTripId)&&t.chosen);if(!t){status('Chọn chuyến đã có tuyến.',true);return;}disruption={tripId:String(t.tripId),delayMin:30};aiOffsets=[];strategy='AI_DISPATCH';overrides={};fetchPreview(false);};
+    const reset=document.createElement('button');reset.type='button';reset.className='m3-btn outline';reset.textContent='Về phương án gốc';reset.disabled=!disruption&&!aiOffsets.length&&!['AI_DISPATCH','GUIDED_DISPATCH'].includes(strategy);reset.onclick=()=>{disruption=null;aiOffsets=[];strategy='BALANCED';overrides={};fetchPreview(false);};wrap.append(delay,reset);extra.appendChild(wrap);
+    const boost=diag.aiBoost||diag.autoAi;if(boost){const p=document.createElement('p');p.textContent='AI: '+boost.attempted+' ứng viên · '+boost.feasibleAdded+' ứng viên khả thi mới.';extra.appendChild(p);}el.appendChild(extra);
+  }
+  function renderTable(){const el=$('m3Compare');el.replaceChildren();
+    const data={};result.variants.forEach(v=>{if(!v.referenceBeforeDisruption)data[v.strategy]=v.summary;});
+    const rows=[['Chi phí',q=>money(q.costVnd)],['Chuyến có phương án',q=>q.coveredTrips+'/'+q.tripCount],
+      ['Hoàn tất lô (mục tiêu thời gian)',q=>q.deliveryMakespanMin==null?'—':m3ArrivalLabel(q.deliveryMakespanMin)],['Bàn giao TB/ô tô',q=>q.deliveryMeanMin==null?'—':m3ArrivalLabel(q.deliveryMeanMin)],['Tổng thời gian vòng chuyến',q=>q.travelMinutes==null?'—':fmt(q.travelMinutes)+' phút'],['Km tham chiếu',q=>q.kmEstimated==null?'—':fmt(q.kmEstimated)+' km'],
+      ['Km rỗng (toàn phạm vi nếu đủ dữ liệu)',q=>q.optimizationEmptyKm==null?'—':fmt(q.optimizationEmptyKm)+' km'],
+      ['Giảm km rỗng chiều về',q=>q.returnKpi&&q.returnKpi.reductionPercent!=null?Number(q.returnKpi.reductionPercent).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'—'],
+      ['Chuyến chưa có tuyến',q=>String(q.unroutable)],['Ngân sách',q=>q.overBudget?'Vượt':'Trong hạn mức/không giới hạn']];
+    rows.forEach(([label,get])=>{const tr=document.createElement('tr');[label,...['BALANCED','COST','TIME'].map(k=>data[k]?get(data[k]):'—')]
+      .forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});el.appendChild(tr);});
+  }
+  function renderSummary(){const s=result.selected.summary;
+    $('m3Cost').textContent=(s.unroutable||s.costVnd==null)?'—':fmt(s.costVnd);$('m3Covered').textContent=s.coveredTrips+'/'+s.tripCount;
+    $('m3Transit').textContent=s.travelMinutes==null?'—':fmt(s.travelMinutes)+' phút';$('m3Km').textContent=s.kmEstimated==null?'—':fmt(s.kmEstimated)+' km';
+  }
+  function renderTrips(){const el=$('m3Trips');el.replaceChildren();
+    result.selected.trips.forEach(t=>{
+      const box=document.createElement('article');box.className='m3-trip';box.setAttribute('data-trip',t.tripId);
+      const head=document.createElement('div');head.className='m3-trip-head';
+      const name=document.createElement('b');name.textContent=t.tripId+' · '+t.carCount+' ô tô';
+      const chip=document.createElement('span');chip.className='m3-pill warn';
+      chip.textContent=t.chosen?t.chosen.status:'Chưa tìm được tuyến';head.append(name,chip);box.appendChild(head);
+      const cap=document.createElement('p');cap.textContent=t.vehicleId?'Xe: '+t.vehicleId+' · Tài xế: '+(t.driverId||'cần xác nhận'):'Phương tiện thuê/3PL';box.appendChild(cap);
+      if(t.alternatives&&t.alternatives.length&&!disruption&&strategy!=='AI_DISPATCH'&&strategy!=='GUIDED_DISPATCH'&&strategy!=='BASELINE'){const lb=document.createElement('label');lb.className='m3-field';lb.textContent='Chọn tuyến / phương thức';
+        const sl=document.createElement('select');sl.setAttribute('aria-label','Phương thức '+t.tripId);
+        t.alternatives.forEach(a=>{const o=document.createElement('option');o.value=a.optionId;
+          o.textContent=a.modeLabel+' · '+money(a.costVnd)+(a.status==='SCHEDULE_UNVERIFIED'?' · lịch cần xác minh':'');
+          o.disabled=!a.feasible;sl.appendChild(o);});
+        if(t.chosen)sl.value=t.chosen.optionId;
+        sl.addEventListener('change',()=>{overrides[t.tripId]=sl.value;fetchPreview(autoRouteCheck());});
+        lb.appendChild(sl);box.appendChild(lb);
+      }
+      if(t.chosen){const p=document.createElement('p');p.textContent='Dự toán '+money(t.chosen.costVnd)+' · '+fmt(t.chosen.transitMin)+' phút'+
+        (t.chosen.roadKm!=null?' · '+fmt(t.chosen.roadKm)+' km tham chiếu':'')+' · '+t.chosen.modeLabel+(t.chosen.apiRoadKm!=null?' · API đường: '+fmt(t.chosen.apiRoadKm)+' km':'');
+        box.appendChild(p);
+        const path=document.createElement('div');path.className='m3-itinerary';
+        const seq=[{label:'Xuất phát '+t.originId}].concat(t.chosen.sequence||[]);
+        seq.forEach((s,i)=>{const row=document.createElement('div');row.className='m3-stop';
+          const dot=document.createElement('i');const text=document.createElement('span');
+          text.textContent=(i===0?'':i+'. ')+String(s.label||s.id||'');row.append(dot,text);path.appendChild(row);});box.appendChild(path);
+        if(t.chosen.warnings&&t.chosen.warnings.length)appendTechnicalDetails(box,t.chosen.warnings,'Thông tin dữ liệu');
+      }
+      const inspect=document.createElement('button');inspect.type='button';inspect.className='m3-tripReview';
+      inspect.textContent='Xem tuyến & lịch chuyến';
+      inspect.addEventListener('click',()=>m3FocusMapTrip(t));
+      box.appendChild(inspect);
+      el.appendChild(box);
+    });
+  }
+  function m3MMMode(){return $('m3SourceMode').value==='MM';}
+  function m3LoadMM(){
+    const sel=$('m3MMSelect');sel.replaceChildren(new Option('Đang tải…',''));
+    google.script.run.withSuccessHandler(r=>{if(!m3MMMode())return;sel.replaceChildren();(r.items||[]).forEach(x=>sel.add(new Option(x.id+' · '+x.originId+' → '+x.destinationId+' · '+x.qtyCars+' ô tô',x.id)));if(!sel.options.length)sel.add(new Option('Không có kịch bản',''));}).withFailureHandler(e=>status(e.message||String(e),true)).VA_M3_DaPhuongThuc_DanhSach();
+  }
+  function m3MMMap(origin,destination,paths=[],active=0){
+    initMap();if(!map)return;if(m3InspectionLayer){m3InspectionLayer.remove();m3InspectionLayer=null;}routeLayer.clearLayers();markerLayer.clearLayers();const b=L.latLngBounds([]);
+    [origin,destination].forEach(p=>{if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)){b.extend([p.lat,p.lng]);L.circleMarker([p.lat,p.lng],{radius:9,color:'#078a63',fillOpacity:1}).bindTooltip(p.name||p.id).addTo(markerLayer);}});
+    paths.map((p,i)=>({p,i})).sort((x,y)=>Number(x.i===active)-Number(y.i===active)).forEach(({p,i})=>{const shape=m3DecodeChoice(p.encoded);if(shape.length<2)return;const l=L.polyline(shape,{color:i===active?'#078a63':'#8c99a1',weight:i===active?7:10,opacity:i===active?1:.8,interactive:true}).addTo(routeLayer);l.bindTooltip(fmt(p.km)+' km · '+fmt(p.driveMin)+' phút lái · '+(p.tollVnd==null?'chưa có phí':money(p.tollVnd)));l.on('click',()=>m3MMMap(origin,destination,paths,i));b.extend(l.getBounds());});
+    $('m3MapBadge').textContent=paths.length?paths.length+' đường API · một chiều':'Điểm đi / đến';$('m3MapNote').textContent=paths.length?'Chỉ chặng đường bộ; không phải lịch giao nhiều ngày.':'Chưa có hình học đường bộ.';$('m3MapNote').hidden=false;
+    if(b.isValid())map.fitBounds(b,{padding:[55,55],maxZoom:11});
+    const div=$('m3MMRoadResults');if(div){div.replaceChildren();paths.forEach((p,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='m3-btn '+(i===active?'':'soft');btn.textContent='Đường '+(i+1)+' · '+fmt(p.km)+' km · '+fmt(p.driveMin)+' phút lái · '+(p.tollVnd==null?'chưa có phí':money(p.tollVnd));btn.onclick=()=>m3MMMap(origin,destination,paths,i);div.appendChild(btn);});}
+  }
+  function m3MMCompare(){
+    const requestId=$('m3MMSelect').value;if(!requestId){status('Chọn kịch bản liên vùng.',true);return;}
+    const token=++serial;busy(true);status('Đang đọc kịch bản liên vùng…');
+    google.script.run.withSuccessHandler(r=>{if(token!==serial||!m3MMMode())return;busy(false);result=null;$('m3App').classList.remove('m3-panelCollapsed');$('m3ResultDock').hidden=false;$('m3DecisionDock').hidden=true;$('m3TripRail').hidden=true;$('m3DockReopen').hidden=true;
+      const dock=$('m3ResultDock');dock.querySelector('.m3-dockNav').hidden=true;dock.querySelectorAll('.m3-dockView').forEach(v=>v.hidden=v.dataset.view!=='options');dock.querySelectorAll('.m3-dockNav button').forEach(v=>v.setAttribute('aria-selected',String(v.dataset.view==='options')));
+      $('m3MapApiStatus').textContent='Kịch bản '+r.requestId+' · '+r.qtyCars+' ô tô · cước/lịch mô phỏng; không đặt chỗ.';
+      $('m3Options').replaceChildren();$('m3BeforeAfter').hidden=true;$('m3Alerts').hidden=true;const table=$('m3Compare').closest('details');if(table)table.hidden=true;
+      r.results.forEach(a=>{const box=document.createElement('div');box.className='m3-option';const title=document.createElement('b');const tags=a.feasible?[r.selected?.cost===a.id?'Tiết kiệm':'',r.selected?.time===a.id?'Giao nhanh':'',r.selected?.balanced===a.id?'Cân bằng':''].filter(Boolean):[];title.textContent=a.mode+' · '+a.routeVariant+(tags.length?' · '+tags.join(' / '):'');const cost=document.createElement('strong');cost.textContent=money(a.costVnd);const note=document.createElement('span');note.textContent=(a.feasible?'Khả thi theo kịch bản':'Bị loại')+' · '+fmt(a.transitHours)+' giờ · '+(a.reasons||[]).join('; ');box.append(title,cost,note);$('m3Options').appendChild(box);});
+      const road=document.createElement('div');road.id='m3MMRoadResults';$('m3Options').prepend(road);m3MMMap(r.origin,r.destination);status('Đã đọc '+r.results.length+' phương án mô phỏng. Bấm Khảo sát đường bộ API để xem tuyến Bắc–Nam.');
+    }).withFailureHandler(e=>{if(token!==serial)return;busy(false);status(e.message||String(e),true);}).VA_M3_DaPhuongThuc_XemTruoc({requestId,budgetVnd:$('m3Budget').value||null,balanceCostWeight:$('m3BalanceWeight').value===''?null:Number($('m3BalanceWeight').value)/100});
+  }
+  function m3MMRoad(){const requestId=$('m3MMSelect').value;if(!requestId)return;if(!$('m3MMRoadResults')){status('Bấm Tạo phương án tuyến trước để đọc kịch bản.',true);return;}const token=++serial;const btn=$('m3MMRoad');btn.disabled=true;status('Đang hỏi VIETMAP chặng liên vùng…');google.script.run.withSuccessHandler(r=>{btn.disabled=false;if(token!==serial||!m3MMMode())return;m3MMMap(r.origin,r.destination,r.paths||[]);status(r.paths.length?r.note:(r.error||'Không có đường API'),!r.paths.length);}).withFailureHandler(e=>{btn.disabled=false;if(token===serial)status(e.message||String(e),true);}).VA_M3_lienVungDuongBo({requestId,typeId:$('m3MMType').value});}
+  function fetchPreview(checkRoad,fromMap=false){
+    if(m3MMMode()){m3MMCompare();return;}
+    if($('m3SourceMode').value==='READY'&&!$('m3ReadyDate').value){status('Chọn ngày kế hoạch có ca tài xế trong dữ liệu.',true);return;}
+    if($('m3SourceMode').value==='M2'&&!$('m3PlanSelect').value){status('Chưa có kế hoạch M2; thử nguồn “Xe đã xếp, sẵn giao”.',true);return;}
+    m3AutoCancel();autoCooldownRetries=0;recoveryRunning=false;const id=++serial;busy(true);status(checkRoad?'Đang hỏi dịch vụ đường bộ, kiểm tra giới hạn API…':'Đang tối ưu tuyến, lịch giao và các phương án…');
+    google.script.run.withSuccessHandler(data=>{if(id!==serial)return;
+      busy(false);try{hydrateRoutes(data,checkRoad);applyResult(data);if(fromMap){m3ChoiceConfirmed=true;m3TripConfirmed=true;m3ShowResults('options');m3UpdateDecision();}setTimeout(firstTripRoute,0);if(!fromMap)m3QueueAuto(data);}catch(e){status('Giao diện chưa hiển thị được: '+e.message,true);}}
+    ).withFailureHandler(e=>{if(id!==serial)return;busy(false);if(fromMap){delete overrides[selectedTripId];const msg='Chưa chọn được tuyến: '+(e&&e.message||String(e))+'. Tạo phương án mới nếu phiên hết hạn.';status(msg,true);$('m3MapApiStatus').prepend(document.createTextNode(msg+' '));m3ShowResults('options');}else status('Không thể tính M3: '+(e&&e.message||String(e)),true);})
+      .VA_M3_xemTruoc(params(!!checkRoad));
+  }
+  function m3PlanLabel(p){
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(p.planningDate||'')?p.planningDate.split('-').reverse().join('/'):'Chưa rõ ngày';
+    const flows=Array.isArray(p.flows)?p.flows.filter(Boolean):[];
+    const flow=flows[0]||'Chưa rõ tuyến';
+    const extra=Math.max(0,Number(p.flowCount||flows.length)-1);
+    return flow+(extra?' +'+extra+' luồng':'')+' · '+date;
+  }
+  function m3PlanMeta(p){
+    const names={BALANCED:'Cân bằng',COST:'Tiết kiệm',SERVICE:'Giao nhanh',TIME:'Giao nhanh'};
+    const parts=[names[p.scenario]||'Kế hoạch M2'];
+    if(p.cars!=null)parts.push(fmt(p.cars)+' ô tô');
+    if(p.trips!=null)parts.push(fmt(p.trips)+' chuyến');
+    if(p.thirdPartyTrips>0)parts.push(p.ownTrips>0?'Xe VA + 3PL':'Thuê ngoài');
+    else if(p.ownTrips>0)parts.push('Xe nội bộ');
+    return parts.join(' · ');
+  }
+  const m3PlanVersions=new Map();
+  function m3PlanSub(p){return m3PlanMeta(p)+(m3PlanVersions.get(p.planId)||'');}
+  function m3PlanDetail(){const select=$('m3PlanSelect'),p=list.find(x=>x.planId===select.value);select.title=p&&Array.isArray(p.flows)?p.flows.join('\n'):'';}
+  function m3PlanOptions(select,items){const totals=new Map(),seen=new Map();m3PlanVersions.clear();items.forEach(p=>{const k=m3PlanLabel(p)+' | '+m3PlanMeta(p);totals.set(k,(totals.get(k)||0)+1);});items.forEach(p=>{const title=m3PlanLabel(p),k=title+' | '+m3PlanMeta(p),i=(seen.get(k)||0)+1;seen.set(k,i);m3PlanVersions.set(p.planId,totals.get(k)>1?' · '+(i===1?'Mới nhất':'Bản '+i):'');select.add(new Option(title+' · '+m3PlanSub(p),p.planId));});}
+  function load(force){initMap(); loadReadyData(); // M2 là nguồn tùy chọn; READY có thể đi thẳng vào M3.
+    if(!window.google||!google.script||!google.script.run){status('Chỉ chạy được khi mở Google Apps Script Web App.',true);return;}
+    status('Đang tải các phương án đã chuyển từ M2…');
+    google.script.run.withSuccessHandler(x=>{const knownIds=new Set(list.map(p=>p.planId));
+      list=(x.items||[]).map((p,i)=>({p,i})).sort((a,b)=>Number(b.p.createdMs||0)-Number(a.p.createdMs||0)||b.i-a.i).map(x=>x.p);
+      const hasNew=list.some(p=>!knownIds.has(p.planId));
+      const select=$('m3PlanSelect'),prior=select.value;select.replaceChildren();
+      if(!list.length){
+        if(m3MMMode())return;
+        select.add(new Option('Chưa có kế hoạch M2 chuyển sang',''));m3PlanDetail();
+        result=null;overrides={};savedId='';savingId='';
+        if($('m3ResultDock'))$('m3ResultDock').hidden=true;if($('m3DecisionDock'))$('m3DecisionDock').hidden=true;
+        ['m3Cost','m3Covered','m3Transit','m3Km'].forEach(id=>$(id).textContent='—');
+        $('m3Options').replaceChildren();
+        $('m3Compare').innerHTML='<tr><td colspan="4">Chưa có dữ liệu kế hoạch M2.</td></tr>';
+        $('m3Trips').textContent='Chưa có hành trình để hiển thị.';
+        $('m3TripsTag').textContent='—';
+        $('m3Alerts').hidden=true;
+        $('m3Review').hidden=true;
+        $('m3Save').disabled=true;
+        if(markerLayer)markerLayer.clearLayers();
+        if(routeLayer)routeLayer.clearLayers();
+        $('m3MapBadge').textContent='Chưa có kế hoạch';
+        $('m3MapNote').textContent='Khi có kế hoạch, chọn một phương án để xem tuyến. Chưa có dữ liệu nên bản đồ chưa hiển thị hành trình.';
+        status('Không có kế hoạch M2. Bạn có thể chuyển sang nguồn Xe đã xếp, sẵn giao.');
+        $('m3SourceMode').value='READY';changeSourceMode();return;
+      }
+      m3PlanOptions(select,list);
+      if(!hasNew&&list.some(p=>p.planId===prior))select.value=prior;
+      else select.value=(list.find(p=>!p.planId.startsWith('MMREQ:'))||list[0]).planId;
+      m3PlanDetail();
+      if($('m3SourceMode').value!=='M2')return;
+      if(!result||force||result.planId!==select.value){
+        if(!['BALANCED','COST','TIME'].includes(strategy))strategy='BALANCED';
+        const shouldStart=!result||result.planId!==select.value;changeSourceMode();if(shouldStart)fetchPreview(false); // Automatically start a newly selected M2 plan.
+      }else{
+        status('Đã cập nhật danh sách kế hoạch M2.');if(!recoveryRunning&&autoPendingTimer===null)m3QueueAuto(result);
+        setTimeout(()=>map&&map.invalidateSize(),80);
+      }
+    }).withFailureHandler(e=>status('Không đọc được M2: '+(e&&e.message||String(e)),true)).VA_M3_danhSachKeHoach();
+  }
+  function changeSourceMode(){
+    m3AutoCancel();recoveryRunning=false;++serial;busy(false);const ready=$('m3SourceMode').value==='READY',mm=m3MMMode();
+    $('m3M2SelectWrap').hidden=ready||mm;$('m3ReadyWrap').hidden=!ready;$('m3MMWrap').hidden=!mm;
+    if(m3InspectionLayer){m3InspectionLayer.remove();m3InspectionLayer=null;}$('m3TripRail').hidden=true;
+    if(mm)m3LoadMM();
+    result=null;overrides={};disruption=null;aiOffsets=[];selectedTripId='';m3ChoiceConfirmed=false;m3TripConfirmed=false;
+    if($('m3ResultDock'))$('m3ResultDock').hidden=true;if($('m3DecisionDock'))$('m3DecisionDock').hidden=true;
+    $('m3Options').replaceChildren();
+    $('m3MapDetail').hidden=true;$('m3Save').disabled=true;
+    if(routeLayer)routeLayer.clearLayers();if(markerLayer)markerLayer.clearLayers();
+    status(mm?'Chọn kịch bản liên vùng và bấm Tạo phương án tuyến.':ready?'Chọn xe READY và các đơn đã xếp, sau đó bấm “Tạo phương án tuyến”.':'Chọn kế hoạch M2 rồi bấm “Tạo phương án tuyến”.');
+  }
+  function loadReadyData(){
+    if(!window.google||!google.script||!google.script.run)return;
+    google.script.run.withSuccessHandler(data=>{
+      readyData=data||{vehicles:[],orders:[]};const select=$('m3ReadyVehicle'),prior=select.value;
+      select.replaceChildren();select.add(new Option('Chọn xe tại bãi',''));
+      (readyData.vehicles||[]).forEach(v=>select.add(new Option(v.vehicleId+' · '+v.originId+' · '+v.slots+' vị trí',v.vehicleId)));
+      if((readyData.vehicles||[]).some(v=>v.vehicleId===prior))select.value=prior;
+      renderReadyOrders();
+    }).withFailureHandler(e=>{if($('m3SourceMode').value==='READY')status('Không tải được xe READY: '+(e.message||e),true);}).VA_M3_nguonXeSanGiao();
+  }
+  function renderReadyOrders(){
+    const current=(readyData.vehicles||[]).find(v=>v.vehicleId===$('m3ReadyVehicle').value);
+    const container=$('m3ReadyOrders');container.replaceChildren();
+    if(!current){container.textContent='Chọn một xe READY.';$('m3ReadyLoad').textContent='Chưa xác nhận xếp tải.';return;}
+    const orders=(readyData.orders||[]).filter(o=>o.originId===current.originId);
+    orders.forEach(o=>{
+      const label=document.createElement('label');label.className='m3-orderRow';
+      const cb=document.createElement('input');cb.type='checkbox';cb.value=o.orderId;
+      cb.addEventListener('change',()=>{
+        const chosen=[...container.querySelectorAll('input:checked')].map(x=>orders.find(o=>o.orderId===x.value));
+        const count=chosen.reduce((n,o)=>n+Number(o.cars||0),0);
+        $('m3ReadyLoad').textContent='Chọn '+count+'/'+current.slots+' vị trí; trọng lượng sẽ được backend kiểm tra theo từng SKU. Chưa xác nhận xếp tải vật lý.';
+      });
+      const info=document.createElement('span');info.textContent=o.orderId+' → '+o.destinationId+' · '+o.cars+' ô tô';
+      label.append(cb,info);container.appendChild(label);
+    });
+    if(!orders.length)container.textContent='Bãi này không có đơn CORE đã duyệt.';
+  }
+  function makeOnMapWorkspace(){
+    const main=$('m3App'),stage=main.querySelector('.m3-route-layout');
+    if(!stage||stage.dataset.mounted)return;stage.dataset.mounted='1';
+    const panel=stage.querySelector('.m3-card:first-child');
+    main.insertBefore(stage,main.firstElementChild);
+    const controls=main.querySelector(':scope > .m3-head');
+    const statusLine=main.querySelector(':scope > #m3Status');
+    const kpis=main.querySelector(':scope > .m3-kpis');
+    const ai=main.querySelector(':scope > .m3-top');
+    const other=main.querySelector(':scope > .m3-layout:not(.m3-route-layout)');
+    const footer=main.querySelector(':scope > .m3-footer');
+    const review=main.querySelector(':scope > #m3Review');
+    const toolbar=document.createElement('div');toolbar.className='m3-miniControls';
+    const title=document.createElement('span');title.className='m3-routeTitle';title.textContent='Điều phối vận tải';
+    const collapse=document.createElement('button');collapse.type='button';collapse.className='m3-mapCollapse';collapse.textContent='☰';collapse.title='Thu/mở điều khiển';
+    collapse.addEventListener('click',()=>main.classList.toggle('m3-panelCollapsed'));
+    toolbar.append(collapse,title);panel.prepend(toolbar);
+    if(controls)panel.insertBefore(controls,panel.querySelector('#m3Options'));
+    if(statusLine)panel.insertBefore(statusLine,panel.querySelector('#m3Options'));
+    function fold(text,child){
+      if(!child)return;const d=document.createElement('details');d.className='m3-onMapMore';
+      const summary=document.createElement('summary');summary.textContent=text;d.append(summary,child);panel.appendChild(d);
+    }
+    fold('Thông số và đối chiếu chi tiết',kpis);
+    fold('Các chuyến & AI phân tích',other);
+    fold('AI Copilot – điều chỉnh tiêu chí',ai);
+    fold('Lưu / xác nhận kế hoạch mô phỏng',footer);
+    fold('Biên bản chuyển M4 (nếu có)',review);
+    const canvas=$('m3Map');
+    ['wheel','touchstart','mousedown'].forEach(evt=>canvas.addEventListener(evt,()=>main.classList.add('m3-panelCollapsed'),{passive:true}));
+  }
+
+  // M3 UX: chia kết quả thành thanh nổi sau khi tính, không tạo API và không sao chép dữ liệu.
+  let m3ChoiceConfirmed=false,m3TripConfirmed=false,m3DockActive='options';
+  function m3UsageHelp(){
+    if($('m3UsageHelp'))return;
+    const d=document.createElement('details');d.id='m3UsageHelp';d.className='m3-sub';
+    const s=document.createElement('summary');s.textContent='Cách dùng M3 / Vì sao chưa có tuyến?';
+    const p=document.createElement('p');p.textContent='1. Chọn kế hoạch đã chuyển từ M2, hoặc chọn xe READY và đơn APPROVED cùng nguồn. 2. Nhập ngân sách nếu có; chọn tỷ trọng chi phí nếu dùng Cân bằng. 3. Tạo phương án → chọn thẻ → chọn chuyến để xem đường HGV và lịch trình. 4. Xem xét ở góc phải dưới bản đồ. M3 sắp thứ tự giao cho chuyến đã có; không tự sinh đơn chiều về. Chỉ ghép đơn chiều về đã được duyệt, đúng điểm lấy/trả, tải trọng và khung giờ. Nếu chưa tính được, xem tên chuyến và dữ liệu thiếu trong thông báo.';
+    d.append(s,p);$('m3Run').parentElement.appendChild(d);
+  }
+  function m3MountResultsDock(){
+    m3UsageHelp();
+    const stage=$('m3App').querySelector('.m3-route-layout');
+    if(!stage||$('m3ResultDock'))return;
+    const panel=stage.querySelector(':scope > .m3-card:first-child');
+    const initialHeading=panel.querySelector(':scope > .m3-head h2');
+    if(initialHeading)initialHeading.textContent='Thiết lập điều phối';
+    const dock=document.createElement('aside');dock.id='m3ResultDock';dock.hidden=true;
+    dock.setAttribute('aria-label','Kết quả tuyến và lịch trình trên bản đồ');
+    const head=document.createElement('div');head.className='m3-dockHead';
+    const heading=document.createElement('strong');heading.textContent='Phương án vận tải';
+    const close=document.createElement('button');close.type='button';close.className='m3-dockClose';close.textContent='×';close.title='Thu gọn kết quả';
+    head.append(heading,close);dock.appendChild(head);
+    const nav=document.createElement('nav');nav.className='m3-dockNav';nav.setAttribute('aria-label','Xem kết quả M3');dock.appendChild(nav);
+    const views={};
+    [['options','Phương án'],['trips','Lịch trình'],['ai','AI & số liệu'],['review','Phê duyệt']].forEach(([id,label])=>{
+      const button=document.createElement('button');button.type='button';button.textContent=label;
+      button.dataset.view=id;button.setAttribute('aria-selected',String(id==='options'));
+      button.addEventListener('click',()=>m3ShowResults(id));nav.appendChild(button);
+      const view=document.createElement('section');view.className='m3-dockView';view.dataset.view=id;view.hidden=id!=='options';
+      views[id]=view;dock.appendChild(view);
+    });
+    const add=(view,id)=>{const el=$(id);if(el)views[view].appendChild(el);};
+    add('options','m3Options');
+    const apiStatus=document.createElement('div');apiStatus.id='m3MapApiStatus';views.options.appendChild(apiStatus);
+    add('ai','m3BeforeAfter');
+    const compare=panel.querySelector('.m3-tableDetails');if(compare)views.ai.appendChild(compare);
+    add('ai','m3Alerts');
+    add('trips','m3MapDetail');
+    const other=$('m3Trips')?.closest('.m3-layout');
+    if(other){const cards=Array.from(other.querySelectorAll(':scope > .m3-card'));
+      if(cards[0])views.trips.appendChild(cards[0]);
+      if(cards[1])views.ai.appendChild(cards[1]);other.remove();}
+    const kpis=$('m3Covered')?.closest('.m3-kpis');if(kpis)views.ai.prepend(kpis);
+    const ai=$('m3AiText')?.closest('.m3-top');if(ai)panel.appendChild(ai); // AI hiểu yêu cầu có thể mở trước khi tính.
+    const foot=$('m3Save')?.closest('.m3-footer');if(foot)views.review.appendChild(foot);
+    const review=$('m3Review');if(review)views.review.appendChild(review);
+    // Xóa các detail bao rỗng từ phiên bản map-first trước.
+    panel.querySelectorAll(':scope > details.m3-onMapMore').forEach(el=>el.remove());
+    stage.appendChild(dock);
+    const tripRail=document.createElement('aside');tripRail.id='m3TripRail';tripRail.hidden=true;stage.appendChild(tripRail);
+    const reopen=document.createElement('button');reopen.type='button';reopen.className='m3-dockReopen';reopen.id='m3DockReopen';
+    reopen.textContent='☷ Xem phương án';reopen.hidden=true;stage.appendChild(reopen);
+    close.addEventListener('click',()=>{dock.hidden=true;reopen.hidden=false;m3UpdateDecision();});
+    reopen.addEventListener('click',()=>{dock.hidden=false;reopen.hidden=true;if(!m3MMMode())m3ShowResults(m3DockActive);});
+    const decision=document.createElement('div');decision.id='m3DecisionDock';decision.hidden=true;
+    const action=document.createElement('button');action.id='m3DecisionAction';action.type='button';action.textContent='Xem xét & phê duyệt';action.disabled=true;
+    const hint=document.createElement('small');hint.id='m3DecisionHint';hint.textContent='Chọn phương án và kiểm tra lịch trình từng chuyến.';
+    action.addEventListener('click',()=>{if(action.disabled)return;m3ShowResults('review');});
+    decision.append(action,hint);stage.appendChild(decision);
+    // Các điều khiển phụ chỉ xuất hiện sau khi có kết quả.
+    $('m3RouteCheck').hidden=true;
+    m3UpdateDecision();
+  }
+  function m3ShowResults(view){
+    m3DockActive=view||'options';const dock=$('m3ResultDock');if(!dock||!result)return;
+    dock.hidden=false;$('m3DockReopen').hidden=true;
+    dock.querySelectorAll('.m3-dockNav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===m3DockActive)));
+    dock.querySelectorAll('.m3-dockView').forEach(section=>section.hidden=section.dataset.view!==m3DockActive);
+    const current=dock.querySelector('.m3-dockView:not([hidden])');if(current)current.scrollTop=0;m3UpdateDecision();
+    if(m3DockActive==='trips'){
+      const trip=(result.selected?.trips||[]).find(t=>String(t.tripId)===String(selectedTripId))||result.selected?.trips?.[0];
+      if(trip){openTripDetail(trip);m3RenderTimeline(trip);}
+    }
+  }
+  function m3RenderTimeline(t){
+    const detail=$('m3MapDetail');if(!detail||!t||!t.chosen)return;
+    const old=detail.querySelector('.m3-timeline');if(old)old.remove();
+    const seq=t.chosen.sequence||[];if(!seq.length)return;
+    const timeline=document.createElement('section');timeline.className='m3-timeline';
+    const header=document.createElement('strong');header.textContent='Giờ dự kiến theo từng điểm dừng';timeline.appendChild(header);
+    const time=m=>{if(!Number.isFinite(Number(m)))return 'Chưa có giờ';
+      const n=Math.max(0,Math.floor(Number(m))),day=Math.floor(n/1440),hh=String(Math.floor(n%1440/60)).padStart(2,'0'),mm=String(n%60).padStart(2,'0');
+      return hh+':'+mm+(day?' (ngày +'+day+')':'');};
+    if(t.scheduledDepartureMin!=null||t.chosen.departureMin!=null){const start=document.createElement('div');start.className='m3-timelineRow';
+      const at=document.createElement('b');at.textContent=time(t.scheduledDepartureMin!=null?t.scheduledDepartureMin:t.chosen.departureMin);
+      const desc=document.createElement('span');desc.textContent='Xuất phát · '+(t.originId||'điểm đi');start.append(at,desc);timeline.appendChild(start);}
+    seq.forEach((point,i)=>{const row=document.createElement('div');row.className='m3-timelineRow';
+      const at=document.createElement('b');at.textContent=time(point.arrivalMin);
+      const desc=document.createElement('span');desc.textContent=(i+1)+'. '+(point.label||point.id||'Điểm giao')+
+        (Number.isFinite(Number(point.serviceMin))?' · bốc dỡ '+point.serviceMin+' phút':'')+(point.orderId?' · '+point.orderId:'')+(point.qtyCars?' · '+point.qtyCars+' ô tô':'');
+      row.append(at,desc);timeline.appendChild(row);});
+    const note=document.createElement('small');note.textContent=result.roadBasis==='VIETMAP'?'Lịch dự kiến từ API và ca khai báo; chưa phải ETA GPS.':'Giờ theo lịch OD mô phỏng.';
+    timeline.appendChild(note);detail.appendChild(timeline);
+  }
+  function m3ApprovalState(){
+    const t=result?.selected?.trips?.find(x=>String(x.tripId)===String(selectedTripId)),c=t?.chosen;
+    const records=(result?.alreadySaved||[]).filter(x=>x.status!=='CANCELLED');
+    const draft=records.find(x=>x.status==='NEEDS_VERIFICATION'),approved=records.filter(x=>x.status==='APPROVED_SIMULATION_FOR_M4');
+    const done=approved.some(x=>(x.tripIds||[]).includes(String(selectedTripId)));
+    const ordinary=result?.sourceType==='M2'&&['BALANCED','COST','TIME'].includes(strategy)&&!disruption;
+    const completeGeometry=!!(c?.roadChecked&&c.legs?.length&&c.legs.every(l=>Array.isArray(l.geometry)&&l.geometry.length>=2));
+    const full=!!(!recoveryRunning&&autoPendingTimer===null&&ordinary&&!records.length&&(result.roadBasis!=='VIETMAP'||!!result.sessionId)&&!result.selected.summary.unroutable&&!result.selected.summary.lateStops&&!result.selected.summary.overBudget);
+    const partial=!!(!recoveryRunning&&autoPendingTimer===null&&ordinary&&!draft&&!done&&result.roadBasis==='VIETMAP'&&result.sessionId&&t?.vehicleId&&t?.driverId&&c?.feasible&&c.kind==='ROAD'&&!c.lateStops&&c.costVnd!=null&&completeGeometry);
+    return {t,c,draft,done,full,partial,approved};
+  }
+  function m3UpdateDecision(){
+    const bar=$('m3DecisionDock');if(!bar)return;bar.hidden=!result||(m3DockActive==='review'&&!$('m3ResultDock').hidden);
+    const action=$('m3DecisionAction'),hint=$('m3DecisionHint');
+    if(!result){action.disabled=true;$('m3Save').disabled=true;$('m3SaveTrip').disabled=true;$('m3Save').closest('.m3-footer').style.display='';return;}
+    const q=m3ApprovalState(),confirmed=m3ChoiceConfirmed&&m3TripConfirmed;
+    $('m3Save').disabled=!(q.full&&confirmed);$('m3SaveTrip').disabled=!(q.partial&&confirmed);
+    $('m3SaveTrip').textContent='Lưu riêng '+(q.t?.vehicleId||'chuyến đang chọn');
+    $('m3Save').closest('.m3-footer').style.display=q.draft?'none':'';
+    action.disabled=!(q.draft||confirmed&&(q.full||q.partial));
+    hint.textContent=q.draft?'Có bản nháp đang chờ duyệt/hủy.':q.done?'Chuyến đã duyệt, xem tiến độ tại M4.':result.roadBasis==='VIETMAP'&&!result.sessionId?'Chưa lưu được phiên tuyến. Tạo phương án mới trước khi duyệt.':!confirmed?'Chọn phương án và chuyến để xem xét.':q.partial?'Có thể lưu riêng chuyến đang chọn.':q.full?'Có thể lưu toàn bộ kế hoạch.':'Chuyến chưa đủ điều kiện hoặc chưa có đủ chặng API.';
+
+  }
+  function m3AfterPreviewUI(){m3ChoiceConfirmed=false;m3TripConfirmed=false;$('m3App').classList.add('m3-panelCollapsed');
+    $('m3RouteCheck').hidden=result?.roadBasis==='VIETMAP';m3ShowResults('options');m3UpdateDecision();}
+  function m3OnOptionClick(next){
+    if(recoveryRunning)return;
+    if(result?.sessionId&&Object.keys(overrides).length&&['BALANCED','COST','TIME','BASELINE'].includes(next)){overrides={};strategy=next;fetchPreview(false);return;}
+    if((disruption||aiOffsets.length||!result?.sessionId&&result?.roadBasis==='VIETMAP'&&['AI_DISPATCH','GUIDED_DISPATCH'].includes(strategy))&&['BALANCED','COST','TIME'].includes(next)){disruption=null;aiOffsets=[];overrides={};strategy=next;if(result)result.sessionId='';fetchPreview(false);return;}
+    m3ChoiceConfirmed=true;m3TripConfirmed=false;
+    selectStrategy(next);m3ShowResults('options');const t=(result.selected.trips||[]).find(x=>String(x.tripId)===String(selectedTripId))||(result.selected.trips||[]).find(x=>x.chosen);if(t){selectedTripId=t.tripId;if(t.chosen)m3RenderTimeline(t);}m3UpdateDecision();}
+  function m3AfterTripClick(trip){if(!result||!trip||!trip.chosen)return;
+    m3TripConfirmed=true;selectedTripId=trip.tripId;renderOptions();m3ShowResults('trips');m3RenderTimeline(trip);m3UpdateDecision();}
+
+  $('m3SourceMode').addEventListener('change',()=>{changeSourceMode();if($('m3SourceMode').value==='M2'&&$('m3PlanSelect').value)fetchPreview(false);});
+  $('m3MMRoad').addEventListener('click',m3MMRoad);
+  $('m3MMSelect').addEventListener('change',()=>{++serial;busy(false);routeLayer?.clearLayers();markerLayer?.clearLayers();$('m3Options').replaceChildren();$('m3ResultDock').hidden=true;});
+  $('m3ReadyVehicle').addEventListener('change',renderReadyOrders);
+  makeOnMapWorkspace();
+  m3MountResultsDock();
+  $('m3Run').addEventListener('click',()=>{overrides={};disruption=null;aiOffsets=[];if(!['BALANCED','COST','TIME'].includes(strategy))strategy='BALANCED';if(result)result.sessionId='';fetchPreview(false);});
+  $('m3RouteCheck').addEventListener('click',()=>{if(!result||result.roadBasis==='VIETMAP')return;
+    const t=(result.selected.trips||[]).find(x=>x.tripId===selectedTripId&&x.chosen)||result.selected.trips.find(x=>x.chosen);
+    requestTruckRoute(t,true);
+  });
+  $('m3PlanSelect').addEventListener('change',()=>{m3PlanDetail();if($('m3SourceMode').value!=='M2')return;changeSourceMode();fetchPreview(false);});
+  $('m3Budget').addEventListener('change',()=>{m3AutoCancel();recoveryRunning=false;++serial;result=null;overrides={};busy(false);m3UpdateDecision();status('Ngân sách đã đổi. Bấm “Tạo phương án tuyến” để tính lại.');});
+  $('m3AiRead').addEventListener('click',()=>{
+    const text=$('m3AiText').value.trim();proposal=null;$('m3AiApply').disabled=true;$('m3AiProposal').hidden=true;
+    $('m3AiHint').textContent='Đang phân tích yêu cầu…';
+    google.script.run.withSuccessHandler(r=>{proposal=r.proposal;
+      $('m3AiProposal').textContent='Gợi ý: '+labels[proposal.strategy]+
+        (proposal.budgetVnd?' · ngân sách '+money(proposal.budgetVnd):'')+
+        (r.note?' · '+r.note:'')+' · cần bạn xác nhận';$('m3AiProposal').hidden=false;
+      $('m3AiHint').textContent=r.source==='RULES'?'Phân tích theo quy tắc dự phòng':'Gemini đã trích xuất tiêu chí';
+      $('m3AiApply').disabled=false;
+    }).withFailureHandler(e=>{$('m3AiHint').textContent=e&&e.message||String(e);}).VA_M3_AI_hieuYeuCau({text});
+  });
+  $('m3AiApply').addEventListener('click',()=>{if(!proposal)return;
+    strategy=proposal.strategy;if(proposal.budgetVnd)$('m3Budget').value=proposal.budgetVnd;
+    // AI may change criteria. Do not reuse a previous session with a different fingerprint.
+    if(result)result.sessionId='';overrides={};fetchPreview(false);});
+  $('m3AiCompare').addEventListener('click',()=>{if(!result){$('m3AiResult').textContent='Hãy tính phương án trước.';return;}
+    const req=params(false);$('m3AiResult').textContent='Đang so sánh…';
+    google.script.run.withSuccessHandler(r=>{$('m3AiResult').textContent=r.text||'Chưa có kết quả.';})
+      .withFailureHandler(e=>{$('m3AiResult').textContent=e&&e.message||String(e);}).VA_M3_AI_soSanh(req);
+  });
+  let provinceLoading=false;
+  let m3TerrainLayer = null;
+
+function m3AddVietnamTerrain(features) {
+  if (m3TerrainLayer) return;
+
+  const pane = map.getPane('vnTerrain') || map.createPane('vnTerrain');
+  pane.style.zIndex = '250';
+  pane.style.pointerEvents = 'none';
+
+  const polygons = features.flatMap(f => {
+    const g = f.geometry;
+    if (!g) return [];
+    return g.type === 'Polygon' ? [g.coordinates]
+      : g.type === 'MultiPolygon' ? g.coordinates : [];
+  });
+
+  let cachedZoom = null;
+  let projected = [];
+
+  const Terrain = L.GridLayer.extend({
+    createTile: function(coords, done) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 256;
+      const ctx = tile.getContext('2d');
+
+      if (cachedZoom !== coords.z) {
+        cachedZoom = coords.z;
+        projected = polygons.map(poly => {
+          const rings = poly.map(ring => ring.map(([lng, lat]) =>
+            map.project([lat, lng], coords.z)
+          ));
+          const bounds = L.bounds(rings[0]);
+          return { rings, bounds };
+        });
+      }
+
+      const x = coords.x * 256;
+      const y = coords.y * 256;
+      const tileBounds = L.bounds([x, y], [x + 256, y + 256]);
+      const visible = projected.filter(p => p.bounds.intersects(tileBounds));
+
+      if (!visible.length) {
+        setTimeout(() => done(null, tile), 0);
+        return tile;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        visible.forEach(poly => {
+          ctx.save();
+          ctx.beginPath();
+
+          poly.rings.forEach(ring => {
+            ring.forEach((p, i) => {
+              if (i === 0) ctx.moveTo(p.x - x, p.y - y);
+              else ctx.lineTo(p.x - x, p.y - y);
+            });
+            ctx.closePath();
+          });
+
+          ctx.clip('evenodd');
+          ctx.drawImage(img, 0, 0, 256, 256);
+          ctx.restore();
+        });
+        done(null, tile);
+      };
+
+      img.onerror = () => {
+        m3TileNotice('Chưa tải được nền địa hình màu. Kiểm tra kết nối ArcGIS.');
+        done(new Error('Không tải được ô địa hình'), tile);
+      };
+
+img.referrerPolicy = 'strict-origin-when-cross-origin';
+
+img.src = coords.z >= 9
+  ? 'https://tile.openstreetmap.org/' +
+    coords.z + '/' + coords.x + '/' + coords.y + '.png'
+  : 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
+    'World_Topo_Map/MapServer/tile/' +
+    coords.z + '/' + coords.y + '/' + coords.x;
+
+      return tile;
+    }
+  });
+
+m3TerrainLayer = new Terrain({
+  pane: 'vnTerrain',
+  tileSize: 256,
+  maxNativeZoom: 16,
+  maxZoom: 19,
+  noWrap: true,
+  updateWhenIdle: true,
+  attribution:
+    'Địa hình © Esri, HERE, Garmin, USGS · ' +
+    '© <a href="https://www.openstreetmap.org/copyright" ' +
+    'target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+}).addTo(map);
+}
+  function m3LoadProvince(){
+    if(!map||provinceLayer||provinceLoading)return;
+    provinceLoading=true;
+    google.script.run.withSuccessHandler(r=>{
+      provinceLoading=false;
+      if(r.status!=='OK'){m3TileNotice(r.message||'Chưa tải được địa giới.');return;}
+      m3AddVietnamTerrain(r.features);
+      provinceLayer=L.geoJSON({type:'FeatureCollection',features:r.features},{pane:'vnBoundary',
+        style:{color:'#327d72',weight:1,opacity:.8,fill:false},
+        onEachFeature:(f,l)=>{const p=f.properties||{},el=document.createElement('span');el.textContent=p.name||p.province_name||p.full_name||'';l.bindTooltip(el);}
+      }).addTo(map);
+      m3TileNotice('');
+    }).withFailureHandler(e=>{provinceLoading=false;m3TileNotice('Chưa tải được địa giới: '+(e.message||e));}).VA_M3_lop34Tinh();
+  }
+  $('m3Province').addEventListener('click',()=>{initMap();m3LoadProvince();if(provinceLayer)map.fitBounds(provinceLayer.getBounds());});
+  function m3SaveScoped(partial){
+    const q=m3ApprovalState();if(!result||!(partial?q.partial:q.full)||!m3ChoiceConfirmed||!m3TripConfirmed)return;const ok=window.confirm((partial?'Lưu riêng chuyến '+q.t.vehicleId:'Lưu toàn bộ kế hoạch')+' dạng bản nháp mô phỏng?');
+    if(!ok)return;const req=params(false),saveStatus=$('m3SaveStatus');saveStatus.hidden=false;saveStatus.textContent='';if(result.planId!==req.planId||!result.criteria){saveStatus.textContent='Tạo lại phương án trước khi lưu.';status(saveStatus.textContent,true);return;}
+    const currentBudget=req.budgetVnd==null||req.budgetVnd===''?null:Number(req.budgetVnd),currentWeight=req.balanceCostWeight==null?0.5:Number(req.balanceCostWeight);
+    if(currentBudget!==result.criteria.budgetVnd||currentWeight!==result.criteria.balanceCostWeight){result.sessionId='';m3UpdateDecision();saveStatus.textContent='Tiêu chí đã đổi. Bấm Tạo phương án để tính lại.';status(saveStatus.textContent,true);return;}
+    req.budgetVnd=result.criteria.budgetVnd;req.balanceCostWeight=result.criteria.balanceCostWeight;
+    if(partial)req.tripId=q.t.tripId;req.sourceHash=result.sourceHash;req.overrides=Object.fromEntries((result.selected.trips||[]).filter(t=>t.chosen).map(t=>[t.tripId,t.chosen.optionId]));
+    savingId='M3SAVE-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+    req.requestId=savingId;busy(true);saveStatus.textContent='Đang kiểm tra lại đầu vào trước khi lưu…';status(saveStatus.textContent);
+    google.script.run.withSuccessHandler(r=>{busy(false);savingId='';saveStatus.hidden=true;if(r.status==='ALREADY_SAVED'){load(true);return;}savedId=r.planId||'';status(r.message||'Đã lưu.',false);
+      $('m3Save').disabled=true;$('m3SaveTrip').disabled=true;$('m3Review').hidden=false;$('m3Review').open=true;
+      result.alreadySaved=(result.alreadySaved||[]).concat([{id:savedId,status:'NEEDS_VERIFICATION',tripIds:partial?[String(q.t.tripId)]:result.selected.trips.map(t=>String(t.tripId)),scope:partial?'TRIP':'FULL',costVnd:r.costVnd}]);$('m3SimulationAck').checked=false;
+      $('m3SavedInfo').textContent='Bản M3 '+savedId+' · '+(partial?'Riêng '+q.t.vehicleId:'Toàn kế hoạch')+' · chờ xác nhận mô phỏng';
+      updateReviewSummary();m3ShowResults('review');m3UpdateDecision();}).withFailureHandler(e=>{busy(false);const msg='Lưu chưa thành công: '+(e&&e.message||String(e));if(/phiên tuyến|phiên M3|dữ liệu\/tiêu chí|nguồn dữ liệu|dữ liệu nguồn/i.test(msg)){result.sessionId='';m3UpdateDecision();$('m3DecisionHint').textContent='Dữ liệu/phiên đã đổi. Bấm Tạo phương án để tính lại trước khi lưu.';}else $('m3DecisionHint').textContent=msg;saveStatus.hidden=false;saveStatus.textContent=msg;status(msg,true);})
+      .VA_M3_luuBanNhap(req);
+  }
+  $('m3Save').addEventListener('click',()=>m3SaveScoped(false));
+  $('m3SaveTrip').addEventListener('click',()=>m3SaveScoped(true));
+  $('m3Approve').addEventListener('click',()=>{
+    if(!savedId){$('m3ReviewStatus').textContent='Chưa có bản M3 được lưu.';return;}
+    if(!$('m3SimulationAck').checked){$('m3ReviewStatus').textContent='Vui lòng xác nhận đây chỉ là kế hoạch mô phỏng.';return;}
+    if(!window.confirm('Xác nhận phê duyệt KỊCH BẢN MÔ PHỎNG để M4 thử nghiệm? Không tạo lệnh vận chuyển thực.'))return;
+    if(!approveId)approveId='M3APP-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+    const req={m3Id:savedId,actionId:approveId,confirmSimulation:$('m3SimulationAck').checked,simulationReview:true,
+      routeEvidence:$('m3EvidenceRoute').value,loadEvidence:$('m3EvidenceLoad').value,
+      driverEvidence:$('m3EvidenceDriver').value,carrierEvidence:$('m3EvidenceCarrier').value,
+      budgetJustification:$('m3BudgetReason').value};
+    $('m3Approve').disabled=true;$('m3ReviewStatus').textContent='Đang kiểm chứng và lưu quyết định…';
+    google.script.run.withSuccessHandler(r=>{$('m3Approve').disabled=false;approveId='';
+      $('m3ReviewStatus').textContent=r.message||'Đã phê duyệt mô phỏng.';
+      $('m3Review').hidden=true;const day=result?.planningDate;const from=document.getElementById('m4From'),to=document.getElementById('m4To');if(day&&from&&to){if(day<from.value)from.value=day;if(day>to.value)to.value=day;}load(true);
+    }).withFailureHandler(e=>{$('m3Approve').disabled=false;$('m3ReviewStatus').textContent=e&&e.message||String(e);})
+      .VA_M3_pheDuyetMoPhong(req);
+  });
+  $('m3Cancel').addEventListener('click',()=>{
+    if(!savedId)return;const reason=window.prompt('Nhập lý do hủy bản nháp M3 (ít nhất 8 ký tự):');
+    if(reason===null)return;
+    $('m3Cancel').disabled=true;
+    google.script.run.withSuccessHandler(r=>{$('m3Cancel').disabled=false;savedId='';
+      $('m3Review').hidden=true;result=null;load(true);status(r.message||'Đã hủy.');
+    }).withFailureHandler(e=>{$('m3Cancel').disabled=false;$('m3ReviewStatus').textContent=e&&e.message||String(e);})
+      .VA_M3_huyBanNhap({m3Id:savedId,reason:reason});
+  });
+  window.VAM3={load:load,refresh:()=>load(true)};
+})();
+</script>
